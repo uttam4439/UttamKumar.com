@@ -1,0 +1,417 @@
+[
+  {
+    "id": "SAMPLE-001",
+    "company": "Example Technologies (Sample)",
+    "role": "iOS Developer Intern",
+    "category": "Software Development",
+    "jobType": "Internship",
+    "experience": "Fresher",
+    "location": "Bengaluru, India",
+    "workMode": "Hybrid",
+    "eligibility": "Freshers / Final-year B.Tech, B.E., or MCA students",
+    "skills": ["Swift", "SwiftUI", "Xcode", "AVFoundation", "Git"],
+    "description": "Sample development record: Join our mobile engineering team to build calm, accessible iOS interfaces in SwiftUI and learn production app lifecycle practices.",
+    "responsibilities": [
+      "Collaborate with senior iOS engineers to implement SwiftUI views and reusable components.",
+      "Write unit tests and verify UI behavior across Light and Dark appearance modes.",
+      "Participate in code reviews and sprint planning sessions."
+    ],
+    "requirements": [
+      "Foundational knowledge of Swift and Xcode.",
+      "Understanding of MVVM architecture and REST APIs.",
+      "Available for a 6-month internship."
+    ],
+    "postedDate": "2026-11-11",
+    "applicationDeadline": "2026-12-15",
+    "lastVerified": "2026-11-12",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/sample-ios-intern",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-002",
+    "company": "Northstar Systems (Sample)",
+    "role": "Graduate Software Engineer",
+    "category": "Software Development",
+    "jobType": "Full-time",
+    "experience": "0-1 years",
+    "location": "Hyderabad, India",
+    "workMode": "Hybrid",
+    "eligibility": "Freshers & 2025/2026 Graduates (CS/IT or equivalent)",
+    "skills": ["TypeScript", "React", "Node.js", "SQL", "REST APIs"],
+    "description": "Sample development record: Entry-level engineering role focused on developing reliable web services and accessible customer-facing interfaces.",
+    "responsibilities": [
+      "Build and maintain TypeScript and React frontend modules.",
+      "Design clean API endpoints and write automated integration tests.",
+      "Debug production issues alongside cross-functional product teams."
+    ],
+    "requirements": [
+      "0 to 1 year of software development experience or strong academic projects.",
+      "Solid grasp of data structures, algorithms, and web fundamentals.",
+      "Clear written and verbal communication skills."
+    ],
+    "postedDate": "2026-11-10",
+    "applicationDeadline": "2026-12-20",
+    "lastVerified": "2026-11-12",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/northstar-graduate-swe",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-003",
+    "company": "Verdant Analytics (Sample)",
+    "role": "Data Analytics Intern",
+    "category": "Data Analytics",
+    "jobType": "Internship",
+    "experience": "Fresher",
+    "location": "Remote",
+    "workMode": "Remote",
+    "eligibility": "Students & Fresh Graduates in Statistics, CS, Mathematics, or Business",
+    "skills": ["SQL", "Python", "Excel", "Data Visualization", "Pandas"],
+    "description": "Sample development record: Remote internship working with product analysts to clean datasets, build dashboards, and summarize business trends.",
+    "responsibilities": [
+      "Write SQL queries to extract and validate product usage datasets.",
+      "Assist in preparing weekly reporting summaries and cohort metrics.",
+      "Document data definitions clearly for engineering and operations teams."
+    ],
+    "requirements": [
+      "Familiarity with SQL and spreadsheet modeling.",
+      "Basic Python (pandas/numpy) or BI tool exposure.",
+      "Strong attention to data accuracy."
+    ],
+    "postedDate": "2026-11-09",
+    "applicationDeadline": null,
+    "lastVerified": "2026-11-11",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/verdant-data-intern",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-004",
+    "company": "Apex Cloudworks (Sample)",
+    "role": "QA & Test Automation Engineer",
+    "category": "Testing",
+    "jobType": "Full-time",
+    "experience": "1-3 years",
+    "location": "Pune, India",
+    "workMode": "On-site",
+    "eligibility": "1-3 years in QA automation and regression testing",
+    "skills": ["Playwright", "Selenium", "TypeScript", "API Testing", "CI/CD"],
+    "description": "Sample development record: Help maintain release confidence by designing automated end-to-end and API test suites for enterprise web apps.",
+    "responsibilities": [
+      "Create and maintain automated browser and API test suites.",
+      "Triage test failures in CI pipelines and document reproducible bug reports.",
+      "Partner with developers to establish quality gates before releases."
+    ],
+    "requirements": [
+      "1-3 years of hands-on QA engineering experience.",
+      "Experience with Playwright, Cypress, or Selenium.",
+      "Comfort testing REST APIs and reviewing network payloads."
+    ],
+    "postedDate": "2026-11-08",
+    "applicationDeadline": "2026-12-10",
+    "lastVerified": "2026-11-10",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/apex-qa-automation",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-005",
+    "company": "Clearview Studio (Sample)",
+    "role": "Junior Product Designer (UI/UX)",
+    "category": "Design",
+    "jobType": "Full-time",
+    "experience": "0-1 years",
+    "location": "Remote",
+    "workMode": "Remote",
+    "eligibility": "Freshers & Junior Designers with a portfolio of web/mobile projects",
+    "skills": ["Figma", "Design Systems", "Wireframing", "Accessibility", "Prototyping"],
+    "description": "Sample development record: Work with product managers and frontend engineers to craft clean, accessible user journeys and responsive layouts.",
+    "responsibilities": [
+      "Design user flows, wireframes, and high-fidelity Figma prototypes.",
+      "Maintain consistent typography, spacing, and contrast across components.",
+      "Conduct lightweight usability reviews and iterate from feedback."
+    ],
+    "requirements": [
+      "Portfolio demonstrating UI/UX thinking and problem solving.",
+      "Proficiency in Figma and component-based design systems.",
+      "Understanding of WCAG accessibility fundamentals."
+    ],
+    "postedDate": "2026-11-07",
+    "applicationDeadline": null,
+    "lastVerified": "2026-11-11",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/clearview-uiux-designer",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-006",
+    "company": "Summit Mobility (Sample)",
+    "role": "Android Developer (Kotlin)",
+    "category": "Software Development",
+    "jobType": "Full-time",
+    "experience": "1-3 years",
+    "location": "Bengaluru, India",
+    "workMode": "Hybrid",
+    "eligibility": "1-3 years building native Android applications",
+    "skills": ["Kotlin", "Jetpack Compose", "Coroutines", "Android SDK", "MVVM"],
+    "description": "Sample development record: Build smooth native Android experiences using Jetpack Compose, modern architecture components, and offline-first caching.",
+    "responsibilities": [
+      "Develop modular features in Kotlin and Jetpack Compose.",
+      "Optimize app startup latency, memory usage, and battery efficiency.",
+      "Write unit and instrumentation tests for core user flows."
+    ],
+    "requirements": [
+      "1-3 years of professional Android development experience.",
+      "Proficiency with Kotlin, Coroutines/Flow, and Jetpack libraries.",
+      "Familiarity with Play Store release workflows."
+    ],
+    "postedDate": "2026-11-06",
+    "applicationDeadline": "2026-12-05",
+    "lastVerified": "2026-11-10",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/summit-android-kotlin",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-007",
+    "company": "Harborline Digital (Sample)",
+    "role": "Associate Growth & Content Marketer",
+    "category": "Marketing",
+    "jobType": "Full-time",
+    "experience": "Fresher",
+    "location": "Mumbai, India",
+    "workMode": "Hybrid",
+    "eligibility": "Freshers & Recent Graduates from any discipline",
+    "skills": ["Content Writing", "SEO", "Campaign Analytics", "Social Media", "Research"],
+    "description": "Sample development record: Non-technical corporate opportunity helping craft educational resources, product newsletters, and organic search campaigns.",
+    "responsibilities": [
+      "Write clear blog articles, release notes, and customer guides.",
+      "Assist with keyword research and on-page SEO audits.",
+      "Track campaign performance and summarize key engagement metrics."
+    ],
+    "requirements": [
+      "Strong command of written English and structured storytelling.",
+      "Interest in B2B SaaS or technology products.",
+      "Basic familiarity with analytics dashboards."
+    ],
+    "postedDate": "2026-11-05",
+    "applicationDeadline": "2026-12-01",
+    "lastVerified": "2026-11-09",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/harborline-growth-marketer",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-008",
+    "company": "Meridian Operations (Sample)",
+    "role": "Associate Project Coordinator",
+    "category": "Management",
+    "jobType": "Full-time",
+    "experience": "0-1 years",
+    "location": "Delhi NCR, India",
+    "workMode": "On-site",
+    "eligibility": "Fresh Graduates / MBA or BBA / 0-1 years coordination experience",
+    "skills": ["Project Coordination", "Documentation", "Stakeholder Communication", "Agile", "Excel"],
+    "description": "Sample development record: Coordinate cross-functional delivery schedules, track milestones, and support operations leadership with structured reporting.",
+    "responsibilities": [
+      "Maintain project timelines, action items, and meeting notes.",
+      "Coordinate between engineering, QA, and client delivery teams.",
+      "Identify schedule risks early and assist in resource planning."
+    ],
+    "requirements": [
+      "Bachelor's degree in business, management, or technology.",
+      "Strong organizational and interpersonal communication skills.",
+      "Proficiency with spreadsheets and documentation tools."
+    ],
+    "postedDate": "2026-11-04",
+    "applicationDeadline": null,
+    "lastVerified": "2026-11-08",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/meridian-project-coordinator",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-009",
+    "company": "Example Technologies (Sample)",
+    "role": "Senior Backend Engineer (Go / Distributed Systems)",
+    "category": "Software Development",
+    "jobType": "Full-time",
+    "experience": "5+ years",
+    "location": "Bengaluru, India",
+    "workMode": "Remote",
+    "eligibility": "5+ years designing scalable backend systems",
+    "skills": ["Go", "PostgreSQL", "Kubernetes", "gRPC", "System Design"],
+    "description": "Sample development record: Architect high-throughput backend services, mentor junior engineers, and uphold reliability standards across core APIs.",
+    "responsibilities": [
+      "Design resilient microservices and database schemas.",
+      "Lead technical architecture reviews and observability improvements.",
+      "Mentor engineers across backend and platform teams."
+    ],
+    "requirements": [
+      "5+ years of production backend engineering experience.",
+      "Deep expertise with Go or Java, PostgreSQL, and container orchestration.",
+      "Proven track record troubleshooting distributed systems."
+    ],
+    "postedDate": "2026-11-03",
+    "applicationDeadline": "2026-12-30",
+    "lastVerified": "2026-11-11",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/example-senior-go",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-010",
+    "company": "Beacon Talent Labs (Sample)",
+    "role": "Technical Content Writer (Part-time)",
+    "category": "Marketing",
+    "jobType": "Part-time",
+    "experience": "1-3 years",
+    "location": "Remote",
+    "workMode": "Remote",
+    "eligibility": "1-3 years writing developer documentation or tutorials",
+    "skills": ["Technical Writing", "Markdown", "API Docs", "Developer Education"],
+    "description": "Sample development record: Flexible part-time contract/engagement writing clear API guides, onboarding tutorials, and release documentation.",
+    "responsibilities": [
+      "Author concise developer guides and code walkthroughs.",
+      "Collaborate with engineers to keep SDK documentation accurate.",
+      "Audit existing help articles for clarity and completeness."
+    ],
+    "requirements": [
+      "1-3 years of technical writing or software documentation experience.",
+      "Ability to read sample TypeScript or Python snippets.",
+      "Consistent weekly availability (15-20 hours/week)."
+    ],
+    "postedDate": "2026-11-02",
+    "applicationDeadline": null,
+    "lastVerified": "2026-11-07",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/beacon-technical-writer",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-011",
+    "company": "Cascadia Systems (Sample)",
+    "role": "Frontend Accessibility Consultant",
+    "category": "Software Development",
+    "jobType": "Contract",
+    "experience": "3-5 years",
+    "location": "Chennai, India",
+    "workMode": "Remote",
+    "eligibility": "3-5 years specializing in web accessibility and React",
+    "skills": ["React", "TypeScript", "WCAG 2.2", "ARIA", "Screen Readers"],
+    "description": "Sample development record: 6-month remote contract helping audit and remediate accessibility across core customer portals.",
+    "responsibilities": [
+      "Audit existing React applications against WCAG 2.2 AA standards.",
+      "Implement keyboard navigation, focus management, and semantic landmarks.",
+      "Train engineering teams on accessible component patterns."
+    ],
+    "requirements": [
+      "3-5 years of frontend engineering with deep accessibility experience.",
+      "Hands-on testing proficiency with VoiceOver and NVDA.",
+      "Strong TypeScript and semantic HTML skills."
+    ],
+    "postedDate": "2026-11-01",
+    "applicationDeadline": "2026-12-12",
+    "lastVerified": "2026-11-09",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/cascadia-a11y-consultant",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-012",
+    "company": "Northstar Systems (Sample)",
+    "role": "QA Testing Intern",
+    "category": "Testing",
+    "jobType": "Internship",
+    "experience": "Fresher",
+    "location": "Hyderabad, India",
+    "workMode": "On-site",
+    "eligibility": "Freshers & Final-year engineering graduates",
+    "skills": ["Manual Testing", "Test Cases", "Jira", "Postman", "SQL"],
+    "description": "Sample development record: Learn structured software testing methodologies, write clear test plans, and validate web and mobile releases.",
+    "responsibilities": [
+      "Execute regression and exploratory test cases before scheduled releases.",
+      "Verify REST API responses using Postman and document edge cases.",
+      "Work closely with QA mentors to learn automation basics."
+    ],
+    "requirements": [
+      "Logical problem-solving mindset and strong attention to detail.",
+      "Basic familiarity with web browsers, developer tools, and SQL.",
+      "Available to work from the Hyderabad office."
+    ],
+    "postedDate": "2026-10-28",
+    "applicationDeadline": "2026-11-28",
+    "lastVerified": "2026-11-05",
+    "status": "active",
+    "applicationUrl": "https://example.com/careers/northstar-qa-intern",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-013",
+    "company": "Pioneer FinTech (Sample)",
+    "role": "Summer Software Engineering Intern",
+    "category": "Software Development",
+    "jobType": "Internship",
+    "experience": "Fresher",
+    "location": "Bengaluru, India",
+    "workMode": "Hybrid",
+    "eligibility": "Pre-final & Final-year students",
+    "skills": ["Java", "Spring Boot", "SQL", "Git"],
+    "description": "Sample development record (Expired Example): This archived sample record demonstrates how closed or past-deadline opportunities are clearly labeled so job seekers do not waste time applying.",
+    "responsibilities": [
+      "Assist backend squads with service endpoints and unit tests.",
+      "Participate in engineering mentorship workshops."
+    ],
+    "requirements": [
+      "Currently enrolled in an undergraduate or graduate CS degree."
+    ],
+    "postedDate": "2026-10-01",
+    "applicationDeadline": "2026-10-31",
+    "lastVerified": "2026-11-01",
+    "status": "expired",
+    "applicationUrl": "https://example.com/careers/pioneer-archived-intern",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  },
+  {
+    "id": "SAMPLE-014",
+    "company": "Horizon Retail Group (Sample)",
+    "role": "Business Analyst",
+    "category": "Data Analytics",
+    "jobType": "Full-time",
+    "experience": "3-5 years",
+    "location": "Mumbai, India",
+    "workMode": "Hybrid",
+    "eligibility": "3-5 years in business intelligence or retail analytics",
+    "skills": ["SQL", "Tableau", "Forecasting", "Stakeholder Management"],
+    "description": "Sample development record (Pending Verification Example): Demonstrates how unverified listings are transparently flagged until confirmed on the company's official portal.",
+    "responsibilities": [
+      "Analyze inventory turnover and regional sales performance.",
+      "Prepare executive dashboards and operational recommendations."
+    ],
+    "requirements": [
+      "3-5 years of analytical experience in retail or e-commerce.",
+      "Proficiency in SQL and BI visualization platforms."
+    ],
+    "postedDate": "2026-10-25",
+    "applicationDeadline": "2026-12-01",
+    "lastVerified": "2026-10-25",
+    "status": "unverified",
+    "applicationUrl": "https://example.com/careers/horizon-business-analyst",
+    "sourceUrl": "https://example.com/careers",
+    "isSample": true
+  }
+]
