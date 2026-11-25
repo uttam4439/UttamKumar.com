@@ -30,7 +30,7 @@ function SelectGroup({ id, label, value, options, onChange }: SelectGroupProps) 
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]"
+        className="mb-1.5 block font-mono text-[11px] font-semibold tracking-wider text-[#85877D] uppercase"
       >
         {label}
       </label>
@@ -38,11 +38,11 @@ function SelectGroup({ id, label, value, options, onChange }: SelectGroupProps) 
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+        className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] transition-all focus:border-[#C7FF43] focus:outline-none"
       >
-        <option value="All">All {label}</option>
+        <option value="All">All {label}s</option>
         {options.map((option) => (
-          <option key={option} value={option}>
+          <option key={option} value={option} className="bg-[#181A16] text-[#F1F0E9]">
             {option}
           </option>
         ))}
@@ -61,14 +61,16 @@ export function FilterPanel({
   return (
     <aside
       aria-label="Job Filters"
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+      className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 shadow-sm"
     >
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+      <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Filters</h2>
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
+          <h2 className="editorial-tag text-[#F1F0E9]">
+            FILTERS
+          </h2>
           {activeFilterCount > 0 && (
-            <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+            <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#111310]">
               {activeFilterCount}
             </span>
           )}
@@ -78,10 +80,10 @@ export function FilterPanel({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:underline"
+            className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer"
           >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            Clear all
+            <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
+            Reset
           </button>
         )}
       </div>
@@ -127,15 +129,16 @@ export function FilterPanel({
           onChange={(category) => onChange({ ...filters, category })}
         />
 
-        <div className="border-t border-[var(--border-subtle)] pt-3.5">
-          <label className="flex cursor-pointer items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
-            <span>Include expired listings</span>
+        {/* Expired Jobs Toggle */}
+        <div className="pt-2 border-t border-[#2B2E27]">
+          <label className="flex items-center gap-2 text-xs font-mono text-[#B1B3A9] cursor-pointer">
             <input
               type="checkbox"
               checked={filters.includeExpired}
               onChange={(e) => onChange({ ...filters, includeExpired: e.target.checked })}
-              className="h-4 w-4 rounded border-[var(--border-subtle)] accent-[var(--accent)]"
+              className="h-4 w-4 rounded-sm border-[#2B2E27] bg-[#111310] text-[#C7FF43] focus:ring-[#C7FF43]"
             />
+            <span>Include expired opportunities</span>
           </label>
         </div>
       </div>

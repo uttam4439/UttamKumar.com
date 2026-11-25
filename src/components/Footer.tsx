@@ -1,108 +1,178 @@
 import { Link } from 'react-router-dom';
-import { Compass, ExternalLink } from 'lucide-react';
+import { ExternalLink, Github, Youtube } from 'lucide-react';
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2 text-[var(--text-primary)]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
-                <Compass className="h-4 w-4" aria-hidden="true" />
+    <footer className="border-t border-[#2B2E27] bg-[#111310] pt-16 pb-12 text-[#F1F0E9]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        
+        {/* Top Masthead */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10 border-b border-[#2B2E27] pb-12">
+          
+          {/* Brand Info (5 cols) */}
+          <div className="sm:col-span-2 md:col-span-5">
+            <Link to="/" className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[#C7FF43] font-mono text-xs font-black text-[#111310]">
+                OF
               </span>
-              <span className="text-base font-semibold tracking-tight">Opportunity Finder</span>
+              <span className="font-display text-base font-bold tracking-tight text-[#F1F0E9]">
+                OPPORTUNITY FINDER
+              </span>
             </Link>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-              A free, open job discovery platform helping students, freshers, and professionals
-              find corporate roles and apply directly through official company career pages.
+
+            <p className="mt-4 font-display text-xl sm:text-2xl font-black uppercase text-[#F1F0E9] leading-tight">
+              &ldquo;I FIND OPPORTUNITIES. YOU JUST APPLY.&rdquo;
             </p>
-            <p className="mt-3 text-xs font-medium text-[var(--text-muted)]">
-              No middleman. No application fees. Just opportunities.
+
+            <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
+              The curated directory of authentic company career-page links. Discover companies. Explore career paths. Apply directly on official employer portals.
             </p>
+
+            <div className="mt-6 flex items-center gap-3">
+              <a
+                href="https://github.com/uttam4439/UttamKumar.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Repository"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors"
+              >
+                <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href="https://www.youtube.com/@uttamkumar"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube Channel"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#FF6B35] hover:text-[#FF6B35] transition-colors"
+              >
+                <Youtube className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Explore
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+          {/* Spacer on Desktop */}
+          <div className="hidden md:block md:col-span-1" />
+
+          {/* Directory Links (2 cols) */}
+          <div className="md:col-span-2">
+            <h4 className="editorial-tag text-[#85877D] mb-4">
+              // DISCOVERY
+            </h4>
+            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
               <li>
-                <Link to="/jobs" className="hover:text-[var(--accent-text)] transition-colors">
-                  All Opportunities
+                <Link to="/jobs" className="hover:text-[#C7FF43] transition-colors">
+                  Explore Jobs
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/jobs?jobType=Internship"
-                  className="hover:text-[var(--accent-text)] transition-colors"
-                >
+                <Link to="/companies" className="hover:text-[#C7FF43] transition-colors">
+                  Company Directory
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories" className="hover:text-[#C7FF43] transition-colors">
+                  20 Career Categories
+                </Link>
+              </li>
+              <li>
+                <Link to="/companies?category=Internships" className="hover:text-[#C7FF43] transition-colors">
                   Internships
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/jobs?experience=Fresher"
-                  className="hover:text-[var(--accent-text)] transition-colors"
-                >
-                  Fresher Jobs
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/jobs?workMode=Remote"
-                  className="hover:text-[var(--accent-text)] transition-colors"
-                >
-                  Remote Jobs
+                <Link to="/companies?workMode=Remote" className="hover:text-[#C7FF43] transition-colors">
+                  Remote Companies
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Project &amp; Trust
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+          {/* Project & Trust (2 cols) */}
+          <div className="md:col-span-2">
+            <h4 className="editorial-tag text-[#85877D] mb-4">
+              // PROJECT & SUPPORT
+            </h4>
+            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
               <li>
-                <Link to="/about" className="hover:text-[var(--accent-text)] transition-colors">
-                  About Opportunity Finder
+                <Link to="/about" className="hover:text-[#C7FF43] transition-colors">
+                  About Us &amp; Manifesto
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/about#feedback"
-                  className="hover:text-[var(--accent-text)] transition-colors"
-                >
+                <Link to="/contact?type=submit" className="hover:text-[#C7FF43] transition-colors">
+                  Submit an Opportunity
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-[#C7FF43] transition-colors">
                   Contact &amp; Feedback
                 </Link>
+              </li>
+              <li>
+                <Link to="/contact?type=report" className="hover:text-[#C7FF43] transition-colors">
+                  Report Broken Link
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/uttam4439/UttamKumar.com/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#C7FF43] transition-colors"
+                >
+                  <span>GitHub Issues</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Creator & Links (2 cols) */}
+          <div className="md:col-span-2">
+            <h4 className="editorial-tag text-[#85877D] mb-4">
+              // CURATOR
+            </h4>
+            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
+              <li>
+                <a
+                  href="https://www.youtube.com/@uttamkumar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#FF6B35] transition-colors"
+                >
+                  <span>YouTube Channel</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
               </li>
               <li>
                 <a
                   href="https://github.com/uttam4439/UttamKumar.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[var(--accent-text)] transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#C7FF43] transition-colors"
                 >
-                  GitHub Repository
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  <span>GitHub Repository</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
+              </li>
+              <li>
+                <span className="font-mono text-[10px] text-[#85877D]">
+                  Curated by Uttam Kumar
+                </span>
               </li>
             </ul>
           </div>
+
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Disclaimer: Opportunity Finder is not a recruitment agency or consultancy and claims no
-            affiliation with listed companies. We never collect resumes, personal data, or fees.
-          </p>
-          <p className="shrink-0">
-            © {year} Opportunity Finder • Built by Uttam Kumar
-          </p>
+        {/* Bottom Bar */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#85877D] text-center sm:text-left">
+          <p>© {currentYear} OPPORTUNITY FINDER. ALL RIGHTS RESERVED.</p>
+          <p className="break-words">OFFICIAL DIRECTORY // NO RESUMES COLLECTED // ZERO FEES</p>
         </div>
+
       </div>
     </footer>
   );

@@ -1,24 +1,55 @@
 # Opportunity Finder
 
-> **No middleman. No application fees. Just opportunities.**
+> **"0 ₹ TO GET A JOB"**  
+> **"I FIND OPPORTUNITIES. YOU JUST APPLY."**  
+> *No middlemen. No application fees. Just direct access to official company career pages.*
 
-**Opportunity Finder** is a free, static-first job discovery platform built to help students, fresh graduates, interns, and experienced professionals find corporate opportunities and apply directly through official company websites.
+**Opportunity Finder** is a curated career discovery platform built to help students, fresh graduates, interns, and professionals discover official corporate career pages and apply directly on company websites.
 
-Opportunity Finder is **not** a recruitment agency, consultancy, or hiring intermediary. It does not collect resumes, personal candidate information, application forms, or fees.
+Opportunity Finder is **NOT** a recruitment portal, job application platform, or middleman service. We do not collect resumes, candidate profiles, or application fees. Our primary responsibility is discovering, organizing, categorizing, and displaying authentic official company career-page links.
 
 ---
 
-## Key Features
+## How the Platform Works
 
-- **Direct Official Redirection**: Every listing validates HTTP/HTTPS official career URLs and links directly to the employer's careers page in a new tab.
-- **Dynamic Search**: Instant keyword matching across job title, company name, skills, location, category, and eligibility.
-- **Multi-Dimensional Filtering & Sorting**:
-  - Filter by Job Type, Experience, Location (`India`, `Remote`, cities), Work Mode, Category, and Active/Expired status.
-  - Sort by Latest Posted Date or Company Name (A–Z).
-  - URL query synchronization for shareable search results.
-- **Verification & Expiration Transparency**: Distinguishes `active`, `expired` (explicitly marked or past `applicationDeadline`), `unverified`, and clearly labeled MVP `Sample Data` records.
-- **Light & Dark Mode**: Calm, accessible adaptive color system respecting system preference with a manual theme toggle.
-- **Static-First Architecture**: Powered by a structured JSON dataset (`src/data/jobs.json`) with zero backend dependencies or mandatory sign-in.
+1. **Owner-Curated Directory**: The website owner verifies and curates authentic corporate career-page URLs.
+2. **19+ Career Categories**: Companies are organized into relevant, multi-category segments.
+3. **Interest-Based Discovery**: Visitors browse categories or search by role, company name, skill, or industry.
+4. **Direct Application**: Users click **"Explore Careers ↗"** or **"Apply on Official Website ↗"** and are redirected to the company's official careers portal in a new browser tab.
+
+---
+
+## 19 Career Categories
+
+Companies can belong to multiple relevant categories:
+
+- Software Development
+- Web Development
+- Mobile Application Development
+- iOS Development
+- Android Development
+- Animation & VFX
+- Graphic Design
+- UI/UX Design
+- Artificial Intelligence & Machine Learning
+- Data Science & Analytics
+- Cybersecurity
+- Cloud & DevOps
+- Quality Assurance & Testing
+- Product Management
+- Digital Marketing
+- Business & Management
+- Human Resources
+- Internships
+- Graduate & Fresher Opportunities
+
+---
+
+## Data Architecture
+
+- **Company Career Directory** (`src/data/companies.json`): Persistent company records with name, description, industry, multiple assigned categories, verified official careers URL, hiring regions, work modes, and last-verified timestamps.
+- **Vacancy Drops** (`src/data/jobs.json`): Maintained separately from company directory records for specific opportunity highlights.
+- **Data Integrity Standards**: All development records are clearly marked as `Sample` data with safe placeholder URLs. No unverified company links are fabricated.
 
 ---
 

@@ -3,24 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Opportunity Finder — Find Your Next Opportunity</title>
+    <title>Opportunity Finder — Only 0 ₹ To Get A Job | I Find Opportunities. You Just Apply.</title>
     <meta
       name="description"
-      content="Discover corporate jobs, internships, and fresher opportunities. Search, explore, and apply directly through official company websites. No middleman, no fees."
+      content="Only 0 ₹ To Get A Job. Discover companies, explore career opportunities and apply directly through their official career pages. No middlemen. No application fees."
     />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#111310" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <script>
-      // Prevent light/dark flash on initial load
+      // Prevent flash and make dark mode the primary aesthetic
       (function () {
         try {
           var stored = localStorage.getItem('of-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
+          if (stored === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
             document.documentElement.classList.add('dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
       })();
     </script>
     <script>

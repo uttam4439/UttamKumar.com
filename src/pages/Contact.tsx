@@ -1,0 +1,413 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  Mail,
+  PlusCircle,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
+import { isValidHttpUrl } from '../utils/jobValidation';
+import { submitOpportunity } from '../services/submissionService';
+
+type SubmissionType = 'submit' | 'report' | 'feedback';
+
+interface FormData {
+  fullName: string;
+  email: string;
+  type: SubmissionType;
+  companyName: string;
+  officialUrl: string;
+  message: string;
+}
+
+const INITIAL_FORM: FormData = {
+  fullName: '',
+  email: '',
+  type: 'submit',
+  companyName: '',
+  officialUrl: '',
+  message: '',
+};
+
+export function Contact() {
+  const [searchParams] = useSearchParams();
+  const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Submit an Opportunity & Contact — Opportunity Finder';
+    const typeParam = searchParams.get('type');
+    if (typeParam === 'submit' || typeParam === 'report' || typeParam === 'feedback') {
+      setFormData((prev) => ({ ...prev, type: typeParam as SubmissionType }));
+    }
+  }, [searchParams]);
+
+  const validate = (): boolean => {
+    const errs: Partial<Record<keyof FormData, string>> = {};
+
+    if (!formData.email.trim()) {
+      errs.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errs.email = 'Please provide a valid email address.';
+    }
+
+    if (!formData.companyName.trim()) {
+      errs.companyName =
+        formData.type === 'feedback'
+          ? 'Subject / Topic is required.'
+          : 'Company name is required.';
+    }
+
+    if (formData.type === 'submit' || formData.type === 'report') {
+      if (!formData.officialUrl.trim()) {
+        errs.officialUrl = 'Official careers or application URL is required.';
+      } else if (!isValidHttpUrl(formData.officialUrl.trim())) {
+        errs.officialUrl = 'Please provide a valid HTTPS URL (e.g., https://company.com/careers).';
+      }
+    }
+
+    if (!formData.message.trim()) {
+      errs.message = 'Please provide a brief message or description.';
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setIsSubmitting(true);
+    try {
+      await submitOpportunity({
+        submissionType: formData.type,
+        fullName: formData.fullName,
+        email: formData.email,
+        companyName: formData.companyName,
+        officialUrl: formData.officialUrl,
+        message: formData.message,
+      });
+    } catch {
+      // Gracefully handled by submission service
+    } finally {
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+    }
+  };
+
+  const handleReset = () => {
+    setFormData(INITIAL_FORM);
+    setErrors({});
+    setIsSubmitted(false);
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-3 sm:px-6 lg:px-8 py-8 text-[#F1F0E9]">
+      {/* Header */}
+      <div className="border-b border-[#2B2E27] pb-8">
+        <span className="editorial-tag text-[#85877D]">
+          TRANSPARENCY &amp; CURATION DESK
+        </span>
+        <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#F1F0E9]">
+          SUBMIT AN OPPORTUNITY OR FEEDBACK.
+        </h1>
+        <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
+          Help us maintain a clean, verified directory of official company career pages. Every submission is manually audited before publication.
+        </p>
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Left Form / Success View (7 cols) */}
+        <div className="lg:col-span-8">
+          {isSubmitted ? (
+            <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-6 sm:p-8">
+              <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#C7FF43] text-[#111310]">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <span className="editorial-tag text-[#C7FF43] block mt-5">
+                // SUBMISSION RECEIVED
+              </span>
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold uppercase text-[#F1F0E9]">
+                THANK YOU FOR YOUR SUBMISSION.
+              </h2>
+              <p className="mt-3 text-xs sm:text-sm text-[#B1B3A9] leading-relaxed">
+                We have received your {formData.type === 'submit' ? 'opportunity submission' : formData.type === 'report' ? 'correction report' : 'feedback'}. Our team will review the official careers page and verify company credentials before updating the directory.
+              </p>
+
+              <div className="mt-6 rounded-sm border border-[#2B2E27] bg-[#111310] p-4 text-xs font-mono text-[#85877D]">
+                <p><strong className="text-[#F1F0E9]">Subject:</strong> {formData.companyName}</p>
+                {formData.officialUrl && (
+                  <p className="mt-1 truncate"><strong className="text-[#F1F0E9]">URL:</strong> {formData.officialUrl}</p>
+                )}
+                <p className="mt-1"><strong className="text-[#F1F0E9]">Contact:</strong> {formData.email}</p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Submit Another</span>
+                </button>
+                <Link
+                  to="/companies"
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2 font-mono text-xs font-bold uppercase text-[#111310] hover:scale-[1.02] transition-transform"
+                >
+                  <span>Explore Directory</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7 shadow-lg"
+            >
+              <h2 className="font-display text-lg font-bold uppercase text-[#F1F0E9] border-b border-[#2B2E27] pb-4">
+                SUBMISSION DETAILS
+              </h2>
+
+              <div className="mt-5 space-y-4">
+                {/* Submission Type */}
+                <div>
+                  <label htmlFor="submissionType" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                    Type of Submission <span className="text-[#C7FF43]">*</span>
+                  </label>
+                  <select
+                    id="submissionType"
+                    value={formData.type}
+                    onChange={(e) => setFormData({ ...formData, type: e.target.value as SubmissionType })}
+                    className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
+                  >
+                    <option value="submit">Submit an Official Company Career Page / Opportunity</option>
+                    <option value="report">Report an Expired Listing / Broken Link / Error</option>
+                    <option value="feedback">General Feedback / Platform Question</option>
+                  </select>
+                </div>
+
+                {/* Full Name & Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="fullName" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                      Your Name <span className="text-[#85877D] text-[10px]">(Optional)</span>
+                    </label>
+                    <input
+                      id="fullName"
+                      type="text"
+                      placeholder="e.g. Rahul Sharma"
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="email" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                      Email Address <span className="text-[#C7FF43]">*</span>
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      placeholder="you@domain.com"
+                      value={formData.email}
+                      onChange={(e) => {
+                        setFormData({ ...formData, email: e.target.value });
+                        if (errors.email) setErrors({ ...errors, email: undefined });
+                      }}
+                      className={`h-11 w-full rounded-sm border ${
+                        errors.email ? 'border-red-500' : 'border-[#2B2E27]'
+                      } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                    />
+                    {errors.email && (
+                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                        <AlertCircle className="h-3 w-3 shrink-0" />
+                        <span>{errors.email}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Company Name or Subject */}
+                <div>
+                  <label htmlFor="companyName" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                    {formData.type === 'feedback' ? 'Subject / Topic' : 'Company Name'}{' '}
+                    <span className="text-[#C7FF43]">*</span>
+                  </label>
+                  <input
+                    id="companyName"
+                    type="text"
+                    placeholder={formData.type === 'feedback' ? 'e.g. Suggestion for search filters' : 'e.g. Infosys, Razorpay, Google'}
+                    value={formData.companyName}
+                    onChange={(e) => {
+                      setFormData({ ...formData, companyName: e.target.value });
+                      if (errors.companyName) setErrors({ ...errors, companyName: undefined });
+                    }}
+                    className={`h-11 w-full rounded-sm border ${
+                      errors.companyName ? 'border-red-500' : 'border-[#2B2E27]'
+                    } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                  />
+                  {errors.companyName && (
+                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                      <AlertCircle className="h-3 w-3 shrink-0" />
+                      <span>{errors.companyName}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Official Career URL */}
+                {formData.type !== 'feedback' && (
+                  <div>
+                    <label htmlFor="officialUrl" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                      Official Career Portal / Vacancy URL <span className="text-[#C7FF43]">*</span>
+                    </label>
+                    <input
+                      id="officialUrl"
+                      type="url"
+                      placeholder="https://company.com/careers"
+                      value={formData.officialUrl}
+                      onChange={(e) => {
+                        setFormData({ ...formData, officialUrl: e.target.value });
+                        if (errors.officialUrl) setErrors({ ...errors, officialUrl: undefined });
+                      }}
+                      className={`h-11 w-full rounded-sm border ${
+                        errors.officialUrl ? 'border-red-500' : 'border-[#2B2E27]'
+                      } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                    />
+                    {errors.officialUrl && (
+                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                        <AlertCircle className="h-3 w-3 shrink-0" />
+                        <span>{errors.officialUrl}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Message */}
+                <div>
+                  <label htmlFor="message" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                    {formData.type === 'submit'
+                      ? 'Specialty, Famous For, or Category Details'
+                      : formData.type === 'report'
+                      ? 'Description of Issue / Broken Link'
+                      : 'Your Message'}{' '}
+                    <span className="text-[#C7FF43]">*</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    rows={4}
+                    placeholder="Provide relevant details or context to assist our verification..."
+                    value={formData.message}
+                    onChange={(e) => {
+                      setFormData({ ...formData, message: e.target.value });
+                      if (errors.message) setErrors({ ...errors, message: undefined });
+                    }}
+                    className={`w-full rounded-sm border ${
+                      errors.message ? 'border-red-500' : 'border-[#2B2E27]'
+                    } bg-[#111310] p-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                  />
+                  {errors.message && (
+                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                      <AlertCircle className="h-3 w-3 shrink-0" />
+                      <span>{errors.message}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Submit CTA */}
+              <div className="mt-6 border-t border-[#2B2E27] pt-4">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-50"
+                >
+                  <PlusCircle className="h-4 w-4 shrink-0" />
+                  <span>{isSubmitting ? 'VERIFYING SUBMISSION...' : 'SUBMIT FOR VERIFICATION'}</span>
+                </button>
+                <p className="mt-2 text-center font-mono text-[10px] text-[#85877D]">
+                  All submissions are manually verified before public directory inclusion.
+                </p>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* Right Info & Direct Channels (4 cols) */}
+        <aside className="lg:col-span-4 space-y-6">
+          {/* Curation Principles Card */}
+          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#C7FF43]" />
+              <h3 className="editorial-tag text-[#F1F0E9]">OUR VERIFICATION POLICY</h3>
+            </div>
+            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+              Opportunity Finder only publishes direct links to authentic corporate careers portals. We never list third-party agency intermediaries, application fee gates, or unofficial forms.
+            </p>
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#85877D]">
+              <li className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
+                Zero candidate resume harvesting
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
+                Direct apply on official domains
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
+                Always ₹0 to get a job
+              </li>
+            </ul>
+          </div>
+
+          {/* GitHub Issues Alternative */}
+          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+            <div className="flex items-center gap-2">
+              <Github className="h-4 w-4 text-[#C7FF43]" />
+              <h3 className="editorial-tag text-[#F1F0E9]">GITHUB COMMUNITY</h3>
+            </div>
+            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+              Prefer contributing via open-source? Open a pull request or file an issue directly in our GitHub repository to suggest companies or report broken links.
+            </p>
+            <a
+              href="https://github.com/uttam4439/UttamKumar.com/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#C7FF43] hover:underline"
+            >
+              <span>Visit GitHub Repository</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          {/* Direct Contact */}
+          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-[#C7FF43]" />
+              <h3 className="editorial-tag text-[#F1F0E9]">DIRECT INQUIRIES</h3>
+            </div>
+            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+              For platform inquiries, partnership suggestions, or creator collaborations:
+            </p>
+            <div className="mt-3 font-mono text-xs text-[#C7FF43]">
+              <a href="mailto:support@uttamkumar.com" className="hover:underline">
+                support@uttamkumar.com
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+export default Contact;

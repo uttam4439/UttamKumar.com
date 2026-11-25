@@ -39,17 +39,22 @@ export function JobDetails() {
 
   if (!job) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Opportunity Not Found</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          The requested listing ID could not be located or may have been removed.
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 text-[#F1F0E9]">
+        <span className="editorial-tag text-[#85877D]">
+          // ERROR_404_LISTING_NOT_FOUND
+        </span>
+        <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-[#F1F0E9]">
+          OPPORTUNITY NOT FOUND
+        </h1>
+        <p className="mt-2 text-xs text-[#B1B3A9] sm:text-sm">
+          The requested opportunity ID could not be located in our verified directory.
         </p>
         <Link
           to="/jobs"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+          className="mt-6 inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] hover:scale-[1.02] transition-transform"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to All Opportunities
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Back to All Drops</span>
         </Link>
       </div>
     );
@@ -66,47 +71,50 @@ export function JobDetails() {
   ).slice(0, 2);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-3 sm:px-6 lg:px-8 py-8 text-[#F1F0E9]">
+      {/* Back button */}
       <Link
         to="/jobs"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
+        className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#85877D] transition-colors hover:text-[#C7FF43]"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to Opportunities
+        <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+        <span>BACK TO DIRECTORY</span>
       </Link>
 
-      <article className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        {/* Header */}
-        <div className="flex flex-col gap-5 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-4">
-            <CompanyBadge company={job.company} logoUrl={job.companyLogo} size="md" />
-            <div>
-              <p className="text-sm font-medium text-[var(--text-secondary)]">{job.company}</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+      <article className="mt-6 rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7 md:p-9 shadow-xl">
+        {/* Header Section */}
+        <div className="flex flex-col gap-6 border-b border-[#2B2E27] pb-8 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+            <CompanyBadge company={job.company} logoUrl={job.companyLogo} size="lg" />
+            <div className="min-w-0">
+              <span className="editorial-tag text-[#85877D] block truncate">
+                {job.company}
+              </span>
+              <h1 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F1F0E9] break-words">
                 {job.role}
               </h1>
-              <div className="mt-2.5">
+              <div className="mt-3">
                 <JobStatusBadge status={effectiveStatus} isSample={job.isSample} />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          {/* Primary CTA */}
+          <div className="flex flex-col items-stretch gap-2.5 sm:items-end shrink-0">
             {hasValidApplyUrl && !isExpired ? (
               <a
                 href={job.applicationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)]"
+                className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-5 sm:px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform shadow-lg text-center"
               >
-                Apply on Official Website
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                <span>APPLY ON OFFICIAL WEBSITE ↗</span>
               </a>
             ) : (
               <button
                 type="button"
                 disabled
-                className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-3 text-sm font-semibold text-[var(--text-muted)]"
+                className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-5 sm:px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#85877D] text-center"
               >
                 {isExpired ? 'Applications Closed (Expired)' : 'Official Link Unavailable'}
               </button>
@@ -117,130 +125,109 @@ export function JobDetails() {
                 href={job.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:underline"
+                className="inline-flex items-center justify-center gap-1 font-mono text-[11px] text-[#85877D] hover:text-[#C7FF43] underline transition-colors"
               >
-                Visit company careers page
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <span>Visit company careers page</span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
               </a>
             )}
           </div>
         </div>
 
-        {/* Status Warnings */}
+        {/* Warning Banners */}
         {isExpired && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/8 p-4 text-sm text-rose-800 dark:text-rose-200">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="mt-6 flex items-start gap-3 rounded-sm border border-rose-500/30 bg-rose-500/10 p-4 text-xs font-mono text-rose-300">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
             <p>
-              This listing is marked as <strong>expired</strong> (either closed or past its
-              application deadline). You can still inspect the role details or check the
-              company&apos;s main careers page for newer openings.
+              NOTICE: This listing is marked as expired (deadline passed or officially archived). The apply button is disabled to save your time.
             </p>
           </div>
         )}
 
         {isUnverified && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="mt-6 flex items-start gap-3 rounded-sm border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-mono text-amber-300">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
             <p>
-              <strong>Verification Pending:</strong> This listing has not yet completed source
-              verification. Always double-check the domain and job requisition ID on the official
-              company portal before proceeding.
+              SOURCE VERIFICATION PENDING: Cross-check this position on the employer official site before applying.
             </p>
           </div>
         )}
 
-        {/* Metadata Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-3 rounded-xl bg-[var(--bg-subtle)] p-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+        {/* Meta Grid */}
+        <div className="mt-8 grid grid-cols-1 gap-3 rounded-sm border border-[#2B2E27] bg-[#111310] p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3 font-mono text-xs">
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C7FF43]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Location &amp; Mode
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {job.location} ({job.workMode})
-              </p>
+              <span className="editorial-tag text-[#85877D] block">LOCATION &amp; MODE</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">{job.location} ({job.workMode})</span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-[#70C8FF]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Job Type &amp; Experience
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {job.jobType} • {job.experience}
-              </p>
+              <span className="editorial-tag text-[#85877D] block">JOB TYPE &amp; EXPERIENCE</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">{job.jobType} • {job.experience}</span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[#D4C7FF]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Eligibility
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">{job.eligibility}</p>
+              <span className="editorial-tag text-[#85877D] block">ELIGIBILITY</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">{job.eligibility}</span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#85877D]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Posted Date
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {formatDisplayDate(job.postedDate)}
-              </p>
+              <span className="editorial-tag text-[#85877D] block">DROP DATE</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">{formatDisplayDate(job.postedDate)}</span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#85877D]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Application Deadline
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {job.applicationDeadline
-                  ? formatDisplayDate(job.applicationDeadline)
-                  : 'Rolling / Not specified'}
-              </p>
+              <span className="editorial-tag text-[#85877D] block">APPLICATION DEADLINE</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">
+                {job.applicationDeadline ? formatDisplayDate(job.applicationDeadline) : 'Rolling / Ongoing'}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <CheckCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <CheckCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C7FF43]" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Last Verified
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                {formatDisplayDate(job.lastVerified)}
-              </p>
+              <span className="editorial-tag text-[#85877D] block">LAST VERIFIED</span>
+              <span className="mt-0.5 font-bold text-[#F1F0E9] block">{formatDisplayDate(job.lastVerified)}</span>
             </div>
           </div>
         </div>
 
-        {/* Description */}
+        {/* Job Description */}
         <section className="mt-8">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">Job Description</h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <h2 className="editorial-tag text-[#85877D] mb-2">
+            // ROLE OVERVIEW
+          </h2>
+          <p className="text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
             {job.description}
           </p>
         </section>
 
         {/* Responsibilities */}
         {job.responsibilities.length > 0 && (
-          <section className="mt-7">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-              Key Responsibilities
+          <section className="mt-8">
+            <h2 className="editorial-tag text-[#85877D] mb-3">
+              // KEY RESPONSIBILITIES
             </h2>
-            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <ul className="space-y-2 text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
               {job.responsibilities.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="text-[#C7FF43] font-bold shrink-0">—</span>
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </section>
@@ -248,27 +235,32 @@ export function JobDetails() {
 
         {/* Requirements */}
         {job.requirements.length > 0 && (
-          <section className="mt-7">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-              Requirements &amp; Qualifications
+          <section className="mt-8">
+            <h2 className="editorial-tag text-[#85877D] mb-3">
+              // REQUIREMENTS &amp; CRITERIA
             </h2>
-            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <ul className="space-y-2 text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
               {job.requirements.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="text-[#C7FF43] font-bold shrink-0">—</span>
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </section>
         )}
 
-        {/* Skills */}
+        {/* Required Skills */}
         {job.skills.length > 0 && (
-          <section className="mt-7">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Required Skills</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <section className="mt-8">
+            <h2 className="editorial-tag text-[#85877D] mb-3">
+              // REQUIRED SKILLS
+            </h2>
+            <div className="flex flex-wrap gap-2 font-mono text-xs">
               {job.skills.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+                  className="rounded-sm border border-[#2B2E27] bg-[#111310] px-3 py-1 font-bold text-[#F1F0E9]"
                 >
                   {skill}
                 </span>
@@ -277,27 +269,22 @@ export function JobDetails() {
           </section>
         )}
 
-        {/* Official Application Redirect Info */}
-        <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5">
-          <div className="flex items-start gap-3">
-            <ShieldCheck
-              className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-text)]"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Direct Official Application
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Opportunity Finder does not collect resumes, applications, or fees. Clicking below
-                opens the official external link in a new browser tab.
+        {/* Official Application Portal Verification Box */}
+        <section className="mt-10 rounded-sm border border-[#2B2E27] bg-[#111310] p-5 sm:p-6">
+          <div className="flex items-start gap-3.5">
+            <ShieldCheck className="mt-0.5 h-5 w-5 text-[#C7FF43] shrink-0" />
+            <div className="flex-1 min-w-0">
+              <h3 className="editorial-tag text-[#F1F0E9]">
+                DIRECT OFFICIAL REDIRECTION
+              </h3>
+              <p className="mt-1 text-xs text-[#B1B3A9] leading-relaxed">
+                Opportunity Finder does not collect resumes, forms, or fees. When you click apply,
+                you are sent directly to the employer official applicant tracking portal.
               </p>
+
               {hasValidApplyUrl && (
-                <p className="mt-2 truncate text-xs text-[var(--text-muted)]">
-                  Destination:{' '}
-                  <span className="font-mono text-[var(--text-secondary)]">
-                    {job.applicationUrl}
-                  </span>
+                <p className="mt-2 truncate font-mono text-[11px] text-[#85877D]">
+                  Destination: <span className="text-[#B1B3A9]">{job.applicationUrl}</span>
                 </p>
               )}
 
@@ -307,10 +294,9 @@ export function JobDetails() {
                     href={job.applicationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                    className="inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform"
                   >
-                    Apply on Official Website
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>APPLY ON OFFICIAL WEBSITE ↗</span>
                   </a>
                 </div>
               )}
@@ -319,12 +305,21 @@ export function JobDetails() {
         </section>
       </article>
 
+      {/* Related Opportunities */}
       {relatedJobs.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            More in {job.category}
-          </h2>
-          <div className="mt-4">
+        <section className="mt-12 sm:mt-14">
+          <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
+            <h2 className="editorial-tag text-[#F1F0E9]">
+              MORE IN {job.category.toUpperCase()}
+            </h2>
+            <Link
+              to={`/jobs?category=${encodeURIComponent(job.category)}`}
+              className="font-mono text-xs font-bold text-[#C7FF43] hover:underline"
+            >
+              View category →
+            </Link>
+          </div>
+          <div className="mt-6">
             <JobList jobs={relatedJobs} />
           </div>
         </section>

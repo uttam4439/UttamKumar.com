@@ -5,15 +5,15 @@ export type ThemeMode = 'light' | 'dark';
 const STORAGE_KEY = 'of-theme';
 
 function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
-    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
+    // Dark mode is the primary aesthetic
+    return 'dark';
   } catch {
-    // Ignore storage read errors in restricted environments
+    return 'dark';
   }
-  return 'light';
 }
 
 export function useTheme() {
