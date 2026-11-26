@@ -4,9 +4,7 @@ import { ArrowUpRight, Menu, PlusCircle, Search, X } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
-  { label: 'Explore Jobs', to: '/jobs' },
   { label: 'Companies', to: '/companies' },
-  { label: 'Categories', to: '/categories' },
   { label: 'About Us', to: '/about' },
 ];
 
@@ -16,7 +14,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#2B2E27] bg-[#111310]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Brand Wordmark & Product Mark */}
         <Link
           to="/"
@@ -28,10 +26,10 @@ export function Navbar() {
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-display text-xs sm:text-base font-bold tracking-tight text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
-              OPPORTUNITY FINDER
+              Opportunity Finder
             </span>
-            <span className="editorial-tag text-[9px] text-[#85877D] hidden lg:block">
-              I FIND OPPORTUNITIES. YOU JUST APPLY.
+            <span className="editorial-tag text-[9px] text-[#85877D] hidden lg:block normal-case tracking-normal">
+              I find opportunities. You just apply.
             </span>
           </div>
         </Link>
@@ -70,10 +68,10 @@ export function Navbar() {
 
           <Link
             to="/contact?type=submit"
-            className="hidden items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-2 font-mono text-xs font-bold tracking-wider text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-2 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 sm:inline-flex"
           >
             <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>SUBMIT AN OPPORTUNITY</span>
+            <span>Submit an Opportunity</span>
           </Link>
 
           {/* Mobile Menu Button (Accessible, minimum touch area) */}
@@ -125,10 +123,10 @@ export function Navbar() {
               <Link
                 to="/contact?type=submit"
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold tracking-wider text-[#111310] active:scale-95"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold text-[#111310] active:scale-95"
               >
                 <PlusCircle className="h-4 w-4 shrink-0" />
-                <span>SUBMIT AN OPPORTUNITY</span>
+                <span>Submit an Opportunity</span>
               </Link>
             </div>
           </div>

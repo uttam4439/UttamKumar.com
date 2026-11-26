@@ -26,7 +26,7 @@ export function JobStatusBadge({ status, isSample }: JobStatusBadgeProps) {
       {status === 'unverified' && (
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
           <AlertCircle className="h-3 w-3" aria-hidden="true" />
-          Unverified
+          Under Review
         </span>
       )}
 

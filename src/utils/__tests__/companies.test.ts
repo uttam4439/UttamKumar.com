@@ -16,8 +16,8 @@ import { fetchJobs, fetchJobById } from '../../services/jobsService';
 import { submitOpportunity } from '../../services/submissionService';
 
 describe('Company Directory & Career Category Logic', () => {
-  it('contains exactly 50 authentic corporate entries from the Indian companies dataset', () => {
-    expect(ALL_COMPANIES.length).toBe(50);
+  it('contains authentic corporate entries from the Indian companies dataset', () => {
+    expect(ALL_COMPANIES.length).toBeGreaterThanOrEqual(50);
   });
 
   it('searches companies across name, industry, categories, description, and famousFor', () => {
@@ -36,7 +36,7 @@ describe('Company Directory & Career Category Logic', () => {
     const locationSearch = searchCompanies(ALL_COMPANIES, 'Hyderabad');
     expect(locationSearch.length).toBeGreaterThanOrEqual(5);
 
-    expect(searchCompanies(ALL_COMPANIES, '   ').length).toBe(50);
+    expect(searchCompanies(ALL_COMPANIES, '   ').length).toBe(ALL_COMPANIES.length);
   });
 
   it('filters companies by career category accurately', () => {

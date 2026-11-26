@@ -1,5 +1,6 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { JobFilterState } from '../types/job';
+import { SelectDropdown } from './SelectDropdown';
 
 interface FilterOptions {
   jobTypes: string[];
@@ -30,23 +31,22 @@ function SelectGroup({ id, label, value, options, onChange }: SelectGroupProps) 
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block font-mono text-[11px] font-semibold tracking-wider text-[#85877D] uppercase"
+        className="mb-2 block font-mono text-[11px] font-semibold text-[#85877D]"
       >
         {label}
       </label>
-      <select
+      <SelectDropdown
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] transition-all focus:border-[#C7FF43] focus:outline-none"
       >
-        <option value="All">All {label}s</option>
+        <option value="All">All {label === 'Category' ? 'Categories' : `${label}s`}</option>
         {options.map((option) => (
           <option key={option} value={option} className="bg-[#181A16] text-[#F1F0E9]">
             {option}
           </option>
         ))}
-      </select>
+      </SelectDropdown>
     </div>
   );
 }
@@ -64,13 +64,13 @@ export function FilterPanel({
       className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 shadow-sm"
     >
       <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
-          <h2 className="editorial-tag text-[#F1F0E9]">
-            FILTERS
+          <h2 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
+            Filter Jobs
           </h2>
           {activeFilterCount > 0 && (
-            <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#111310]">
+            <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
               {activeFilterCount}
             </span>
           )}
@@ -80,15 +80,15 @@ export function FilterPanel({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
           >
             <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
-            Reset
+            <span>Reset</span>
           </button>
         )}
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-5 space-y-4">
         <SelectGroup
           id="filter-job-type"
           label="Job Type"

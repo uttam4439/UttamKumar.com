@@ -6,13 +6,15 @@ import {
   CheckCircle2,
   ExternalLink,
   Github,
+  Loader2,
   Mail,
   PlusCircle,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
 import { isValidHttpUrl } from '../utils/jobValidation';
-import { submitOpportunity } from '../services/submissionService';
+import { submitOpportunity, type SubmissionResponse } from '../services/submissionService';
+import { SelectDropdown } from '../components/SelectDropdown';
 
 type SubmissionType = 'submit' | 'report' | 'feedback';
 
@@ -40,6 +42,8 @@ export function Contact() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [submissionResult, setSubmissionResult] = useState<SubmissionResponse | null>(null);
 
   useEffect(() => {
     document.title = 'Submit an Opportunity & Contact — Opportunity Finder';
@@ -83,11 +87,14 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return; // Prevent duplicate clicks
     if (!validate()) return;
 
+    setServerError(null);
     setIsSubmitting(true);
+
     try {
-      await submitOpportunity({
+      const result = await submitOpportunity({
         submissionType: formData.type,
         fullName: formData.fullName,
         email: formData.email,
@@ -95,29 +102,46 @@ export function Contact() {
         officialUrl: formData.officialUrl,
         message: formData.message,
       });
-    } catch {
-      // Gracefully handled by submission service
+
+      if (result.success) {
+        setSubmissionResult(result);
+        setIsSubmitted(true);
+        setServerError(null);
+      } else {
+        // Preserve entered form data and surface human-readable error
+        setServerError(
+          result.error?.message ||
+            'Submission could not be completed. Please check your connection and retry.'
+        );
+      }
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : 'An unexpected error occurred. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
     }
   };
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
     setErrors({});
+    setServerError(null);
+    setSubmissionResult(null);
     setIsSubmitted(false);
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-3 sm:px-6 lg:px-8 py-8 text-[#F1F0E9]">
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#F1F0E9]">
       {/* Header */}
       <div className="border-b border-[#2B2E27] pb-8">
-        <span className="editorial-tag text-[#85877D]">
-          TRANSPARENCY &amp; CURATION DESK
+        <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+          Community &amp; Directory Verification
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#F1F0E9]">
-          SUBMIT AN OPPORTUNITY OR FEEDBACK.
+        <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black tracking-tight text-[#F1F0E9]">
+          Submit an Opportunity or Feedback
         </h1>
         <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
           Help us maintain a clean, verified directory of official company career pages. Every submission is manually audited before publication.
@@ -132,17 +156,29 @@ export function Contact() {
               <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#C7FF43] text-[#111310]">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <span className="editorial-tag text-[#C7FF43] block mt-5">
-                // SUBMISSION RECEIVED
+              <span className="editorial-tag text-[#C7FF43] block mt-5 normal-case tracking-normal font-semibold">
+                Submission Received
               </span>
-              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold uppercase text-[#F1F0E9]">
-                THANK YOU FOR YOUR SUBMISSION.
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#F1F0E9]">
+                Thank You for Your Submission
               </h2>
               <p className="mt-3 text-xs sm:text-sm text-[#B1B3A9] leading-relaxed">
                 We have received your {formData.type === 'submit' ? 'opportunity submission' : formData.type === 'report' ? 'correction report' : 'feedback'}. Our team will review the official careers page and verify company credentials before updating the directory.
               </p>
 
               <div className="mt-6 rounded-sm border border-[#2B2E27] bg-[#111310] p-4 text-xs font-mono text-[#85877D]">
+                {submissionResult?.submissionId && (
+                  <p className="mb-2">
+                    <strong className="text-[#F1F0E9]">Submission ID:</strong>{' '}
+                    <span className="text-[#C7FF43] font-bold">{submissionResult.submissionId}</span>
+                  </p>
+                )}
+                {submissionResult?.persisted === 'google_sheets' && (
+                  <p className="mb-2 text-[11px] text-[#C7FF43] flex items-center gap-1.5 font-bold">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
+                    <span>Synchronized with Google Spreadsheet (Pending Verification)</span>
+                  </p>
+                )}
                 <p><strong className="text-[#F1F0E9]">Subject:</strong> {formData.companyName}</p>
                 {formData.officialUrl && (
                   <p className="mt-1 truncate"><strong className="text-[#F1F0E9]">URL:</strong> {formData.officialUrl}</p>
@@ -154,7 +190,7 @@ export function Contact() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D]"
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] transition-colors"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Submit Another</span>
@@ -174,8 +210,8 @@ export function Contact() {
               noValidate
               className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7 shadow-lg"
             >
-              <h2 className="font-display text-lg font-bold uppercase text-[#F1F0E9] border-b border-[#2B2E27] pb-4">
-                SUBMISSION DETAILS
+              <h2 className="font-display text-lg font-bold text-[#F1F0E9] border-b border-[#2B2E27] pb-4">
+                Submission Details
               </h2>
 
               <div className="mt-5 space-y-4">
@@ -184,16 +220,16 @@ export function Contact() {
                   <label htmlFor="submissionType" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
                     Type of Submission <span className="text-[#C7FF43]">*</span>
                   </label>
-                  <select
+                  <SelectDropdown
                     id="submissionType"
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as SubmissionType })}
-                    className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
+                    selectClassName="h-11"
                   >
                     <option value="submit">Submit an Official Company Career Page / Opportunity</option>
                     <option value="report">Report an Expired Listing / Broken Link / Error</option>
                     <option value="feedback">General Feedback / Platform Question</option>
-                  </select>
+                  </SelectDropdown>
                 </div>
 
                 {/* Full Name & Email */}
@@ -224,6 +260,7 @@ export function Contact() {
                       onChange={(e) => {
                         setFormData({ ...formData, email: e.target.value });
                         if (errors.email) setErrors({ ...errors, email: undefined });
+                        if (serverError) setServerError(null);
                       }}
                       className={`h-11 w-full rounded-sm border ${
                         errors.email ? 'border-red-500' : 'border-[#2B2E27]'
@@ -252,6 +289,7 @@ export function Contact() {
                     onChange={(e) => {
                       setFormData({ ...formData, companyName: e.target.value });
                       if (errors.companyName) setErrors({ ...errors, companyName: undefined });
+                      if (serverError) setServerError(null);
                     }}
                     className={`h-11 w-full rounded-sm border ${
                       errors.companyName ? 'border-red-500' : 'border-[#2B2E27]'
@@ -279,6 +317,7 @@ export function Contact() {
                       onChange={(e) => {
                         setFormData({ ...formData, officialUrl: e.target.value });
                         if (errors.officialUrl) setErrors({ ...errors, officialUrl: undefined });
+                        if (serverError) setServerError(null);
                       }}
                       className={`h-11 w-full rounded-sm border ${
                         errors.officialUrl ? 'border-red-500' : 'border-[#2B2E27]'
@@ -311,6 +350,7 @@ export function Contact() {
                     onChange={(e) => {
                       setFormData({ ...formData, message: e.target.value });
                       if (errors.message) setErrors({ ...errors, message: undefined });
+                      if (serverError) setServerError(null);
                     }}
                     className={`w-full rounded-sm border ${
                       errors.message ? 'border-red-500' : 'border-[#2B2E27]'
@@ -325,15 +365,35 @@ export function Contact() {
                 </div>
               </div>
 
+              {/* Server Error Alert (Preserves Form Data) */}
+              {serverError && (
+                <div className="mt-5 rounded-sm border border-red-500/40 bg-red-950/20 p-3.5 text-xs font-mono text-red-300 flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-bold text-red-200">Submission Notice</p>
+                    <p className="mt-0.5 text-red-300/90 leading-relaxed">{serverError}</p>
+                  </div>
+                </div>
+              )}
+
               {/* Submit CTA */}
               <div className="mt-6 border-t border-[#2B2E27] pt-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <PlusCircle className="h-4 w-4 shrink-0" />
-                  <span>{isSubmitting ? 'VERIFYING SUBMISSION...' : 'SUBMIT FOR VERIFICATION'}</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                      <span>Submitting for Verification...</span>
+                    </>
+                  ) : (
+                    <>
+                      <PlusCircle className="h-4 w-4 shrink-0" />
+                      <span>Submit for Verification</span>
+                    </>
+                  )}
                 </button>
                 <p className="mt-2 text-center font-mono text-[10px] text-[#85877D]">
                   All submissions are manually verified before public directory inclusion.
@@ -349,7 +409,7 @@ export function Contact() {
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9]">OUR VERIFICATION POLICY</h3>
+              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Our Verification Policy</h3>
             </div>
             <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
               Opportunity Finder only publishes direct links to authentic corporate careers portals. We never list third-party agency intermediaries, application fee gates, or unofficial forms.
@@ -374,7 +434,7 @@ export function Contact() {
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
             <div className="flex items-center gap-2">
               <Github className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9]">GITHUB COMMUNITY</h3>
+              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Open Source Community</h3>
             </div>
             <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
               Prefer contributing via open-source? Open a pull request or file an issue directly in our GitHub repository to suggest companies or report broken links.
@@ -394,7 +454,7 @@ export function Contact() {
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
             <div className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9]">DIRECT INQUIRIES</h3>
+              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Direct Inquiries</h3>
             </div>
             <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
               For platform inquiries, partnership suggestions, or creator collaborations:

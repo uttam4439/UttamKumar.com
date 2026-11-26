@@ -21,7 +21,7 @@ export function JobList({ jobs, onResetFilters, columns = 2 }: JobListProps) {
         </div>
 
         <h3 className="mt-5 font-display text-lg font-bold text-[var(--text-primary)]">
-          NO OPPORTUNITY DROPS FOUND
+          No Matching Opportunities Found
         </h3>
         <p className="mt-2 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
           No current listings match your search keywords or filter combinations. Try clearing some
@@ -32,7 +32,7 @@ export function JobList({ jobs, onResetFilters, columns = 2 }: JobListProps) {
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-contrast)] shadow-md transition-all hover:scale-[1.02] active:scale-95"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs font-bold text-[var(--accent-contrast)] shadow-md transition-all hover:scale-[1.02] active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset All Filters</span>

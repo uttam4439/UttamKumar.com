@@ -1,0 +1,59 @@
+import React from 'react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
+
+export interface SelectDropdownProps
+  extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  leftIcon?: LucideIcon;
+  wrapperClassName?: string;
+  selectClassName?: string;
+  chevronClassName?: string;
+}
+
+/**
+ * Standardized, accessible dropdown component with:
+ * - Removed native browser arrow (cross-platform appearance-none)
+ * - Fixed, professional right inset for the ChevronDown icon (14-16px)
+ * - Safe internal horizontal padding (pr-10) to prevent text/icon overlap
+ * - Optional left icon with automatic padding adjustment (pl-10 vs pl-3.5)
+ * - Consistent border, background, focus ring, and typography
+ */
+export const SelectDropdown = React.forwardRef<HTMLSelectElement, SelectDropdownProps>(
+  (
+    {
+      leftIcon: LeftIcon,
+      wrapperClassName = '',
+      selectClassName = '',
+      chevronClassName = '',
+      className = '',
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <div className={`relative flex items-center min-w-0 ${wrapperClassName}`}>
+        {LeftIcon && (
+          <LeftIcon
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#85877D]"
+            aria-hidden="true"
+          />
+        )}
+        <select
+          ref={ref}
+          className={`h-10 w-full appearance-none rounded-sm border border-[#2B2E27] bg-[#111310] ${
+            LeftIcon ? 'pl-10' : 'pl-3.5'
+          } pr-10 font-mono text-xs text-[#F1F0E9] transition-colors focus:border-[#C7FF43] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown
+          className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#85877D] transition-colors ${chevronClassName}`}
+          aria-hidden="true"
+        />
+      </div>
+    );
+  }
+);
+
+SelectDropdown.displayName = 'SelectDropdown';

@@ -16,24 +16,24 @@ export function PopularCompanies() {
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#C7FF43]" />
-              <span className="editorial-tag text-[#85877D]">
-                SELECTED EMPLOYERS // DIRECT HUBS
+              <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+                Featured Employers
               </span>
             </div>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
-              COMPANIES WORTH EXPLORING.
+              Popular Companies to Explore
             </h2>
             <p className="mt-2 text-sm text-[#B1B3A9] max-w-xl">
-              Authentic corporate career destinations across mobile, cloud, AI, and enterprise tech. We verify where to apply.
+              Explore leading technology companies and enterprise employers hiring across India and globally.
             </p>
           </div>
 
           <div className="mt-4 md:mt-0">
             <Link
               to="/companies"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#C7FF43] border-b border-[#C7FF43] pb-0.5 hover:text-[#D4FF6B] hover:border-[#D4FF6B] transition-colors"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#C7FF43] border-b border-[#C7FF43] pb-0.5 hover:text-[#D4FF6B] hover:border-[#D4FF6B] transition-colors"
             >
-              <span>VIEW FULL COMPANY LEDGER</span>
+              <span>View All Companies</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

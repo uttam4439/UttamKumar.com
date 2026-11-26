@@ -9,6 +9,11 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Editor & OS files
 .DS_Store
 *.suo

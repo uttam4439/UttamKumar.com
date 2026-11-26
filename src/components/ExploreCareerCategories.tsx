@@ -201,24 +201,24 @@ export function ExploreCareerCategories() {
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#111310] shrink-0" />
-              <span className="editorial-tag text-[#585A52]">
-                CURATED TAXONOMY // 19 ACTIVE PATHWAYS
+              <span className="editorial-tag text-[#585A52] normal-case tracking-normal font-semibold">
+                Career Disciplines &amp; Functional Fields
               </span>
             </div>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#111310]">
-              FIND YOUR LANE.
+              Explore by Career Field
             </h2>
             <p className="mt-2 text-sm text-[#585A52] max-w-xl">
-              Explore companies categorized by specialized craft. We verify authentic career portals so you apply directly without consultants.
+              Discover organizations by functional discipline and apply directly on their verified careers portals.
             </p>
           </div>
 
           <div className="mt-4 md:mt-0">
             <Link
               to="/categories"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] border-b border-[#111310] pb-0.5 hover:text-[#585A52] hover:border-[#585A52] transition-colors"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#111310] border-b border-[#111310] pb-0.5 hover:text-[#585A52] hover:border-[#585A52] transition-colors"
             >
-              <span>VIEW FULL CATEGORY INDEX</span>
+              <span>View All 20 Categories</span>
               <ArrowUpRight className="h-4 w-4 shrink-0" />
             </Link>
           </div>
@@ -274,12 +274,12 @@ export function ExploreCareerCategories() {
                     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm ${iconBg} shadow-xs`}>
                       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                     </span>
-                    <span className={`font-mono text-[10px] font-bold tracking-wider uppercase ${tagColor}`}>
+                    <span className={`font-mono text-[10px] font-bold ${tagColor}`}>
                       {cat.tag}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-display text-lg font-bold tracking-tight uppercase leading-snug">
+                  <h3 className="mt-5 font-display text-lg font-bold tracking-tight leading-snug">
                     {cat.name}
                   </h3>
 

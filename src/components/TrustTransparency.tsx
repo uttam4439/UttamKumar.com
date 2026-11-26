@@ -4,35 +4,35 @@ export function TrustTransparency() {
   const pillars = [
     {
       icon: Sparkles,
-      tag: '01 // ACCESS',
+      tag: '01. Open Access',
       title: 'Free To Explore',
       description:
-        '100% open directory. No paywalls, no premium subscriptions, and no trial period traps.',
+        'Open directory. No paywalls, no premium subscriptions, and no trial period traps.',
     },
     {
       icon: UserCheck,
-      tag: '02 // ANONYMITY',
+      tag: '02. Privacy First',
       title: 'No Registration Required',
       description:
         'Explore all companies, career categories, and official links without creating an account or submitting contact data.',
     },
     {
       icon: Lock,
-      tag: '03 // HONESTY',
+      tag: '03. Honest Listings',
       title: 'No Application Fees',
       description:
         'Opportunity Finder charges ₹0. We never ask for payments, processing deposits, or consultancy fees.',
     },
     {
       icon: ShieldCheck,
-      tag: '04 // DIRECT',
+      tag: '04. Direct Applications',
       title: 'Zero Middlemen',
       description:
         'We do not act as agents or recruiters. We do not hold resumes or intermediate conversations.',
     },
     {
       icon: CheckCircle2,
-      tag: '05 // AUTHENTIC',
+      tag: '05. Genuine Opportunities',
       title: 'Official Company Portals',
       description:
         'Every single listing points directly to the verified corporate career portal or ATS of the hiring organization.',
@@ -48,12 +48,12 @@ export function TrustTransparency() {
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#C7FF43] shrink-0" />
-              <span className="editorial-tag text-[#85877D]">
-                ETHICAL CHARTER // TRUST &amp; TRANSPARENCY
+              <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+                Trust and Transparency
               </span>
             </div>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
-              THE ZERO RUPEE STANDARD.
+              The Zero Rupee Standard
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#B1B3A9] max-w-xl">
               Our pledge to job seekers, students, and professionals navigating their career search.
@@ -61,8 +61,8 @@ export function TrustTransparency() {
           </div>
 
           <div className="font-mono text-xs text-[#85877D] lg:text-right">
-            <span>STANDARD REF: PRIVACY-FIRST-2026</span>
-            <span className="block text-[#C7FF43]">100% NON-COMMERCIAL SEARCH</span>
+            <span>Privacy First Architecture</span>
+            <span className="block text-[#C7FF43] font-bold">Free Career Discovery</span>
           </div>
         </div>
 
@@ -77,10 +77,10 @@ export function TrustTransparency() {
               >
                 <div>
                   <div className="flex items-center justify-between text-[#85877D]">
-                    <span className="font-mono text-[10px] text-[#C7FF43]">{item.tag}</span>
+                    <span className="font-mono text-[10px] text-[#C7FF43] font-semibold">{item.tag}</span>
                     <Icon className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 font-display text-base font-bold uppercase tracking-tight text-[#F1F0E9]">
+                  <h3 className="mt-4 font-display text-base font-bold tracking-tight text-[#F1F0E9]">
                     {item.title}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
@@ -88,7 +88,7 @@ export function TrustTransparency() {
                   </p>
                 </div>
                 <div className="mt-6 pt-3 border-t border-[#2B2E27] font-mono text-[10px] text-[#85877D]">
-                  PLEDGE VERIFIED
+                  Our Commitment
                 </div>
               </div>
             );
@@ -102,11 +102,11 @@ export function TrustTransparency() {
               <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-xs font-bold tracking-widest text-[#C7FF43] uppercase block">
-                IMPORTANT TRANSPARENCY NOTICE // THE &ldquo;0 ₹&rdquo; CLARIFICATION
+              <span className="font-mono text-xs font-bold text-[#C7FF43] block">
+                Important Transparency Notice: The Free Access Guarantee
               </span>
               <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
-                The <strong className="text-[#F1F0E9]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> headline communicates <strong className="text-[#F1F0E9]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#F1F0E9]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
+                The <strong className="text-[#F1F0E9]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> message communicates <strong className="text-[#F1F0E9]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#F1F0E9]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
               </p>
             </div>
           </div>

@@ -18,12 +18,12 @@ export function Footer() {
                 OF
               </span>
               <span className="font-display text-base font-bold tracking-tight text-[#F1F0E9]">
-                OPPORTUNITY FINDER
+                Opportunity Finder
               </span>
             </Link>
 
-            <p className="mt-4 font-display text-xl sm:text-2xl font-black uppercase text-[#F1F0E9] leading-tight">
-              &ldquo;I FIND OPPORTUNITIES. YOU JUST APPLY.&rdquo;
+            <p className="mt-4 font-display text-xl sm:text-2xl font-bold text-[#F1F0E9] leading-tight">
+              &ldquo;I find opportunities. You just apply.&rdquo;
             </p>
 
             <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
@@ -41,11 +41,11 @@ export function Footer() {
                 <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <a
-                href="https://www.youtube.com/@uttamkumar"
+                href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="YouTube Channel"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#FF6B35] hover:text-[#FF6B35] transition-colors"
+                aria-label="YouTube Channel (@Uttams_life)"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#FF0000] hover:text-[#FF0000] transition-colors"
               >
                 <Youtube className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
@@ -57,23 +57,13 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4">
-              // DISCOVERY
+            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+              Discovery
             </h4>
             <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
               <li>
-                <Link to="/jobs" className="hover:text-[#C7FF43] transition-colors">
-                  Explore Jobs
-                </Link>
-              </li>
-              <li>
                 <Link to="/companies" className="hover:text-[#C7FF43] transition-colors">
                   Company Directory
-                </Link>
-              </li>
-              <li>
-                <Link to="/categories" className="hover:text-[#C7FF43] transition-colors">
-                  20 Career Categories
                 </Link>
               </li>
               <li>
@@ -91,8 +81,8 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4">
-              // PROJECT & SUPPORT
+            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+              Project &amp; Community
             </h4>
             <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
               <li>
@@ -131,18 +121,18 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4">
-              // CURATOR
+            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+              Curator
             </h4>
             <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
               <li>
                 <a
-                  href="https://www.youtube.com/@uttamkumar"
+                  href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#FF6B35] transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#FF0000] transition-colors"
                 >
-                  <span>YouTube Channel</span>
+                  <span>YouTube: @Uttams_life</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </li>
@@ -169,8 +159,8 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#85877D] text-center sm:text-left">
-          <p>© {currentYear} OPPORTUNITY FINDER. ALL RIGHTS RESERVED.</p>
-          <p className="break-words">OFFICIAL DIRECTORY // NO RESUMES COLLECTED // ZERO FEES</p>
+          <p>© {currentYear} Opportunity Finder. All rights reserved.</p>
+          <p className="break-words">Official Career Directory • Zero Resumes Collected • Always Free</p>
         </div>
 
       </div>

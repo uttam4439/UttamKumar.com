@@ -12,11 +12,11 @@ export function NotFound() {
       <div className="inline-flex h-14 w-14 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#C7FF43]">
         <Compass className="h-7 w-7" aria-hidden="true" />
       </div>
-      <p className="mt-5 font-mono text-xs font-semibold tracking-wider text-[#C7FF43] uppercase">
-        // 404_PAGE_NOT_FOUND
+      <p className="mt-5 font-mono text-xs font-semibold text-[#C7FF43]">
+        404 Error • Page Not Found
       </p>
-      <h1 className="mt-2 font-display text-3xl font-black uppercase text-[#F1F0E9] sm:text-4xl">
-        PAGE NOT FOUND.
+      <h1 className="mt-2 font-display text-3xl font-black text-[#F1F0E9] sm:text-4xl">
+        Page Not Found
       </h1>
       <p className="mt-3 text-xs sm:text-sm text-[#B1B3A9] leading-relaxed max-w-md mx-auto">
         The route, company, or category you requested does not exist or has been relocated within our directory.
@@ -31,7 +31,7 @@ export function NotFound() {
         </Link>
         <Link
           to="/companies"
-          className="inline-flex items-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md"
+          className="inline-flex items-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>Browse Companies</span>

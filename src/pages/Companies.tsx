@@ -11,8 +11,9 @@ import {
   Table,
   X,
 } from 'lucide-react';
-import { CompanyCard } from '../components/CompanyCard';
+import { CompanyCard, isCompanyWide } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { CAREER_CATEGORIES, type CompanyFilterState, type CompanySortOption } from '../types/company';
 import {
@@ -24,79 +25,79 @@ import {
 
 const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description: string }> = {
   'Software Development': {
-    tagline: 'ENGINEER THE FOUNDATION.',
+    tagline: 'Software Engineering & Systems',
     description: 'Explore verified engineering organizations architecting distributed systems, backend platforms, and core infrastructure.',
   },
   'Web Development': {
-    tagline: 'EXPAND THE BROWSER FRONTIER.',
+    tagline: 'Web Platforms & Applications',
     description: 'Modern frontend engineering, scalable full-stack platforms, and performance-critical web applications.',
   },
   'Mobile Application Development': {
-    tagline: 'BUILD THE FUTURE.',
+    tagline: 'Mobile Application Engineering',
     description: 'Smartphone platforms and consumer technologies connecting billions of global mobile users.',
   },
   'iOS Development': {
-    tagline: 'CRAFT NATIVE EXCELLENCE.',
+    tagline: 'Apple & iOS Engineering',
     description: 'Apple ecosystem engineering with Swift, SwiftUI, and modern Human Interface Guidelines.',
   },
   'Android Development': {
-    tagline: 'POWER THE OPEN MOBILE WORLD.',
+    tagline: 'Android & Mobile Platforms',
     description: 'Native Android systems, modern Kotlin, Jetpack Compose, and offline-first mobile apps.',
   },
   'Animation & VFX': {
-    tagline: 'BRING WORLDS TO LIFE.',
+    tagline: 'Animation & Visual Effects',
     description: '3D modeling, CGI sequences, character animation, and creative cinematic production studios.',
   },
   'Graphic Design': {
-    tagline: 'SHAPE VISUAL CULTURE.',
+    tagline: 'Graphic & Brand Design',
     description: 'Brand identity systems, publication design, visual storytelling, and digital typography.',
   },
   'UI/UX Design': {
-    tagline: 'DESIGN WITH INTENTION.',
+    tagline: 'UI/UX & Product Design',
     description: 'High-craft design systems, accessible product flows in Figma, and human-centered user experiences.',
   },
   'Artificial Intelligence & Machine Learning': {
-    tagline: 'TRAIN THE NEXT INTELLIGENCE.',
+    tagline: 'AI & Machine Learning Research',
     description: 'Deep neural networks, LLMs, computer vision, and machine learning research labs.',
   },
   'Data Science & Analytics': {
-    tagline: 'UNCOVER DEEP SIGNALS.',
+    tagline: 'Data Science & Analytics',
     description: 'Big data pipelines, statistical modeling, and data-driven product insights.',
   },
   Cybersecurity: {
-    tagline: 'GUARD THE DIGITAL FORTRESS.',
+    tagline: 'Cybersecurity & Defense',
     description: 'Zero-trust networks, SOC operations, penetration testing, and digital identity defense.',
   },
   'Cloud & DevOps': {
-    tagline: 'SCALE AT THE EDGE.',
+    tagline: 'Cloud Computing & DevOps',
     description: 'Cloud orchestration with Kubernetes, CI/CD automated deployment, and AWS infrastructure.',
   },
   'Quality Assurance & Testing': {
-    tagline: 'COMMAND TOTAL CONFIDENCE.',
+    tagline: 'Quality Assurance & Automation',
     description: 'Playwright test automation, REST API regression suites, and release verification.',
   },
   'Product Management': {
-    tagline: 'CHART THE ROADMAP.',
+    tagline: 'Product Strategy & Roadmaps',
     description: 'Customer problem discovery, sprint governance, and high-impact product delivery.',
   },
   'Digital Marketing': {
-    tagline: 'AMPLIFY GLOBAL REACH.',
+    tagline: 'Marketing & Growth Strategy',
     description: 'Technical content writing, search engine optimization, and growth marketing.',
   },
   'Business & Management': {
-    tagline: 'LEAD ORGANIZATIONAL CRAFT.',
+    tagline: 'Business & Program Management',
     description: 'Corporate strategy, Agile operations coordination, and business program leadership.',
   },
   'Human Resources': {
-    tagline: 'EMPOWER EXTRAORDINARY TEAMS.',
+    tagline: 'People Operations & Talent',
     description: 'People operations, technical talent acquisition, and workplace culture development.',
   },
   Internships: {
-    tagline: 'IGNITE YOUR PROFESSIONAL JOURNEY.',
+    tagline: 'Internships & Student Programs',
     description: 'Verified student internships with engineering squads, design teams, and research groups.',
   },
   'Graduate & Fresher Opportunities': {
-    tagline: 'YOUR FIRST LAUNCHPAD.',
+    tagline: 'Graduate & Entry-Level Roles',
     description: 'Entry-level full-time corporate opportunities tailored for 0–1 year graduates and new professionals.',
   },
 };
@@ -167,23 +168,23 @@ export function Companies() {
   const contextualMeta = filters.category !== 'All' ? CATEGORY_EDITORIAL_HEADINGS[filters.category] : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       
       {/* Contextual Editorial Banner or Default Directory Header */}
       <div className="border-b border-[#2B2E27] pb-8">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#C7FF43] shrink-0" />
-          <span className="editorial-tag text-[#85877D]">
-            {filters.category !== 'All' ? `DOMAIN INDEX // ${filters.category.toUpperCase()}` : 'FULL CURATED DIRECTORY // 2026'}
+          <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+            {filters.category !== 'All' ? `Category: ${filters.category}` : 'Verified Company Directory'}
           </span>
         </div>
 
         {contextualMeta ? (
           <div className="mt-3">
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F1F0E9] leading-tight break-words">
+            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9] leading-tight break-words">
               {contextualMeta.tagline}
             </h1>
-            <p className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#C7FF43] uppercase">
+            <p className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#C7FF43]">
               {filters.category}
             </p>
             <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl leading-relaxed">
@@ -192,11 +193,11 @@ export function Companies() {
           </div>
         ) : (
           <div className="mt-3">
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
-              COMPANY CAREER PAGES
+            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+              Company Directory
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
-              Discover official company career pages. Browse by sector, category, and what each employer is famous for, and apply directly on their portal.
+            <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl leading-relaxed">
+              Browse verified employers by sector, career field, and core specialty. Apply directly on each official corporate career portal.
             </p>
           </div>
         )}
@@ -212,7 +213,7 @@ export function Companies() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            ALL CATEGORIES
+            All Categories
           </button>
           {CAREER_CATEGORIES.map((cat) => (
             <button
@@ -251,7 +252,7 @@ export function Companies() {
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex h-11 items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] lg:hidden shrink-0"
+              className="inline-flex h-11 items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] sm:hidden shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" />
               <span>Filters</span>
@@ -262,60 +263,63 @@ export function Companies() {
               )}
             </button>
 
-            <div className="relative flex-1 sm:flex-initial flex items-center min-w-0">
-              <ArrowUpDown className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#85877D] shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => updateUrlParams(filters, e.target.value as CompanySortOption)}
-                aria-label="Sort companies"
-                className="h-11 w-full sm:w-auto rounded-sm border border-[#2B2E27] bg-[#181A16] pl-9 pr-4 font-mono text-xs font-bold text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
-              >
-                <option value="featured">Sort: Featured First</option>
-                <option value="latest">Sort: Recently Verified</option>
-                <option value="name">Sort: Company (A–Z)</option>
-              </select>
-            </div>
+            <SelectDropdown
+              leftIcon={ArrowUpDown}
+              value={sortBy}
+              onChange={(e) => updateUrlParams(filters, e.target.value as CompanySortOption)}
+              aria-label="Sort companies"
+              wrapperClassName="flex-1 sm:flex-initial min-w-0 sm:min-w-[210px]"
+              selectClassName="h-11 bg-[#181A16] font-bold text-xs"
+            >
+              <option value="featured">Sort: Featured First</option>
+              <option value="latest">Sort: Recently Verified</option>
+              <option value="name">Sort: Company (A–Z)</option>
+            </SelectDropdown>
           </div>
         </div>
-      </div>
 
-      {/* Main Grid Layout */}
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Sidebar Filters */}
-        <aside
+        {/* Directory Filters Panel: Placed downward directly after the Search Bar */}
+        <div
           className={`${
-            mobileFiltersOpen ? 'block' : 'hidden'
-          } rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6 lg:col-span-3 lg:block h-fit`}
+            mobileFiltersOpen ? 'block' : 'hidden sm:block'
+          } mt-5 rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-5 shadow-sm transition-all`}
         >
-          <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" />
-              <h2 className="editorial-tag text-[#F1F0E9]">DIRECTORY FILTERS</h2>
+          <div className="flex items-center justify-between border-b border-[#2B2E27] pb-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
+              <h2 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
+                Directory Filters
+              </h2>
+              {activeChips.length > 0 && (
+                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
+                  {activeChips.length} active
+                </span>
+              )}
             </div>
 
             {activeChips.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="inline-flex items-center gap-1 font-mono text-xs text-[#C7FF43] hover:underline"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
               >
-                <RotateCcw className="h-3 w-3 shrink-0" />
-                Reset
+                <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Reset Filters</span>
               </button>
             )}
           </div>
 
-          <div className="mt-5 space-y-5">
-            {/* Category Select */}
+          {/* 4 Filters placed side-by-side in a responsive row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {/* 1. Career Category */}
             <div>
-              <label htmlFor="filter-cat-select" className="editorial-tag text-[#85877D] block mb-2">
-                CAREER CATEGORY
+              <label htmlFor="filter-cat-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                Career Category
               </label>
-              <select
+              <SelectDropdown
                 id="filter-cat-select"
                 value={filters.category}
                 onChange={(e) => updateUrlParams({ ...filters, category: e.target.value })}
-                className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
               >
                 <option value="All">All Categories</option>
                 {CAREER_CATEGORIES.map((cat) => (
@@ -323,19 +327,18 @@ export function Companies() {
                     {cat}
                   </option>
                 ))}
-              </select>
+              </SelectDropdown>
             </div>
 
-            {/* Industry / Sector Select (CSV category) */}
+            {/* 2. Company Sector */}
             <div>
-              <label htmlFor="filter-ind-select" className="editorial-tag text-[#85877D] block mb-2">
-                COMPANY SECTOR
+              <label htmlFor="filter-ind-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                Company Sector
               </label>
-              <select
+              <SelectDropdown
                 id="filter-ind-select"
                 value={filters.industry}
                 onChange={(e) => updateUrlParams({ ...filters, industry: e.target.value })}
-                className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
               >
                 <option value="All">All Sectors</option>
                 {filterOptions.industries.map((ind) => (
@@ -343,19 +346,18 @@ export function Companies() {
                     {ind}
                   </option>
                 ))}
-              </select>
+              </SelectDropdown>
             </div>
 
-            {/* Region / Location Select */}
+            {/* 3. Hiring Region */}
             <div>
-              <label htmlFor="filter-loc-select" className="editorial-tag text-[#85877D] block mb-2">
-                HIRING REGION
+              <label htmlFor="filter-loc-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                Hiring Region
               </label>
-              <select
+              <SelectDropdown
                 id="filter-loc-select"
                 value={filters.location}
                 onChange={(e) => updateUrlParams({ ...filters, location: e.target.value })}
-                className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
               >
                 <option value="All">All Regions</option>
                 {filterOptions.locations.map((loc) => (
@@ -363,19 +365,18 @@ export function Companies() {
                     {loc}
                   </option>
                 ))}
-              </select>
+              </SelectDropdown>
             </div>
 
-            {/* Work Mode Select */}
+            {/* 4. Work Mode */}
             <div>
-              <label htmlFor="filter-wm-select" className="editorial-tag text-[#85877D] block mb-2">
-                WORK MODE
+              <label htmlFor="filter-wm-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                Work Mode
               </label>
-              <select
+              <SelectDropdown
                 id="filter-wm-select"
                 value={filters.workMode}
                 onChange={(e) => updateUrlParams({ ...filters, workMode: e.target.value })}
-                className="h-10 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
               >
                 <option value="All">All Work Modes</option>
                 {filterOptions.workModes.map((wm) => (
@@ -383,177 +384,185 @@ export function Companies() {
                     {wm}
                   </option>
                 ))}
-              </select>
+              </SelectDropdown>
             </div>
           </div>
-        </aside>
+        </div>
+      </div>
 
-        {/* Directory Listings Column */}
-        <div className="lg:col-span-9 min-w-0">
-          {/* Header Summary, View Switcher & Active Chips */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <p className="font-mono text-xs text-[#85877D]">
-                CATALOG COUNT: <span className="font-bold text-[#F1F0E9]">{filteredAndSorted.length}</span>{' '}
-                {filteredAndSorted.length === 1 ? 'COMPANY' : 'COMPANIES'}
-              </p>
+      {/* Directory Listings Content Area (Full-Width, 3-4 Cards Per Line) */}
+      <div className="mt-8">
+        {/* Header Summary, View Switcher & Active Chips */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <p className="font-mono text-xs text-[#85877D]">
+              Showing: <span className="font-bold text-[#F1F0E9]">{filteredAndSorted.length}</span>{' '}
+              {filteredAndSorted.length === 1 ? 'company' : 'companies'}
+            </p>
 
-              {/* View Mode Toggle: Cards vs 4-Column Table */}
-              <div className="inline-flex rounded-sm border border-[#2B2E27] bg-[#181A16] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('cards')}
-                  className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
-                    viewMode === 'cards'
-                      ? 'bg-[#C7FF43] text-[#111310]'
-                      : 'text-[#85877D] hover:text-[#F1F0E9]'
-                  }`}
-                  title="Cards View"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Cards</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('table')}
-                  className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
-                    viewMode === 'table'
-                      ? 'bg-[#C7FF43] text-[#111310]'
-                      : 'text-[#85877D] hover:text-[#F1F0E9]'
-                  }`}
-                  title="4-Column Table View"
-                >
-                  <Table className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">4-Col Table</span>
-                </button>
-              </div>
+            {/* View Mode Toggle: Cards vs 4-Column Table */}
+            <div className="inline-flex rounded-sm border border-[#2B2E27] bg-[#181A16] p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
+                  viewMode === 'cards'
+                    ? 'bg-[#C7FF43] text-[#111310]'
+                    : 'text-[#85877D] hover:text-[#F1F0E9]'
+                }`}
+                title="Cards View"
+              >
+                <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
+                  viewMode === 'table'
+                    ? 'bg-[#C7FF43] text-[#111310]'
+                    : 'text-[#85877D] hover:text-[#F1F0E9]'
+                }`}
+                title="Table View"
+              >
+                <Table className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">Table</span>
+              </button>
             </div>
-
-            {activeChips.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {activeChips.map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={() => handleRemoveChip(chip.key)}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-2.5 py-1 font-mono text-xs text-[#B1B3A9] hover:border-[#C7FF43] hover:text-[#F1F0E9] transition-all cursor-pointer"
-                  >
-                    <span>
-                      {chip.label}: <strong className="text-[#F1F0E9]">{chip.value}</strong>
-                    </span>
-                    <X className="h-3 w-3 shrink-0 text-[#85877D]" />
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={handleClearFilters}
-                  className="font-mono text-xs text-[#C7FF43] underline hover:text-[#D4FF6B] cursor-pointer"
-                >
-                  Clear all
-                </button>
-              </div>
-            )}
           </div>
 
-          {/* Content: Empty State, Cards Grid or 4-Column Table */}
-          {filteredAndSorted.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-[#2B2E27] bg-[#181A16] px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#111310] border border-[#2B2E27] text-[#C7FF43]">
-                <Compass className="h-6 w-6 shrink-0" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold uppercase text-[#F1F0E9]">
-                NO COMPANIES MATCH THIS SEARCH
-              </h3>
-              <p className="mt-2 max-w-md text-xs text-[#B1B3A9] leading-relaxed">
-                No matching organization entries exist with your current filter selections. Try broadening your keywords or clearing selected filters.
-              </p>
+          {activeChips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => handleRemoveChip(chip.key)}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-2.5 py-1 font-mono text-xs text-[#B1B3A9] hover:border-[#C7FF43] hover:text-[#F1F0E9] transition-all cursor-pointer"
+                >
+                  <span>
+                    {chip.label}: <strong className="text-[#F1F0E9]">{chip.value}</strong>
+                  </span>
+                  <X className="h-3 w-3 shrink-0 text-[#85877D]" />
+                </button>
+              ))}
+
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="mt-6 inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
+                className="font-mono text-xs text-[#C7FF43] underline hover:text-[#D4FF6B] cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-                <span>RESET DIRECTORY FILTERS</span>
+                Clear all
               </button>
-            </div>
-          ) : viewMode === 'table' ? (
-            /* 4-COLUMN OFFICIAL DIRECTORY TABLE */
-            <div className="overflow-x-auto rounded-sm border border-[#2B2E27] bg-[#181A16]">
-              <table className="w-full text-left font-mono text-xs text-[#F1F0E9] border-collapse">
-                <thead>
-                  <tr className="border-b border-[#2B2E27] bg-[#111310] text-[#85877D] uppercase tracking-wider text-[10px]">
-                    <th scope="col" className="py-3.5 px-4 font-bold">COMPANY NAME</th>
-                    <th scope="col" className="py-3.5 px-4 font-bold">CATEGORY</th>
-                    <th scope="col" className="py-3.5 px-4 font-bold">FAMOUS FOR</th>
-                    <th scope="col" className="py-3.5 px-4 font-bold text-right">OFFICIAL CAREER PAGE</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#2B2E27]">
-                  {filteredAndSorted.map((company) => (
-                    <tr key={company.id} className="hover:bg-[#20231D]/60 transition-colors">
-                      {/* 1. COMPANY NAME */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-3">
-                          <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
-                          <div>
-                            <Link
-                              to={`/companies/${company.id}`}
-                              className="font-display font-bold text-sm text-[#F1F0E9] hover:text-[#C7FF43] hover:underline block"
-                            >
-                              {company.name}
-                            </Link>
-                            <span className="text-[10px] text-[#85877D] block">
-                              {company.locations.slice(0, 2).join(' • ')}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* 2. CATEGORY */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="inline-block rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1 text-[11px] font-bold text-[#C7FF43]">
-                          {company.industry}
-                        </span>
-                      </td>
-
-                      {/* 3. FAMOUS FOR */}
-                      <td className="py-3.5 px-4 max-w-xs sm:max-w-md">
-                        <p className="text-xs text-[#B1B3A9] font-sans leading-relaxed">
-                          {company.famousFor || company.description}
-                        </p>
-                      </td>
-
-                      {/* 4. OFFICIAL CAREER PAGE */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <a
-                          href={company.careersUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform"
-                        >
-                          <span>EXPLORE</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            /* CARDS GRID VIEW */
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {filteredAndSorted.map((company) => (
-                <CompanyCard
-                  key={company.id}
-                  company={company}
-                  onSelectCategory={selectCategory}
-                />
-              ))}
             </div>
           )}
         </div>
+
+        {/* Content: Empty State, Cards Grid (3-4 per line) or 4-Column Table */}
+        {filteredAndSorted.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-[#2B2E27] bg-[#181A16] px-6 py-16 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#111310] border border-[#2B2E27] text-[#C7FF43]">
+              <Compass className="h-6 w-6 shrink-0" />
+            </div>
+            <h3 className="mt-4 font-display text-lg font-bold text-[#F1F0E9]">
+              No Companies Match Your Search
+            </h3>
+            <p className="mt-2 max-w-md text-xs text-[#B1B3A9] leading-relaxed">
+              No matching organization entries exist with your current filter selections. Try broadening your keywords or clearing selected filters.
+            </p>
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="mt-6 inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        ) : viewMode === 'table' ? (
+          /* 4-COLUMN OFFICIAL DIRECTORY TABLE */
+          <div className="overflow-x-auto rounded-sm border border-[#2B2E27] bg-[#181A16]">
+            <table className="w-full text-left font-mono text-xs text-[#F1F0E9] border-collapse">
+              <thead>
+                <tr className="border-b border-[#2B2E27] bg-[#111310] text-[#85877D] text-[11px]">
+                  <th scope="col" className="py-3.5 px-4 font-bold">Company Name</th>
+                  <th scope="col" className="py-3.5 px-4 font-bold">Category</th>
+                  <th scope="col" className="py-3.5 px-4 font-bold">Famous For</th>
+                  <th scope="col" className="py-3.5 px-4 font-bold text-right">Official Career Page</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#2B2E27]">
+                {filteredAndSorted.map((company) => (
+                  <tr key={company.id} className="hover:bg-[#20231D]/60 transition-colors">
+                    {/* 1. COMPANY NAME */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
+                        <div>
+                          <Link
+                            to={`/companies/${company.id}`}
+                            className="font-display font-bold text-sm text-[#F1F0E9] hover:text-[#C7FF43] hover:underline block"
+                          >
+                            {company.name}
+                          </Link>
+                          <span className="text-[10px] text-[#85877D] block">
+                            {company.locations.slice(0, 2).join(' • ')}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* 2. CATEGORY */}
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span className="inline-block rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1 text-[11px] font-bold text-[#C7FF43]">
+                        {company.industry}
+                      </span>
+                    </td>
+
+                    {/* 3. FAMOUS FOR */}
+                    <td className="py-3.5 px-4 max-w-xs sm:max-w-md">
+                      <p className="text-xs text-[#B1B3A9] font-sans leading-relaxed">
+                        {company.famousFor || company.description}
+                      </p>
+                    </td>
+
+                    {/* 4. OFFICIAL CAREER PAGE */}
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <a
+                        href={company.careersUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-1.5 font-mono text-xs font-bold text-[#111310] hover:scale-[1.02] active:scale-95 transition-transform"
+                      >
+                        <span>Explore Careers</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          /* CARDS GRID VIEW: DYNAMIC 3D BENTO GRID WITH NAME-LENGTH ANALYSIS */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 [grid-auto-flow:dense]">
+            {filteredAndSorted.map((company) => {
+              const isWide = isCompanyWide(company);
+              return (
+                <div
+                  key={company.id}
+                  className={isWide ? 'col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-2' : 'col-span-1'}
+                >
+                  <CompanyCard
+                    company={company}
+                    onSelectCategory={selectCategory}
+                    isWide={isWide}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

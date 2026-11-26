@@ -4,6 +4,7 @@ import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
 import { FilterPanel } from '../components/FilterPanel';
 import { JobList } from '../components/JobList';
 import { SearchBar } from '../components/SearchBar';
+import { SelectDropdown } from '../components/SelectDropdown';
 import { ALL_JOBS } from '../data/jobsRepository';
 import type { JobFilterState, JobSortOption } from '../types/job';
 import {
@@ -88,14 +89,14 @@ export function Jobs() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       {/* Header */}
       <div className="border-b border-[#2B2E27] pb-6">
-        <span className="editorial-tag text-[#85877D]">
-          // LIVE DISCOVERY
+        <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+          Live Directory
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
-          EXPLORE OPPORTUNITIES
+        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+          Explore Opportunities
         </h1>
         <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
           Discover verified internships, fresher roles, and corporate positions. Click apply to go straight to official company ATS pages.
@@ -112,7 +113,7 @@ export function Jobs() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            INTERNSHIPS
+            Internships
           </button>
           <button
             type="button"
@@ -123,7 +124,7 @@ export function Jobs() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            FRESHER / ENTRY
+            Fresher &amp; Entry Level
           </button>
           <button
             type="button"
@@ -134,7 +135,7 @@ export function Jobs() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            REMOTE ONLY
+            Remote Only
           </button>
           <button
             type="button"
@@ -145,7 +146,7 @@ export function Jobs() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            SOFTWARE ENGINEERING
+            Software Engineering
           </button>
           <button
             type="button"
@@ -156,7 +157,7 @@ export function Jobs() {
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
             }`}
           >
-            UI/UX DESIGN
+            UI/UX Design
           </button>
         </div>
 
@@ -193,26 +194,20 @@ export function Jobs() {
             </button>
 
             {/* Sort Dropdown */}
-            <div className="relative flex-1 sm:flex-initial flex items-center min-w-0">
-              <ArrowUpDown
-                className="pointer-events-none absolute left-3 h-3.5 w-3.5 shrink-0 text-[#85877D]"
-                aria-hidden="true"
-              />
-              <label htmlFor="sort-jobs-select" className="sr-only">
-                Sort opportunities
-              </label>
-              <select
-                id="sort-jobs-select"
-                value={sortBy}
-                onChange={(e) =>
-                  updateUrlParams(filters, e.target.value as JobSortOption)
-                }
-                className="h-11 w-full sm:w-auto rounded-sm border border-[#2B2E27] bg-[#181A16] pl-9 pr-4 font-mono text-xs font-bold text-[#F1F0E9] focus:border-[#C7FF43] focus:outline-none"
-              >
-                <option value="latest">Sort: Latest Drops</option>
-                <option value="company">Sort: Company (A–Z)</option>
-              </select>
-            </div>
+            <SelectDropdown
+              id="sort-jobs-select"
+              leftIcon={ArrowUpDown}
+              value={sortBy}
+              onChange={(e) =>
+                updateUrlParams(filters, e.target.value as JobSortOption)
+              }
+              aria-label="Sort opportunities"
+              wrapperClassName="flex-1 sm:flex-initial min-w-0 sm:min-w-[210px]"
+              selectClassName="h-11 bg-[#181A16] font-bold text-xs"
+            >
+              <option value="latest">Sort: Newest First</option>
+              <option value="company">Sort: Company (A–Z)</option>
+            </SelectDropdown>
           </div>
         </div>
       </div>

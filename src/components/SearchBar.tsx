@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { ArrowRight, MapPin, Search, X } from 'lucide-react';
+import { SelectDropdown } from './SelectDropdown';
 
 interface SearchBarProps {
   value: string;
@@ -20,7 +21,7 @@ export function SearchBar({
   onChange,
   onSubmit,
   placeholder = 'Role, skills (e.g., Swift, React), company...',
-  submitLabel = 'Search Drops',
+  submitLabel = 'Search Opportunities',
   showSubmitButton = true,
   inputId = 'job-search-input',
   location = 'All',
@@ -72,20 +73,21 @@ export function SearchBar({
 
         {/* Optional Location Select */}
         {showLocationSelect && onLocationChange && (
-          <div className="relative flex items-center border-t border-[#2B2E27] pt-2 md:border-l md:border-t-0 md:pl-3 md:pt-0">
-            <MapPin className="pointer-events-none absolute left-2 h-4 w-4 shrink-0 text-[#85877D]" aria-hidden="true" />
-            <select
+          <div className="border-t border-[#2B2E27] pt-2 md:border-l md:border-t-0 md:pl-3 md:pt-0">
+            <SelectDropdown
+              leftIcon={MapPin}
               value={location}
               onChange={(e) => onLocationChange(e.target.value)}
               aria-label="Filter by location"
-              className="h-10 rounded-sm bg-[#111310] pl-8 pr-4 font-mono text-xs text-[#B1B3A9] border border-[#2B2E27] focus:border-[#C7FF43] focus:outline-none"
+              wrapperClassName="w-full md:w-44"
+              selectClassName="text-[#B1B3A9]"
             >
               {locationOptions.map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
                 </option>
               ))}
-            </select>
+            </SelectDropdown>
           </div>
         )}
 
@@ -93,7 +95,7 @@ export function SearchBar({
         {showSubmitButton && (
           <button
             type="submit"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
           >
             <span>{submitLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -9,8 +9,8 @@ export function BrandStatement() {
         {/* Editorial Stamp */}
         <div className="inline-flex items-center gap-2 border border-[#2B2E27] bg-[#181A16] px-3.5 py-1.5 rounded-sm">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#C7FF43]" />
-          <span className="editorial-tag text-[#C7FF43]">
-            CORE PHILOSOPHY // MANIFESTO
+          <span className="editorial-tag text-[#C7FF43] normal-case tracking-normal">
+            Core Philosophy &amp; Mission
           </span>
         </div>
 
@@ -29,8 +29,8 @@ export function BrandStatement() {
         {/* 3 Pillars Architectural Grid */}
         <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6">
-            <span className="font-mono text-xs font-bold text-[#C7FF43]">01 // DIRECT</span>
-            <h3 className="mt-2 font-display text-base font-bold uppercase text-[#F1F0E9]">
+            <span className="font-mono text-xs font-bold text-[#C7FF43]">01. Direct Applications</span>
+            <h3 className="mt-2 font-display text-base font-bold text-[#F1F0E9]">
               Authentic Portals
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
@@ -39,8 +39,8 @@ export function BrandStatement() {
           </div>
 
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6">
-            <span className="font-mono text-xs font-bold text-[#70C8FF]">02 // PRIVATE</span>
-            <h3 className="mt-2 font-display text-base font-bold uppercase text-[#F1F0E9]">
+            <span className="font-mono text-xs font-bold text-[#70C8FF]">02. Privacy First</span>
+            <h3 className="mt-2 font-display text-base font-bold text-[#F1F0E9]">
               Zero Data Collection
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
@@ -49,9 +49,9 @@ export function BrandStatement() {
           </div>
 
           <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6">
-            <span className="font-mono text-xs font-bold text-[#D4C7FF]">03 // OPEN</span>
-            <h3 className="mt-2 font-display text-base font-bold uppercase text-[#F1F0E9]">
-              100% Free Forever
+            <span className="font-mono text-xs font-bold text-[#D4C7FF]">03. Open Access</span>
+            <h3 className="mt-2 font-display text-base font-bold text-[#F1F0E9]">
+              Free Access Forever
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
               ₹0 to browse, search, and discover. No commissions, paywalls, or hidden charges.
@@ -63,9 +63,9 @@ export function BrandStatement() {
         <div className="mt-10 sm:mt-12">
           <Link
             to="/companies"
-            className="inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shadow-xl shrink-0"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-7 py-3.5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shadow-xl shrink-0"
           >
-            <span>EXPLORE OPPORTUNITIES ↗</span>
+            <span>Explore Opportunities</span>
             <ArrowUpRight className="h-4 w-4 shrink-0" />
           </Link>
         </div>

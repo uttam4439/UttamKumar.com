@@ -15,7 +15,7 @@ export function JobCard({ job }: JobCardProps) {
 
   return (
     <article
-      className={`group relative flex h-full flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#85877D]/60 hover:shadow-xl ${
+      className={`group relative flex h-full flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#85877D]/60 hover:shadow-xl ${
         isExpired ? 'opacity-70' : ''
       }`}
     >
@@ -79,16 +79,16 @@ export function JobCard({ job }: JobCardProps) {
         <div className="flex flex-col font-mono text-[10px] text-[#85877D]">
           <span className="flex items-center gap-1 text-[#C7FF43]">
             <CheckCheck className="h-3 w-3" aria-hidden="true" />
-            OFFICIAL VERIFIED
+            Official Source Verified
           </span>
-          <span>POSTED: {formatDisplayDate(job.postedDate)}</span>
+          <span>Posted on {formatDisplayDate(job.postedDate)}</span>
         </div>
 
         <Link
           to={`/jobs/${encodeURIComponent(job.id)}`}
-          className="group/btn inline-flex items-center gap-1 rounded-sm bg-[#111310] border border-[#2B2E27] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] transition-all hover:bg-[#C7FF43] hover:text-[#111310] hover:border-[#C7FF43]"
+          className="group/btn inline-flex items-center gap-1 rounded-sm bg-[#111310] border border-[#2B2E27] px-3.5 py-1.5 font-mono text-xs font-bold text-[#F1F0E9] transition-all hover:bg-[#C7FF43] hover:text-[#111310] hover:border-[#C7FF43]"
         >
-          <span>VIEW DETAILS</span>
+          <span>View Details</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true" />
         </Link>
       </div>

@@ -34,121 +34,121 @@ const CATEGORY_META: Record<
 > = {
   'Software Development': {
     icon: Code2,
-    motto: 'ENGINEER THE FOUNDATION',
+    motto: 'Engineering the Foundation',
     description: 'Enterprise backend, distributed systems, full-stack architectures, and core software engineering.',
     highlights: ['Go', 'TypeScript', 'Java', 'Python', 'C++'],
   },
   'Mobile Application Development': {
     icon: Smartphone,
-    motto: 'BUILD THE MOBILE FUTURE',
+    motto: 'Building the Mobile Future',
     description: 'Cross-platform and native smartphone application engineering across iOS, Android, and mobile platforms.',
     highlights: ['Swift', 'Kotlin', 'React Native', 'Flutter', 'Mobile Architecture'],
   },
   'Web Development': {
     icon: Globe,
-    motto: 'EXPAND THE BROWSER FRONTIER',
+    motto: 'Expanding the Web Frontier',
     description: 'High-performance web applications, responsive user interfaces, modern frameworks, and web standards.',
     highlights: ['React', 'Next.js', 'TypeScript', 'Node.js', 'Tailwind'],
   },
   'Backend Development': {
     icon: Server,
-    motto: 'POWER THE CORE LOGIC',
+    motto: 'Powering the Core Logic',
     description: 'Scalable APIs, database architectures, microservices, transactional engines, and distributed server systems.',
     highlights: ['Node.js', 'Python', 'PostgreSQL', 'Microservices', 'GraphQL'],
   },
   'Frontend Development': {
     icon: Layout,
-    motto: 'CRAFT SEAMLESS INTERFACES',
+    motto: 'Crafting Seamless Interfaces',
     description: 'Design system implementation, client-side state architecture, modern JavaScript/TypeScript, and UX fluidity.',
     highlights: ['React', 'Vue', 'TypeScript', 'Design Systems', 'Performance'],
   },
   'UI/UX Design': {
     icon: Sparkles,
-    motto: 'DESIGN WITH INTENTION',
+    motto: 'Designing with Intention',
     description: 'User experience research, wireframing, high-fidelity prototypes, and cohesive component design systems.',
     highlights: ['Figma', 'Design Systems', 'WCAG A11y', 'User Research'],
   },
   'Data Science': {
     icon: Database,
-    motto: 'UNCOVER DEEP SIGNALS',
+    motto: 'Uncovering Deep Signals',
     description: 'Big data pipelines, statistical modeling, business intelligence, predictive cohort analytics, and data warehousing.',
     highlights: ['SQL', 'Python / Pandas', 'Tableau', 'BigQuery', 'ETL'],
   },
   'Artificial Intelligence': {
     icon: Brain,
-    motto: 'TRAIN NEXT-GEN INTELLIGENCE',
+    motto: 'Training Next-Gen Intelligence',
     description: 'Generative AI applications, large language models, retrieval augmented generation, and cognitive systems.',
     highlights: ['PyTorch', 'LLMs', 'Transformers', 'NLP', 'Vector DBs'],
   },
   'Machine Learning': {
     icon: Cpu,
-    motto: 'ALGORITHMS AT SCALE',
+    motto: 'Algorithms at Scale',
     description: 'Production model training, feature engineering, computer vision, MLOps, and algorithmic prediction engines.',
     highlights: ['TensorFlow', 'Scikit-Learn', 'MLOps', 'Computer Vision'],
   },
   Cybersecurity: {
     icon: Shield,
-    motto: 'GUARD THE DIGITAL FORTRESS',
+    motto: 'Guarding the Digital Fortress',
     description: 'Threat detection, penetration testing, cryptography, network security, and compliance defense.',
     highlights: ['Zero Trust', 'SOC', 'Pen Testing', 'Cloud Security'],
   },
   'Cloud Computing': {
     icon: Cloud,
-    motto: 'SCALE AT THE EDGE',
+    motto: 'Scaling at the Edge',
     description: 'Global cloud infrastructure, serverless architectures, storage backends, and multi-cloud resilience.',
     highlights: ['AWS', 'Google Cloud', 'Azure', 'Terraform', 'Serverless'],
   },
   DevOps: {
     icon: GitBranch,
-    motto: 'CONTINUOUS AUTOMATION',
+    motto: 'Continuous Automation',
     description: 'CI/CD delivery pipelines, container orchestration, infrastructure as code, and site reliability engineering.',
     highlights: ['Kubernetes', 'Docker', 'GitHub Actions', 'ArgoCD', 'Monitoring'],
   },
   'Quality Assurance': {
     icon: Bug,
-    motto: 'COMMAND TOTAL CONFIDENCE',
+    motto: 'Commanding Total Confidence',
     description: 'Automated regression test suites, manual verification, API contract testing, and quality control.',
     highlights: ['Playwright', 'Selenium', 'Postman', 'Test Automation'],
   },
   'Product Management': {
     icon: Kanban,
-    motto: 'CHART THE ROADMAP',
+    motto: 'Charting the Roadmap',
     description: 'Product roadmap strategy, customer problem discovery, sprint delivery, and feature analytics.',
     highlights: ['Roadmapping', 'Agile / Scrum', 'Metrics', 'Strategy'],
   },
   'Business & Management': {
     icon: Briefcase,
-    motto: 'LEAD ORGANIZATIONAL CRAFT',
+    motto: 'Leading Organizational Craft',
     description: 'Corporate strategy, operations coordination, project management, and business leadership.',
     highlights: ['Project Management', 'Agile', 'Operations', 'KPIs'],
   },
   Finance: {
     icon: Landmark,
-    motto: 'CAPITAL & RISK ARCHITECTURE',
+    motto: 'Capital & Financial Architecture',
     description: 'FinTech systems, quantitative analysis, financial modeling, accounting operations, and treasury engineering.',
     highlights: ['FinTech', 'Financial Modeling', 'Risk Analysis', 'Payments'],
   },
   Marketing: {
     icon: Megaphone,
-    motto: 'AMPLIFY GLOBAL REACH',
+    motto: 'Amplifying Global Reach',
     description: 'Search engine optimization, performance marketing, content strategy, brand growth, and developer advocacy.',
     highlights: ['SEO', 'Growth', 'Content Marketing', 'Analytics'],
   },
   'Human Resources': {
     icon: Users,
-    motto: 'EMPOWER EXTRAORDINARY TEAMS',
+    motto: 'Empowering Extraordinary Teams',
     description: 'Talent acquisition, employee experience, people operations, and workplace culture.',
     highlights: ['Technical Recruiting', 'Talent Ops', 'People Partnering'],
   },
   Engineering: {
     icon: Wrench,
-    motto: 'HARDWARE & SYSTEMS EXCELLENCE',
+    motto: 'Hardware & Systems Excellence',
     description: 'Embedded systems, IoT, mechanical & electrical engineering, industrial automation, and robotics.',
     highlights: ['Embedded C', 'IoT', 'Hardware Systems', 'Robotics'],
   },
   Internships: {
     icon: GraduationCap,
-    motto: 'IGNITE YOUR PROFESSIONAL JOURNEY',
+    motto: 'Igniting Your Professional Journey',
     description: 'Undergraduate, graduate, and pre-final year student internships with top tech companies.',
     highlights: ['Summer Internships', 'Fall Co-ops', 'Mentorship', 'Students'],
   },
@@ -162,14 +162,14 @@ export function Categories() {
   const counts = getCategoryCounts(ALL_COMPANIES);
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       {/* Editorial Header */}
       <div className="border-b border-[#2B2E27] pb-8">
-        <span className="editorial-tag text-[#85877D]">
-          DISCIPLINE ATLAS // 20 VERIFIED FIELDS
+        <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+          Career Disciplines • 20 Verified Fields
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
-          CAREER CATEGORIES.
+        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+          Career Categories
         </h1>
         <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
           Browse verified organizations organized into 20 functional domains and specialized industry crafts.
@@ -187,7 +187,7 @@ export function Categories() {
             <Link
               key={category}
               to={`/companies?category=${encodeURIComponent(category)}`}
-              className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6 lg:p-7 transition-all duration-200 hover:-translate-y-1 hover:border-[#85877D] hover:shadow-xl"
+              className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#85877D] hover:shadow-xl"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -199,11 +199,11 @@ export function Categories() {
                   </span>
                 </div>
 
-                <span className="font-mono text-[10px] text-[#85877D] block mt-5 uppercase tracking-wider">
+                <span className="font-mono text-[10px] text-[#85877D] block mt-5">
                   {meta.motto}
                 </span>
 
-                <h2 className="mt-1 font-display text-base sm:text-lg font-bold text-[#F1F0E9] uppercase group-hover:text-[#C7FF43] transition-colors">
+                <h2 className="mt-1 font-display text-base sm:text-lg font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
                   {category}
                 </h2>
 
@@ -224,7 +224,7 @@ export function Categories() {
               </div>
 
               <div className="mt-6 flex items-center justify-between border-t border-[#2B2E27] pt-4 font-mono text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
-                <span>VIEW DIRECTORY</span>
+                <span>View Directory</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </Link>

@@ -2,22 +2,22 @@ export function HowItWorks() {
   const steps = [
     {
       num: '01',
-      title: 'I FIND',
+      title: 'I Find',
       subtitle: 'We discover and organize official company career pages.',
       detail:
         'Continuous research and verification of direct employer career portals and applicant tracking systems across industry sectors.',
     },
     {
       num: '02',
-      title: 'YOU EXPLORE',
+      title: 'You Explore',
       subtitle:
-        'Search career categories such as Development, Animation, Mobile App Development, Design, AI and more.',
+        'Search career categories such as Development, Mobile, Design, AI and more.',
       detail:
-        'Navigate 19+ curated fields, filter by region and work mode (Remote/Hybrid), and discover verified hiring companies without mandatory accounts.',
+        'Navigate 20 curated fields, filter by region and work mode (Remote/Hybrid), and discover verified hiring companies without mandatory accounts.',
     },
     {
       num: '03',
-      title: 'YOU APPLY',
+      title: 'You Apply',
       subtitle: "Visit the company's official website and apply directly.",
       detail:
         'One-click redirect to the authentic employer ATS. No intermediary forms, no resume harvesting, and zero application fees.',
@@ -34,15 +34,15 @@ export function HowItWorks() {
         <div className="border-b border-[#DCD9CE] pb-8">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#111310] shrink-0" />
-            <span className="editorial-tag text-[#585A52]">
-              PLATFORM ARCHITECTURE // 3-STEP SYSTEM
+            <span className="editorial-tag text-[#585A52] normal-case tracking-normal font-semibold">
+              Three Simple Steps
             </span>
           </div>
 
           <div className="mt-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div>
               <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[#111310]">
-                HOW IT WORKS.
+                How It Works
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#585A52] max-w-xl">
                 A transparent, zero-friction path from career discovery to direct official application.
@@ -50,11 +50,11 @@ export function HowItWorks() {
             </div>
 
             <div className="rounded-sm border border-[#111310] bg-[#111310] px-4 py-3 text-[#F1F0E9] shrink-0">
-              <span className="font-mono text-xs font-bold tracking-widest text-[#C7FF43] uppercase block">
-                CORE PHILOSOPHY:
+              <span className="font-mono text-xs font-bold tracking-normal text-[#C7FF43] block">
+                Core Philosophy:
               </span>
-              <span className="font-display text-sm font-bold tracking-wide uppercase mt-0.5 block">
-                I FIND OPPORTUNITIES. YOU JUST APPLY.
+              <span className="font-display text-sm font-bold tracking-normal mt-0.5 block">
+                I find opportunities. You just apply.
               </span>
             </div>
           </div>
@@ -74,11 +74,11 @@ export function HowItWorks() {
                   {step.num}
                 </span>
 
-                <h3 className="mt-4 font-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-[#111310]">
-                  {step.num} — {step.title}
+                <h3 className="mt-4 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#111310]">
+                  {step.num}. {step.title}
                 </h3>
 
-                <p className="mt-2 font-mono text-xs font-bold text-[#111310] uppercase">
+                <p className="mt-2 font-mono text-xs font-bold text-[#111310]">
                   {step.subtitle}
                 </p>
 
@@ -88,8 +88,8 @@ export function HowItWorks() {
               </div>
 
               <div className="mt-8 pt-4 border-t border-[#DCD9CE] font-mono text-[11px] text-[#585A52] flex items-center justify-between">
-                <span>PHASE // {step.num}</span>
-                <span className="text-[#111310] font-bold">VERIFIED</span>
+                <span>Step {step.num}</span>
+                <span className="text-[#111310] font-bold">Direct Link</span>
               </div>
             </div>
           ))}
@@ -97,11 +97,11 @@ export function HowItWorks() {
 
         {/* Master Statement from Section 6 */}
         <div className="mt-12 sm:mt-16 rounded-sm border-2 border-[#111310] bg-[#E8E7DF] p-5 sm:p-8 text-center">
-          <span className="editorial-tag text-[#585A52] block mb-2">
-            AUTONOMY &amp; EMPOWERMENT
+          <span className="editorial-tag text-[#585A52] block mb-2 normal-case tracking-normal">
+            Autonomy &amp; Direct Control
           </span>
           <p className="font-display text-base sm:text-2xl md:text-3xl lg:text-4xl font-black uppercase tracking-tight text-[#111310]">
-            &ldquo;YOUR CAREER JOURNEY. YOUR APPLICATION. YOUR CONTROL.&rdquo;
+            &ldquo;Your Career Journey. Your Application. Your Control.&rdquo;
           </p>
         </div>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isValidHttpUrl } from '../utils/jobValidation';
+import { getCompanyPngLogo } from '../data/companyLogos';
 
 interface CompanyBadgeProps {
   company: string;
@@ -25,17 +26,47 @@ export function CompanyBadge({ company, logoUrl, size = 'sm' }: CompanyBadgeProp
       ? 'h-11 w-11 text-xs rounded-sm'
       : 'h-9 w-9 text-[11px] rounded-sm';
 
-  if (logoUrl && isValidHttpUrl(logoUrl) && !imgError) {
+  // 1. First priority: Check embedded verified authentic PNG logo (data-URI)
+  // This guarantees 100% reliable, zero-latency rendering across all base paths and environments.
+  const embeddedPng = getCompanyPngLogo(logoUrl || '') || getCompanyPngLogo(company);
+
+  if (embeddedPng) {
     return (
       <img
-        src={logoUrl}
+        src={embeddedPng}
         alt={`${company} logo`}
-        onError={() => setImgError(true)}
-        className={`${sizeClass} shrink-0 border border-[#2B2E27] bg-[#181A16] object-contain p-1`}
+        className={`${sizeClass} shrink-0 border border-[#2B2E27] bg-[#181A16] object-contain p-0.5`}
       />
     );
   }
 
+  // 2. Second priority: If an external or custom logoUrl is provided
+  const isLocalOrValid =
+    Boolean(logoUrl) &&
+    (logoUrl?.startsWith('/') ||
+      logoUrl?.startsWith('./') ||
+      logoUrl?.startsWith('data:') ||
+      isValidHttpUrl(logoUrl));
+
+  if (logoUrl && isLocalOrValid && !imgError) {
+    const baseUrl = import.meta.env.BASE_URL ?? '/';
+    const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+    const resolvedSrc =
+      logoUrl.startsWith('/') && cleanBase && !logoUrl.startsWith(cleanBase)
+        ? `${cleanBase}${logoUrl}`
+        : logoUrl;
+
+    return (
+      <img
+        src={resolvedSrc}
+        alt={`${company} logo`}
+        onError={() => setImgError(true)}
+        className={`${sizeClass} shrink-0 border border-[#2B2E27] bg-[#181A16] object-contain p-0.5`}
+      />
+    );
+  }
+
+  // 3. Fallback: Styled initials monogram
   return (
     <div
       aria-hidden="true"
