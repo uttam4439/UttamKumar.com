@@ -51,10 +51,16 @@ function githubPagesSpaFallbackPlugin(): Plugin {
   };
 }
 
-// Defaults to '/UttamKumar.com/' for GitHub Project Pages; override with VITE_BASE_PATH='/' for custom domains.
-const basePath = process.env.VITE_BASE_PATH || '/UttamKumar.com/';
+// Normalize base path for GitHub Project Pages (/UttamKumar.com/) or custom root domains (/)
+let rawBase = (process.env.VITE_BASE_PATH || '/UttamKumar.com/').trim();
+if (!rawBase || rawBase === '/') {
+  rawBase = '/';
+} else {
+  if (!rawBase.startsWith('/')) rawBase = `/${rawBase}`;
+  if (!rawBase.endsWith('/')) rawBase = `${rawBase}/`;
+}
 
 export default defineConfig({
-  base: basePath,
+  base: rawBase,
   plugins: [react(), tailwindcss(), githubPagesSpaFallbackPlugin()],
 });

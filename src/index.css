@@ -113,9 +113,10 @@
 
   /* Cross-browser native select arrow suppression for custom dropdowns */
   select {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: none !important;
   }
 
   select::-ms-expand {

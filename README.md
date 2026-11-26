@@ -104,11 +104,11 @@ Companies can belong to multiple relevant categories:
 ### Setup & Commands
 
 ```bash
-# Install dependencies
-npm install
+# Install dependencies using committed lockfile
+npm ci
 
-# Start local development server (uses default base or override VITE_BASE_PATH=/)
-VITE_BASE_PATH=/ npm run dev
+# Start local development server (defaults to /UttamKumar.com/ or override VITE_BASE_PATH=/)
+npm run dev
 
 # Run unit tests
 npm test
@@ -120,19 +120,33 @@ npm run typecheck
 npm run build
 
 # Preview built production bundle locally
-VITE_BASE_PATH=/ npm run preview
+npm run preview
 ```
+
+### Environment Variables
+
+Copy `.env.example` to `.env` to configure optional external services:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description | Default / Fallback |
+|---|---|---|
+| `VITE_BASE_PATH` | Base path for GitHub Pages or custom domain | `/UttamKumar.com/` (Project Pages) or `/` (Root domain) |
+| `VITE_GOOGLE_SCRIPT_URL` | Deployed Google Apps Script Web App URL for Google Sheets | Offline fallback to `localStorage` |
+| `VITE_SUPABASE_URL` | Supabase project URL (optional PostgreSQL backend) | Offline fallback |
+| `VITE_SUPABASE_ANON_KEY` | Supabase public anonymous API key | Offline fallback |
+
+> **Security Note:** Vite variables prefixed with `VITE_` are embedded in the public client bundle. Never store secret or service-role keys here.
 
 ---
 
-## Adding or Updating Job Listings
+## Adding or Updating Job & Company Listings
 
-Edit `src/data/jobs.json`. Follow the data integrity rules:
-
-- Do **not** fabricate real job openings. Keep `isSample: true` on sample development records.
-- Every real listing must include a verified official HTTPS `applicationUrl` and `sourceUrl`.
-- Keep dates in `YYYY-MM-DD` format (`postedDate`, `lastVerified`, `applicationDeadline`).
-- Run `npm test` after editing `jobs.json` to automatically verify there are no duplicate IDs, duplicate URLs, invalid URLs, or malformed dates.
+- **Companies** (`src/data/companies.json`): 150+ verified corporate entries. Run `npm test` after editing to validate unique IDs, HTTPS URLs, and ISO dates.
+- **Jobs** (`src/data/jobs.json`): Sample & highlight opportunities. Keep `isSample: true` for mock development records.
+- Run `npm test` to automatically check for duplicate IDs, dead domains, or malformed fields.
 
 ---
 
@@ -140,10 +154,27 @@ Edit `src/data/jobs.json`. Follow the data integrity rules:
 
 The repository includes `.github/workflows/deploy.yml` configured for automated deployment from `main`:
 
-1. Push your code to the `main` branch on GitHub.
-2. In your GitHub repository, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. The workflow runs `npm test`, `npm run typecheck`, configures the Vite `VITE_BASE_PATH` automatically from `actions/configure-pages` (supporting both `https://<user>.github.io/<repo>/` and custom domains like `UttamKumar.com`), builds `dist/`, generates `dist/404.html` for direct SPA route access, and deploys to GitHub Pages.
+### 1. Required GitHub Repository Settings
+1. Open your repository on GitHub: `https://github.com/uttam4439/UttamKumar.com`.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions** (not "Deploy from a branch").
+4. Under **Settings → Secrets and variables → Actions** (optional):
+   - Add `VITE_GOOGLE_SCRIPT_URL` under **Variables** if you want production submissions routed to your Google Sheet.
+
+### 2. Deployment Pipeline
+The workflow triggers automatically on push to `main` and supports manual trigger (`workflow_dispatch`):
+1. Checks out repository and sets up Node.js 22.
+2. Installs clean dependencies via `npm ci`.
+3. Runs test suite (`npm test`) and TypeScript checks (`npm run typecheck`).
+4. Automatically calculates base path with `actions/configure-pages` (`/UttamKumar.com/` or `/` for custom domains).
+5. Compiles production bundle with Vite and generates `dist/404.html` for client-side routing fallback.
+6. Deploys to GitHub Pages via `actions/deploy-pages`.
+
+### 3. Verification & Troubleshooting
+- **Verify Live Site**: Visit `https://uttam4439.github.io/UttamKumar.com/`. Verify route navigation to `/companies`, `/about`, and `/contact`.
+- **404 on Direct Link / Refresh**: Ensure `dist/404.html` is generated (handled automatically by `githubPagesSpaFallbackPlugin` in `vite.config.ts`).
+- **Asset Loading Failures**: Verify `VITE_BASE_PATH` is set to `/UttamKumar.com/` (or `/` if using a custom CNAME domain).
+- **Workflow Permissions Error**: Ensure **Settings → Actions → General → Workflow permissions** is set to "Read and write permissions" or default with ID token enabled.
 
 ---
 
