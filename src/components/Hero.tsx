@@ -149,7 +149,6 @@ export function Hero() {
         }}
       >
         <div className="flex items-center gap-1.5 px-1 mb-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43] shrink-0 animate-pulse" />
           <span className="font-mono text-[9px] font-bold text-[#A2A599] uppercase tracking-wider">
             High Impact • 100M+ Scale
           </span>
@@ -251,7 +250,6 @@ export function Hero() {
         }}
       >
         <div className="flex items-center justify-end gap-1.5 px-1 mb-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43] shrink-0 animate-pulse" />
           <span className="font-mono text-[9px] font-bold text-[#A2A599] uppercase tracking-wider">
             Underrated Market Giants
           </span>
@@ -348,7 +346,6 @@ export function Hero() {
         
         {/* Campaign Identification Pill */}
         <div className="inline-flex items-center gap-2.5 rounded-full border border-[#2B2E27] bg-[#181A16] px-4 py-1.5 shadow-sm">
-          <span className="h-2 w-2 rounded-full bg-[#C7FF43] shrink-0 animate-pulse" />
           <span className="editorial-tag text-[#B1B3A9] normal-case tracking-normal">
             Verified Open Career Initiative • 100% Free Access
           </span>

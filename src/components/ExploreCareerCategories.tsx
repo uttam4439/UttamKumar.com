@@ -200,7 +200,6 @@ export function ExploreCareerCategories() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-[#DCD9CE] pb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#111310] shrink-0" />
               <span className="editorial-tag text-[#585A52] normal-case tracking-normal font-semibold">
                 Career Disciplines &amp; Functional Fields
               </span>

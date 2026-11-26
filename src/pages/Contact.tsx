@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ExternalLink,
   Github,
@@ -175,7 +176,7 @@ export function Contact() {
                 )}
                 {submissionResult?.persisted === 'google_sheets' && (
                   <p className="mb-2 text-[11px] text-[#C7FF43] flex items-center gap-1.5 font-bold">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
+                    <Check className="h-3.5 w-3.5 text-[#C7FF43] shrink-0" />
                     <span>Synchronized with Google Spreadsheet (Pending Verification)</span>
                   </p>
                 )}
@@ -415,17 +416,17 @@ export function Contact() {
               Opportunity Finder only publishes direct links to authentic corporate careers portals. We never list third-party agency intermediaries, application fee gates, or unofficial forms.
             </p>
             <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#85877D]">
-              <li className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
-                Zero candidate resume harvesting
+              <li className="flex items-center gap-2">
+                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <span>Zero candidate resume harvesting</span>
               </li>
-              <li className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
-                Direct apply on official domains
+              <li className="flex items-center gap-2">
+                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <span>Direct apply on official domains</span>
               </li>
-              <li className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
-                Always ₹0 to get a job
+              <li className="flex items-center gap-2">
+                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <span>Always ₹0 to get a job</span>
               </li>
             </ul>
           </div>

@@ -28,7 +28,6 @@ export function About() {
       {/* Editorial Header */}
       <header className="border-b border-[#2B2E27] pb-8 sm:pb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#2B2E27] bg-[#181A16] px-3.5 py-1 mb-4 shadow-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C7FF43]" />
           <span className="font-mono text-[10px] font-bold text-[#A2A599] uppercase tracking-wider">
             Institutional Mission &amp; Governance
           </span>

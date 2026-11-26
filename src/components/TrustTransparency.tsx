@@ -47,7 +47,6 @@ export function TrustTransparency() {
         <div className="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between gap-6 pb-12 border-b border-[#2B2E27]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#C7FF43] shrink-0" />
               <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
                 Trust and Transparency
               </span>

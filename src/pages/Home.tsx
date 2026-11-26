@@ -19,19 +19,13 @@ export function Home() {
       <Hero />
 
       {/* Directory Status / Verification Bar */}
-      <div className="mx-auto -mt-4 mb-6 max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 py-3 sm:px-5 sm:py-3.5 text-xs text-[#B1B3A9] shadow-sm font-mono">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
-            <div className="flex items-center gap-2.5 shrink-0">
-              <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C7FF43] opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C7FF43]" />
-              </span>
-              <span className="font-bold text-[#F1F0E9] whitespace-nowrap">
-                Verified Career Directory:
-              </span>
-            </div>
-            <span className="text-[#85877D] hidden sm:inline" aria-hidden="true">•</span>
+      <div className="mx-auto mt-8 mb-10 sm:mt-12 sm:mb-12 max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-5 py-4 sm:px-6 sm:py-4.5 text-xs text-[#B1B3A9] shadow-sm font-mono leading-relaxed">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
+            <span className="font-bold text-[#F1F0E9] whitespace-nowrap">
+              Verified Career Directory:
+            </span>
+            <span className="text-[#85877D]/60 hidden sm:inline" aria-hidden="true">/</span>
             <span className="text-[#B1B3A9]">
               {ALL_COMPANIES.length} Verified Employers Indexed across Tech, Product, IT &amp; Finance
             </span>

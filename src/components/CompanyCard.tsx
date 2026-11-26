@@ -77,13 +77,9 @@ export function CompanyCard({ company, onSelectCategory, isWide, className = '' 
       />
 
       <div>
-        {/* Row 1: Cyber Status Bar (Sector + Radar Beacon + 3D Badges) */}
+        {/* Row 1: Cyber Status Bar (Sector + 3D Badges) */}
         <div className="flex items-center justify-between gap-2 border-b border-[#2B2E27]/60 pb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C7FF43] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C7FF43]" />
-            </span>
             <span className="font-mono text-[10px] font-bold tracking-wider text-[#C7FF43] uppercase truncate">
               {displayIndustry}
             </span>

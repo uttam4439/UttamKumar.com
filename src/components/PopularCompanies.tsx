@@ -15,7 +15,6 @@ export function PopularCompanies() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-[#2B2E27] pb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#C7FF43]" />
               <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
                 Featured Employers
               </span>

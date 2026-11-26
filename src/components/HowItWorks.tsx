@@ -3,6 +3,7 @@ export function HowItWorks() {
     {
       num: '01',
       title: 'I Find',
+      badge: 'Continuous Curation',
       subtitle: 'We discover and organize official company career pages.',
       detail:
         'Continuous research and verification of direct employer career portals and applicant tracking systems across industry sectors.',
@@ -10,6 +11,7 @@ export function HowItWorks() {
     {
       num: '02',
       title: 'You Explore',
+      badge: 'Open Discovery',
       subtitle:
         'Search career categories such as Development, Mobile, Design, AI and more.',
       detail:
@@ -18,6 +20,7 @@ export function HowItWorks() {
     {
       num: '03',
       title: 'You Apply',
+      badge: '100% Free Access',
       subtitle: "Visit the company's official website and apply directly.",
       detail:
         'One-click redirect to the authentic employer ATS. No intermediary forms, no resume harvesting, and zero application fees.',
@@ -33,7 +36,6 @@ export function HowItWorks() {
         {/* Section Header */}
         <div className="border-b border-[#DCD9CE] pb-8">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#111310] shrink-0" />
             <span className="editorial-tag text-[#585A52] normal-case tracking-normal font-semibold">
               Three Simple Steps
             </span>
@@ -75,7 +77,7 @@ export function HowItWorks() {
                 </span>
 
                 <h3 className="mt-4 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#111310]">
-                  {step.num}. {step.title}
+                  {step.title}
                 </h3>
 
                 <p className="mt-2 font-mono text-xs font-bold text-[#111310]">
@@ -88,7 +90,7 @@ export function HowItWorks() {
               </div>
 
               <div className="mt-8 pt-4 border-t border-[#DCD9CE] font-mono text-[11px] text-[#585A52] flex items-center justify-between">
-                <span>Step {step.num}</span>
+                <span>{step.badge}</span>
                 <span className="text-[#111310] font-bold">Direct Link</span>
               </div>
             </div>

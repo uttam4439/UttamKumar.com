@@ -173,7 +173,6 @@ export function Companies() {
       {/* Contextual Editorial Banner or Default Directory Header */}
       <div className="border-b border-[#2B2E27] pb-8">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#C7FF43] shrink-0" />
           <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
             {filters.category !== 'All' ? `Category: ${filters.category}` : 'Verified Company Directory'}
           </span>
