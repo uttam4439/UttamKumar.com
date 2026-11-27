@@ -1,0 +1,8 @@
+No.,Company Name,Original Career URL,Final URL,HTTP Status,Result,Remarks
+1,Behance,https://adobe.wd5.myworkdayjobs.com/external_experienced,https://adobe.wd5.myworkdayjobs.com/external_experienced,429,Needs Manual Verification,Unexpected HTTP status 429
+2,Canva,https://www.lifeatcanva.com/,https://www.lifeatcanva.com/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+3,Cognizant,https://careers.cognizant.com/india-en/,https://careers.cognizant.com/india-en/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+4,EPAM Systems,https://www.epam.com/careers,https://www.epam.com/careers,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+5,Intel,https://intel.wd1.myworkdayjobs.com/External,https://intel.wd1.myworkdayjobs.com/External,429,Needs Manual Verification,Unexpected HTTP status 429
+6,Makuta VFX,https://makutavfx.com/,https://makutavfx.com/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+7,VML,https://www.vml.com/careers,https://www.vml.com/careers,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session

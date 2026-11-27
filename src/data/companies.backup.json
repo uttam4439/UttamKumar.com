@@ -1,0 +1,4096 @@
+[
+  {
+    "id": "COMP-001",
+    "name": "Tata Consultancy Services (TCS)",
+    "description": "IT services, consulting and large-scale enterprise technology.",
+    "famousFor": "IT services, consulting and large-scale enterprise technology",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Cybersecurity",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.tcs.com/careers/india",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Chennai, India",
+      "Pune, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-002",
+    "name": "Infosys",
+    "description": "IT consulting, software services and digital transformation.",
+    "famousFor": "IT consulting, software services and digital transformation",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud & DevOps",
+      "Artificial Intelligence & Machine Learning",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.infosys.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Pune, India",
+      "Hyderabad, India",
+      "Chennai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-003",
+    "name": "Wipro",
+    "description": "IT services, cloud and consulting.",
+    "famousFor": "IT services, cloud and consulting",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Cybersecurity",
+      "Quality Assurance & Testing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.wipro.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Pune, India",
+      "Chennai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-004",
+    "name": "HCLTech",
+    "description": "Engineering, IT infrastructure and software services.",
+    "famousFor": "Engineering, IT infrastructure and software services",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.hcltech.com/careers",
+    "locations": [
+      "Noida, India",
+      "Bengaluru, India",
+      "Chennai, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-005",
+    "name": "Tech Mahindra",
+    "description": "IT services, telecom and digital transformation.",
+    "famousFor": "IT services, telecom and digital transformation",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.techmahindra.com/",
+    "locations": [
+      "Pune, India",
+      "Hyderabad, India",
+      "Bengaluru, India",
+      "Mumbai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-006",
+    "name": "LTIMindtree",
+    "description": "IT consulting, cloud and digital engineering.",
+    "famousFor": "IT consulting, cloud and digital engineering",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Data Science & Analytics",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.ltimindtree.com/careers/",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Pune, India",
+      "Chennai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-007",
+    "name": "Accenture",
+    "description": "Consulting, AI, software and cloud services.",
+    "famousFor": "Consulting, AI, software and cloud services",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Artificial Intelligence & Machine Learning",
+      "Cloud & DevOps",
+      "UI/UX Design",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.accenture.com/in-en/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Mumbai, India",
+      "Pune, India",
+      "Gurugram, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-008",
+    "name": "Cognizant",
+    "description": "IT services, healthcare technology and consulting.",
+    "famousFor": "IT services, healthcare technology and consulting",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Data Science & Analytics",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.cognizant.com/",
+    "locations": [
+      "Chennai, India",
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Pune, India",
+      "Kolkata, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-009",
+    "name": "Capgemini",
+    "description": "Technology consulting and software engineering.",
+    "famousFor": "Technology consulting and software engineering",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Cybersecurity",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.capgemini.com/in-en/careers/",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Pune, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-010",
+    "name": "Genpact",
+    "description": "Business processes, analytics and digital services.",
+    "famousFor": "Business processes, analytics and digital services",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Data Science & Analytics",
+      "Business & Management",
+      "Software Development",
+      "Human Resources",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.genpact.com/careers",
+    "locations": [
+      "Gurugram, India",
+      "Hyderabad, India",
+      "Bengaluru, India",
+      "Noida, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-011",
+    "name": "Deloitte",
+    "description": "Consulting, audit, technology and advisory.",
+    "famousFor": "Consulting, audit, technology and advisory",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Business & Management",
+      "Cybersecurity",
+      "Data Science & Analytics",
+      "Software Development",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.deloitte.com/in/en/careers.html",
+    "locations": [
+      "Hyderabad, India",
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Gurugram, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-012",
+    "name": "EY (Ernst & Young)",
+    "description": "Consulting, tax, audit and technology.",
+    "famousFor": "Consulting, tax, audit and technology",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Business & Management",
+      "Cybersecurity",
+      "Data Science & Analytics",
+      "Software Development",
+      "Internships"
+    ],
+    "careersUrl": "https://careers.ey.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Gurugram, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-013",
+    "name": "KPMG",
+    "description": "Audit, consulting and advisory.",
+    "famousFor": "Audit, consulting and advisory",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Business & Management",
+      "Data Science & Analytics",
+      "Cybersecurity",
+      "Software Development"
+    ],
+    "careersUrl": "https://kpmg.com/in/en/home/careers.html",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Gurugram, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-014",
+    "name": "PwC",
+    "description": "Consulting, assurance and technology.",
+    "famousFor": "Consulting, assurance and technology",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Business & Management",
+      "Cybersecurity",
+      "Data Science & Analytics",
+      "Software Development"
+    ],
+    "careersUrl": "https://www.pwc.in/careers.html",
+    "locations": [
+      "Kolkata, India",
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-015",
+    "name": "IBM",
+    "description": "Enterprise technology, AI, cloud and consulting.",
+    "famousFor": "Enterprise technology, AI, cloud and consulting",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Artificial Intelligence & Machine Learning",
+      "Data Science & Analytics",
+      "Internships"
+    ],
+    "careersUrl": "https://www.ibm.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Pune, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-016",
+    "name": "Zoho",
+    "description": "Business software, CRM and SaaS products.",
+    "famousFor": "Business software, CRM and SaaS products",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Mobile Application Development",
+      "UI/UX Design",
+      "Product Management",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.zoho.com/careers/",
+    "locations": [
+      "Chennai, India",
+      "Tenkasi, India",
+      "Salem, India",
+      "Remote"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-017",
+    "name": "Freshworks",
+    "description": "CRM and customer support software.",
+    "famousFor": "CRM and customer support software",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud & DevOps",
+      "Product Management",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.freshworks.com/company/careers/",
+    "locations": [
+      "Chennai, India",
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-018",
+    "name": "Flipkart",
+    "description": "E-commerce, logistics and technology.",
+    "famousFor": "E-commerce, logistics and technology",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Mobile Application Development",
+      "Data Science & Analytics",
+      "Product Management",
+      "Internships"
+    ],
+    "careersUrl": "https://www.flipkartcareers.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-019",
+    "name": "PhonePe",
+    "description": "UPI, fintech and digital payments.",
+    "famousFor": "UPI, fintech and digital payments",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "iOS Development",
+      "Android Development",
+      "Cybersecurity",
+      "Quality Assurance & Testing"
+    ],
+    "careersUrl": "https://www.phonepe.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Pune, India",
+      "Mumbai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/phonepe.png"
+  },
+  {
+    "id": "COMP-020",
+    "name": "Razorpay",
+    "description": "Payment gateway and fintech infrastructure.",
+    "famousFor": "Payment gateway and fintech infrastructure",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud & DevOps",
+      "Product Management",
+      "UI/UX Design",
+      "Internships"
+    ],
+    "careersUrl": "https://razorpay.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-021",
+    "name": "Paytm",
+    "description": "Digital payments and financial services.",
+    "famousFor": "Digital payments and financial services",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Android Development",
+      "iOS Development",
+      "Quality Assurance & Testing"
+    ],
+    "careersUrl": "https://paytm.com/careers/",
+    "locations": [
+      "Noida, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-022",
+    "name": "Meesho",
+    "description": "E-commerce and online marketplace.",
+    "famousFor": "E-commerce and online marketplace",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Android Development",
+      "Data Science & Analytics",
+      "Product Management"
+    ],
+    "careersUrl": "https://meesho.io/jobs",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-023",
+    "name": "Swiggy",
+    "description": "Food delivery and quick commerce.",
+    "famousFor": "Food delivery and quick commerce",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Android Development",
+      "iOS Development",
+      "Data Science & Analytics",
+      "Product Management",
+      "Internships"
+    ],
+    "careersUrl": "https://careers.swiggy.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/swiggy.png"
+  },
+  {
+    "id": "COMP-024",
+    "name": "Zomato / Eternal",
+    "description": "Food delivery and restaurant technology.",
+    "famousFor": "Food delivery and restaurant technology",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "iOS Development",
+      "Android Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.zomato.com/careers",
+    "locations": [
+      "Gurugram, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-025",
+    "name": "Groww",
+    "description": "Investment platform, stock market and fintech.",
+    "famousFor": "Investment platform, stock market and fintech",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management",
+      "Internships"
+    ],
+    "careersUrl": "https://groww.in/careers",
+    "locations": [
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-026",
+    "name": "Zerodha",
+    "description": "Stock brokerage and trading technology.",
+    "famousFor": "Stock brokerage and trading technology",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Mobile Application Development",
+      "UI/UX Design",
+      "Cloud & DevOps"
+    ],
+    "careersUrl": "https://zerodha.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-027",
+    "name": "CRED",
+    "description": "Credit card payments and fintech.",
+    "famousFor": "Credit card payments and fintech",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "iOS Development",
+      "Android Development",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://careers.cred.club/",
+    "locations": [
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-028",
+    "name": "Juspay",
+    "description": "Payment technology and digital payments.",
+    "famousFor": "Payment technology and digital payments",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Web Development",
+      "Quality Assurance & Testing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://juspay.in/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-029",
+    "name": "BrowserStack",
+    "description": "Software testing and browser testing tools.",
+    "famousFor": "Software testing and browser testing tools",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Quality Assurance & Testing",
+      "Cloud & DevOps",
+      "Web Development",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.browserstack.com/careers",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-030",
+    "name": "Postman",
+    "description": "API development and testing platform.",
+    "famousFor": "API development and testing platform",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Quality Assurance & Testing",
+      "Product Management",
+      "Cloud & DevOps"
+    ],
+    "careersUrl": "https://www.postman.com/company/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-031",
+    "name": "Google",
+    "description": "Search, Android, AI and cloud computing.",
+    "famousFor": "Search, Android, AI and cloud computing",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Artificial Intelligence & Machine Learning",
+      "Cloud & DevOps",
+      "Android Development",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.google.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Gurugram, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-032",
+    "name": "Microsoft",
+    "description": "Windows, Azure, AI and enterprise software.",
+    "famousFor": "Windows, Azure, AI and enterprise software",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Artificial Intelligence & Machine Learning",
+      "Data Science & Analytics",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.microsoft.com/",
+    "locations": [
+      "Hyderabad, India",
+      "Bengaluru, India",
+      "Noida, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-033",
+    "name": "Amazon",
+    "description": "E-commerce, AWS, logistics and cloud.",
+    "famousFor": "E-commerce, AWS, logistics and cloud",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Web Development",
+      "Data Science & Analytics",
+      "Quality Assurance & Testing",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.amazon.jobs/en/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Chennai, India",
+      "Mumbai, India",
+      "Delhi NCR, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-034",
+    "name": "Apple",
+    "description": "iPhone, iOS, hardware and software.",
+    "famousFor": "iPhone, iOS, hardware and software",
+    "industry": "Global Technology",
+    "categories": [
+      "iOS Development",
+      "Software Development",
+      "Mobile Application Development",
+      "Artificial Intelligence & Machine Learning",
+      "UI/UX Design",
+      "Internships"
+    ],
+    "careersUrl": "https://jobs.apple.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Mumbai, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-035",
+    "name": "Adobe",
+    "description": "Photoshop, Creative Cloud and digital software.",
+    "famousFor": "Photoshop, Creative Cloud and digital software",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Graphic Design",
+      "UI/UX Design",
+      "Artificial Intelligence & Machine Learning",
+      "Animation & VFX",
+      "Internships"
+    ],
+    "careersUrl": "https://careers.adobe.com/",
+    "locations": [
+      "Noida, India",
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-036",
+    "name": "NVIDIA",
+    "description": "GPUs, AI computing and chip technology.",
+    "famousFor": "GPUs, AI computing and chip technology",
+    "industry": "Global Technology",
+    "categories": [
+      "Artificial Intelligence & Machine Learning",
+      "Software Development",
+      "Cloud & DevOps",
+      "Data Science & Analytics",
+      "Animation & VFX",
+      "Internships"
+    ],
+    "careersUrl": "https://www.nvidia.com/en-in/about-nvidia/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Pune, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-037",
+    "name": "Intel",
+    "description": "Processors and semiconductor technology.",
+    "famousFor": "Processors and semiconductor technology",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Artificial Intelligence & Machine Learning",
+      "Quality Assurance & Testing",
+      "Internships"
+    ],
+    "careersUrl": "https://jobs.intel.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-038",
+    "name": "Cisco",
+    "description": "Networking, cybersecurity and enterprise technology.",
+    "famousFor": "Networking, cybersecurity and enterprise technology",
+    "industry": "Global Technology",
+    "categories": [
+      "Cybersecurity",
+      "Cloud & DevOps",
+      "Software Development",
+      "Quality Assurance & Testing",
+      "Internships"
+    ],
+    "careersUrl": "https://careers.cisco.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-039",
+    "name": "Oracle",
+    "description": "Databases, cloud and enterprise software.",
+    "famousFor": "Databases, cloud and enterprise software",
+    "industry": "Global Technology",
+    "categories": [
+      "Data Science & Analytics",
+      "Cloud & DevOps",
+      "Software Development",
+      "Quality Assurance & Testing"
+    ],
+    "careersUrl": "https://www.oracle.com/in/corporate/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Mumbai, India",
+      "Pune, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-040",
+    "name": "Salesforce",
+    "description": "CRM, cloud software and enterprise AI.",
+    "famousFor": "CRM, cloud software and enterprise AI",
+    "industry": "Global Technology",
+    "categories": [
+      "Cloud & DevOps",
+      "Software Development",
+      "Artificial Intelligence & Machine Learning",
+      "Web Development",
+      "Internships"
+    ],
+    "careersUrl": "https://careers.salesforce.com/",
+    "locations": [
+      "Hyderabad, India",
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-041",
+    "name": "JPMorgan Chase",
+    "description": "Banking, financial services and technology.",
+    "famousFor": "Banking, financial services and technology",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Cybersecurity",
+      "Data Science & Analytics",
+      "Cloud & DevOps",
+      "Business & Management",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.jpmorganchase.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Mumbai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-042",
+    "name": "Goldman Sachs",
+    "description": "Investment banking, finance and trading.",
+    "famousFor": "Investment banking, finance and trading",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Data Science & Analytics",
+      "Cybersecurity",
+      "Business & Management",
+      "Internships"
+    ],
+    "careersUrl": "https://www.goldmansachs.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Hyderabad, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-043",
+    "name": "Barclays",
+    "description": "Banking, investment and financial technology.",
+    "famousFor": "Banking, investment and financial technology",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Cybersecurity",
+      "Data Science & Analytics",
+      "Quality Assurance & Testing"
+    ],
+    "careersUrl": "https://search.jobs.barclays/",
+    "locations": [
+      "Pune, India",
+      "Noida, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-044",
+    "name": "ICICI Bank",
+    "description": "Banking and financial services.",
+    "famousFor": "Banking and financial services",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Business & Management",
+      "Software Development",
+      "Human Resources",
+      "Data Science & Analytics",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.icicicareers.com/",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Hyderabad, India",
+      "Delhi NCR, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-045",
+    "name": "HDFC Bank",
+    "description": "Banking, finance and digital banking.",
+    "famousFor": "Banking, finance and digital banking",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Business & Management",
+      "Software Development",
+      "Data Science & Analytics",
+      "Digital Marketing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.hdfcbank.com/personal/about-us/careers",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Delhi NCR, India",
+      "Chennai, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-046",
+    "name": "Reliance Industries",
+    "description": "Retail, telecom, energy and manufacturing.",
+    "famousFor": "Retail, telecom, energy and manufacturing",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Cloud & DevOps",
+      "Business & Management",
+      "Data Science & Analytics",
+      "Digital Marketing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.ril.com/",
+    "locations": [
+      "Mumbai, India",
+      "Navi Mumbai, India",
+      "Ahmedabad, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-047",
+    "name": "Larsen & Toubro (L&T)",
+    "description": "Engineering, infrastructure, construction and technology.",
+    "famousFor": "Engineering, infrastructure, construction and technology",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Business & Management",
+      "Software Development",
+      "Cloud & DevOps",
+      "Quality Assurance & Testing",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.larsentoubro.com/careers/",
+    "locations": [
+      "Mumbai, India",
+      "Chennai, India",
+      "Vadodara, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-048",
+    "name": "Tata Motors",
+    "description": "Automotive, electric vehicles and engineering.",
+    "famousFor": "Automotive, electric vehicles and engineering",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Data Science & Analytics",
+      "Business & Management",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://careers.tatamotors.com/",
+    "locations": [
+      "Pune, India",
+      "Mumbai, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-049",
+    "name": "Mahindra Group",
+    "description": "Automotive, manufacturing and technology.",
+    "famousFor": "Automotive, manufacturing and technology",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Business & Management",
+      "Software Development",
+      "Digital Marketing",
+      "Human Resources",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.mahindra.com/careers",
+    "locations": [
+      "Mumbai, India",
+      "Chennai, India",
+      "Pune, India"
+    ],
+    "workModes": [
+      "On-site",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-050",
+    "name": "Bosch India",
+    "description": "Automotive technology, engineering and manufacturing.",
+    "famousFor": "Automotive technology, engineering and manufacturing",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Software Development",
+      "Artificial Intelligence & Machine Learning",
+      "Data Science & Analytics",
+      "Quality Assurance & Testing",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://www.bosch.in/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Coimbatore, India",
+      "Pune, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-051",
+    "name": "Green Gold Animation (Green Gold TV)",
+    "logoUrl": "/logos/greengold.png",
+    "description": "India's premier animation studio, creators of Chhota Bheem, Mighty Raju, and family entertainment reaching 100M+ viewers.",
+    "famousFor": "Creators of Chhota Bheem & India's largest indigenous animation franchise with 100M+ viewers",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Game Design & Art",
+      "Graphic Design",
+      "Digital Marketing"
+    ],
+    "careersUrl": "https://greengold.tv/careers",
+    "locations": [
+      "Hyderabad, India",
+      "Mumbai, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-052",
+    "name": "JioStar",
+    "logoUrl": "/logos/jiostar.png",
+    "description": "India's media & streaming powerhouse formed by the merger of Viacom18 (JioCinema) and Star India (Disney+ Hotstar), reaching 500M+ viewers.",
+    "famousFor": "India's premier streaming & entertainment network (JioCinema + Disney Star) reaching 500M+ viewers",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Web Development",
+      "Mobile Application Development",
+      "Cloud & DevOps",
+      "Artificial Intelligence & Machine Learning",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.jiostar.com/careers",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Delhi NCR, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-053",
+    "name": "MapmyIndia (Mappls)",
+    "logoUrl": "/logos/mapmyindia.png",
+    "description": "Pioneering deep-tech digital mapping, geospatial APIs, and autonomous vehicle telematics powering ISRO, Apple Maps & Indian enterprise.",
+    "famousFor": "Indigenous deep-tech digital mapping, geospatial APIs & navigation intelligence powering ISRO",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Artificial Intelligence & Machine Learning",
+      "Cloud & DevOps"
+    ],
+    "careersUrl": "https://www.mapmyindia.com/careers",
+    "locations": [
+      "New Delhi, India",
+      "Bengaluru, India",
+      "Mumbai, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-054",
+    "name": "Pocket FM",
+    "logoUrl": "/logos/pocketfm.png",
+    "description": "Non-traditional audio series entertainment giant with 130M+ global listeners and millions of binge-listening audio drama fans worldwide.",
+    "famousFor": "Global non-music audio series entertainment with 130M+ listeners and creator ecosystem",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Mobile Application Development",
+      "Web Development",
+      "UI/UX Design",
+      "Data Science & Analytics"
+    ],
+    "careersUrl": "https://jobs.lever.co/pocketfm",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-056",
+    "name": "Kuku FM",
+    "logoUrl": "/logos/kukufm.png",
+    "description": "India's premier vernacular audio platform with 50M+ listeners, revolutionizing audio learning, biographies, and regional storytelling.",
+    "famousFor": "Vernacular audiobooks & podcasts with 50M+ listeners across 7+ Indian languages",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Mobile Application Development",
+      "Web Development",
+      "UI/UX Design",
+      "Digital Marketing"
+    ],
+    "careersUrl": "https://kukufm.com/careers",
+    "locations": [
+      "Mumbai, India",
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-058",
+    "name": "Stage OTT",
+    "logoUrl": "/logos/stage.png",
+    "description": "Revolutionary dialect-first regional OTT platform serving millions of native speakers across Haryanvi, Rajasthani, and Maithili.",
+    "famousFor": "Dialect-first regional OTT platform celebrating Indian culture with millions of subscribers",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Mobile Application Development",
+      "Web Development",
+      "UI/UX Design",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://stage.zohorecruit.in/jobs/Careers?",
+    "locations": [
+      "Noida, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-25",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-059",
+    "name": "Toonz Media Group",
+    "description": "Animation production, kids’ entertainment and licensing.",
+    "famousFor": "Animation production, kids’ entertainment and licensing",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://toonzmediagroup.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-060",
+    "name": "DQ Entertainment",
+    "description": "Animation, gaming and visual effects production.",
+    "famousFor": "Animation, gaming and visual effects production",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.dqentertainment.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-061",
+    "name": "Xentrix Studios",
+    "description": "2D/3D animation and visual effects production.",
+    "famousFor": "2D/3D animation and visual effects production",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.xentrixstudios.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-062",
+    "name": "Lakshya Digital",
+    "description": "Game art, game development and co-development services.",
+    "famousFor": "Game art, game development and co-development services",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://lakshyadigital.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-063",
+    "name": "PhantomFX",
+    "description": "Visual effects and post-production for films and series.",
+    "famousFor": "Visual effects and post-production for films and series",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://phantomfx.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-064",
+    "name": "Assemblage Entertainment",
+    "description": "Feature animation and visual storytelling.",
+    "famousFor": "Feature animation and visual storytelling",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.assemblagestudios.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-065",
+    "name": "Cosmos-Maya",
+    "description": "Animation studio producing television and digital content.",
+    "famousFor": "Animation studio producing television and digital content",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://cosmos-maya.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-066",
+    "name": "Reliance Animation",
+    "description": "Animation films, television content and character IP.",
+    "famousFor": "Animation films, television content and character IP",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.relianceanimation.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-067",
+    "name": "Vaibhav Studios",
+    "description": "2D animation and animated storytelling.",
+    "famousFor": "2D animation and animated storytelling",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://vaibhavstudios.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-068",
+    "name": "Studio Eeksaurus",
+    "description": "Independent animation, commercials and creative films.",
+    "famousFor": "Independent animation, commercials and creative films",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.studioeeksaurus.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-069",
+    "name": "DNEG",
+    "description": "Visual effects, animation and feature-film production.",
+    "famousFor": "Visual effects, animation and feature-film production",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.dneg.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-070",
+    "name": "Framestore",
+    "description": "Visual effects, animation and immersive experiences.",
+    "famousFor": "Visual effects, animation and immersive experiences",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.framestore.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-071",
+    "name": "Industrial Light & Magic",
+    "description": "Film visual effects and virtual production.",
+    "famousFor": "Film visual effects and virtual production",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.ilm.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-072",
+    "name": "MPC",
+    "description": "Visual effects and creative production.",
+    "famousFor": "Visual effects and creative production",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.mpcvfx.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-073",
+    "name": "Rodeo FX",
+    "description": "Visual effects for film, television and advertising.",
+    "famousFor": "Visual effects for film, television and advertising",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.rodeofx.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-074",
+    "name": "Outpost VFX",
+    "description": "Visual effects for film, television and streaming.",
+    "famousFor": "Visual effects for film, television and streaming",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://www.outpost-vfx.com/en/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-075",
+    "name": "Eyeline",
+    "description": "Visual effects, virtual production and digital humans.",
+    "famousFor": "Visual effects, virtual production and digital humans",
+    "industry": "Global Technology",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://eyeline.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-076",
+    "name": "Makuta VFX",
+    "description": "Visual effects and computer-generated imagery.",
+    "famousFor": "Visual effects and computer-generated imagery",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://makutavfx.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-077",
+    "name": "Atomic Arts",
+    "description": "Visual effects and animation production.",
+    "famousFor": "Visual effects and animation production",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://atomicarts.in/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-078",
+    "name": "Track VFX",
+    "description": "Visual effects and post-production services.",
+    "famousFor": "Visual effects and post-production services",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Animation & VFX",
+      "Graphic Design",
+      "UI/UX Design"
+    ],
+    "careersUrl": "https://trackvfx.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-079",
+    "name": "Keywords Studios",
+    "description": "Game development, art services, localization and testing.",
+    "famousFor": "Game development, art services, localization and testing",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.keywordsstudios.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-080",
+    "name": "Ubisoft India",
+    "description": "Video game development and publishing.",
+    "famousFor": "Video game development and publishing",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.ubisoft.com/en-us/company/careers/locations/india",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-081",
+    "name": "Electronic Arts (EA) India",
+    "description": "Video games, game technology and live services.",
+    "famousFor": "Video games, game technology and live services",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://careers.ea.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-082",
+    "name": "Krafton India",
+    "description": "Game publishing and development, including BGMI.",
+    "famousFor": "Game publishing and development, including BGMI",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://krafton.com/en/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-083",
+    "name": "Rockstar Games",
+    "description": "AAA video game development and publishing.",
+    "famousFor": "AAA video game development and publishing",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.rockstargames.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-084",
+    "name": "Zynga",
+    "description": "Mobile and social game development.",
+    "famousFor": "Mobile and social game development",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.take2games.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-085",
+    "name": "Gameloft",
+    "description": "Mobile, console and PC game development.",
+    "famousFor": "Mobile, console and PC game development",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.gameloft.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-086",
+    "name": "SuperGaming",
+    "description": "Indian game studio building multiplayer games and game technology.",
+    "famousFor": "Indian game studio building multiplayer games and game technology",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.supergaming.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-087",
+    "name": "Games24x7",
+    "description": "Online gaming products and gaming technology.",
+    "famousFor": "Online gaming products and gaming technology",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.games24x7.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-088",
+    "name": "Moonfrog Labs",
+    "description": "Mobile games and casual gaming experiences.",
+    "famousFor": "Mobile games and casual gaming experiences",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.moonfroglabs.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-089",
+    "name": "PlaySimple Games",
+    "description": "Word, puzzle and casual mobile games.",
+    "famousFor": "Word, puzzle and casual mobile games",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://playsimple.in/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-090",
+    "name": "Gameberry Labs",
+    "description": "Casual and multiplayer mobile games.",
+    "famousFor": "Casual and multiplayer mobile games",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://gameberrylabs.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-091",
+    "name": "Nodding Heads Games",
+    "description": "Independent game development; Raji: An Ancient Epic.",
+    "famousFor": "Independent game development; Raji: An Ancient Epic",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.noddingheadsgames.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-092",
+    "name": "99Games",
+    "description": "Mobile game development and publishing.",
+    "famousFor": "Mobile game development and publishing",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.99games.in/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-093",
+    "name": "Octro",
+    "description": "Mobile gaming, including card and board games.",
+    "famousFor": "Mobile gaming, including card and board games",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://octro.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-094",
+    "name": "JetSynthesys",
+    "description": "Gaming, digital entertainment and creator platforms.",
+    "famousFor": "Gaming, digital entertainment and creator platforms",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.jetsynthesys.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-095",
+    "name": "WinZO",
+    "description": "Social gaming and interactive entertainment platform.",
+    "famousFor": "Social gaming and interactive entertainment platform",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.winzogames.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-096",
+    "name": "MPL",
+    "description": "Mobile gaming and esports platform.",
+    "famousFor": "Mobile gaming and esports platform",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Animation & VFX"
+    ],
+    "careersUrl": "https://www.mpl.live/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-097",
+    "name": "Dribbble",
+    "description": "Design portfolio platform and creative professional community.",
+    "famousFor": "Design portfolio platform and creative professional community",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Frontend Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://dribbble.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-098",
+    "name": "Behance",
+    "description": "Creative portfolio and design community platform.",
+    "famousFor": "Creative portfolio and design community platform",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Frontend Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.behance.net/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-099",
+    "name": "Canva",
+    "description": "Online visual communication and design platform.",
+    "famousFor": "Online visual communication and design platform",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Frontend Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.canva.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-100",
+    "name": "Figma",
+    "description": "Collaborative interface design and product development platform.",
+    "famousFor": "Collaborative interface design and product development platform",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Frontend Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.figma.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-101",
+    "name": "Miro",
+    "description": "Visual collaboration and online whiteboard platform.",
+    "famousFor": "Visual collaboration and online whiteboard platform",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Frontend Development",
+      "Web Development",
+      "UI/UX Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://miro.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-102",
+    "name": "Lollypop Design Studio",
+    "description": "UI/UX, product design and digital experiences.",
+    "famousFor": "UI/UX, product design and digital experiences",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://lollypop.design/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-103",
+    "name": "NetBramha Studios",
+    "description": "UX research, product design and digital transformation.",
+    "famousFor": "UX research, product design and digital transformation",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.netbramha.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-104",
+    "name": "Think Design",
+    "description": "User experience, service design and digital product strategy.",
+    "famousFor": "User experience, service design and digital product strategy",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://think.design/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-105",
+    "name": "YUJ Designs",
+    "description": "UX strategy, research and enterprise product design.",
+    "famousFor": "UX strategy, research and enterprise product design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.yujdesigns.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-106",
+    "name": "Yellow Slice",
+    "description": "UX/UI and digital product design.",
+    "famousFor": "UX/UI and digital product design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.yellowslice.in/career",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-107",
+    "name": "Onething Design",
+    "description": "Digital product design, UX research and interface design.",
+    "famousFor": "Digital product design, UX research and interface design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.onething.design/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-108",
+    "name": "GoProtoz",
+    "description": "UI/UX design and digital product experiences.",
+    "famousFor": "UI/UX design and digital product experiences",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://goprotoz.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-109",
+    "name": "Octet Design Studio",
+    "description": "UI/UX design for digital products and businesses.",
+    "famousFor": "UI/UX design for digital products and businesses",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://octet.design/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-110",
+    "name": "F1Studioz",
+    "description": "Product design, UX research and digital experiences.",
+    "famousFor": "Product design, UX research and digital experiences",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://f1studioz.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-111",
+    "name": "ProCreator",
+    "description": "UX/UI design, product strategy and digital experiences.",
+    "famousFor": "UX/UI design, product strategy and digital experiences",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://procreator.design/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-112",
+    "name": "Aufait UX",
+    "description": "Enterprise UX, product design and usability.",
+    "famousFor": "Enterprise UX, product design and usability",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://aufaitux.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-113",
+    "name": "ZEUX Innovation",
+    "description": "UX research and digital experience design.",
+    "famousFor": "UX research and digital experience design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://zeuxinnovation.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-114",
+    "name": "Ungrammary",
+    "description": "Product design, UX/UI and digital product development.",
+    "famousFor": "Product design, UX/UI and digital product development",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://ungrammary.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-115",
+    "name": "Elephant Design",
+    "description": "Brand strategy, industrial design and communication design.",
+    "famousFor": "Brand strategy, industrial design and communication design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.elephantdesign.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-116",
+    "name": "Landor",
+    "description": "Global brand strategy and design consultancy.",
+    "famousFor": "Global brand strategy and design consultancy",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://landor.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-117",
+    "name": "frog",
+    "description": "Product design, strategy and business innovation.",
+    "famousFor": "Product design, strategy and business innovation",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.frog.co/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-118",
+    "name": "IDEO",
+    "description": "Human-centered design and innovation consulting.",
+    "famousFor": "Human-centered design and innovation consulting",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.ideo.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-119",
+    "name": "Designit",
+    "description": "Strategic design, service design and digital experiences.",
+    "famousFor": "Strategic design, service design and digital experiences",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.designit.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-120",
+    "name": "AKQA",
+    "description": "Digital experiences, design and technology-led creativity.",
+    "famousFor": "Digital experiences, design and technology-led creativity",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.akqa.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-121",
+    "name": "Ogilvy",
+    "description": "Advertising, brand strategy and creative communications.",
+    "famousFor": "Advertising, brand strategy and creative communications",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.ogilvy.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-122",
+    "name": "VML",
+    "description": "Brand experience, commerce and digital marketing.",
+    "famousFor": "Brand experience, commerce and digital marketing",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.vml.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-123",
+    "name": "Dentsu",
+    "description": "Advertising, media, digital marketing and creative services.",
+    "famousFor": "Advertising, media, digital marketing and creative services",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.dentsu.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-124",
+    "name": "Publicis Groupe",
+    "description": "Advertising, media, communications and digital transformation.",
+    "famousFor": "Advertising, media, communications and digital transformation",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://careers.publicisgroupe.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-125",
+    "name": "Havas",
+    "description": "Advertising, communications and media services.",
+    "famousFor": "Advertising, communications and media services",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.havas.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-126",
+    "name": "Schbang",
+    "description": "Integrated digital marketing, creative and technology services.",
+    "famousFor": "Integrated digital marketing, creative and technology services",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.schbang.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-127",
+    "name": "Social Panga",
+    "description": "Digital marketing, social media and creative campaigns.",
+    "famousFor": "Digital marketing, social media and creative campaigns",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://socialpanga.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-128",
+    "name": "Talented",
+    "description": "Independent creative agency and brand campaigns.",
+    "famousFor": "Independent creative agency and brand campaigns",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.talented.agency/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-129",
+    "name": "22feet Tribal Worldwide",
+    "description": "Digital-first creative, marketing and brand experiences.",
+    "famousFor": "Digital-first creative, marketing and brand experiences",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.22feettribal.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-130",
+    "name": "Kinnect",
+    "description": "Digital marketing, social media and creative services.",
+    "famousFor": "Digital marketing, social media and creative services",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.fcbkinnect.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-131",
+    "name": "Madison World",
+    "description": "Advertising, media planning and integrated marketing.",
+    "famousFor": "Advertising, media planning and integrated marketing",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.madisonworld.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-132",
+    "name": "McCann Worldgroup",
+    "description": "Global advertising and integrated marketing communications.",
+    "famousFor": "Global advertising and integrated marketing communications",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.mccann.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-133",
+    "name": "Leo Burnett",
+    "description": "Advertising, brand storytelling and creative campaigns.",
+    "famousFor": "Advertising, brand storytelling and creative campaigns",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://leoburnett.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-134",
+    "name": "BBDO",
+    "description": "Advertising and creative brand communications.",
+    "famousFor": "Advertising and creative brand communications",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://bbdo.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-135",
+    "name": "TBWA",
+    "description": "Disruptive advertising, brand strategy and creative campaigns.",
+    "famousFor": "Disruptive advertising, brand strategy and creative campaigns",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.tbwa.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-136",
+    "name": "R/GA",
+    "description": "Digital product innovation, design and brand experience.",
+    "famousFor": "Digital product innovation, design and brand experience",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://rga.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-137",
+    "name": "Huge",
+    "description": "Digital product design, experience strategy and technology.",
+    "famousFor": "Digital product design, experience strategy and technology",
+    "industry": "Global Technology",
+    "categories": [
+      "Digital Marketing",
+      "Marketing",
+      "UI/UX Design",
+      "Graphic Design"
+    ],
+    "careersUrl": "https://www.hugeinc.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-138",
+    "name": "Wolff Olins",
+    "description": "Brand strategy and identity design consultancy.",
+    "famousFor": "Brand strategy and identity design consultancy",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://wolffolins.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-139",
+    "name": "Pentagram",
+    "description": "Independent design consultancy for identity, graphics and digital.",
+    "famousFor": "Independent design consultancy for identity, graphics and digital",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.pentagram.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-140",
+    "name": "Saffron Brand Consultants",
+    "description": "Brand strategy and visual identity consultancy.",
+    "famousFor": "Brand strategy and visual identity consultancy",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://saffron-consultants.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-141",
+    "name": "Codesign",
+    "description": "Brand identity, packaging and communication design.",
+    "famousFor": "Brand identity, packaging and communication design",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://codesign.in/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-142",
+    "name": "Studio ABD",
+    "description": "Branding, graphic design and visual communication.",
+    "famousFor": "Branding, graphic design and visual communication",
+    "industry": "Global Technology",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Marketing",
+      "Product Management"
+    ],
+    "careersUrl": "https://studioabd.in/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-143",
+    "name": "Fractal Ink",
+    "description": "User experience, digital product and service design.",
+    "famousFor": "User experience, digital product and service design",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.fractalink.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-144",
+    "name": "Tata Elxsi",
+    "description": "Design-led technology, product engineering and media services.",
+    "famousFor": "Design-led technology, product engineering and media services",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.tataelxsi.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-145",
+    "name": "Globant",
+    "description": "Digital product engineering, design and technology consulting.",
+    "famousFor": "Digital product engineering, design and technology consulting",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.globant.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-146",
+    "name": "Thoughtworks",
+    "description": "Software engineering, digital transformation and technology consulting.",
+    "famousFor": "Software engineering, digital transformation and technology consulting",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.thoughtworks.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-147",
+    "name": "EPAM Systems",
+    "description": "Digital platform engineering and product development.",
+    "famousFor": "Digital platform engineering and product development",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.epam.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-148",
+    "name": "Publicis Sapient",
+    "description": "Digital business transformation and product engineering.",
+    "famousFor": "Digital business transformation and product engineering",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://careers.publicissapient.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-149",
+    "name": "R Systems",
+    "description": "Digital product engineering and technology services.",
+    "famousFor": "Digital product engineering and technology services",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.rsystems.com/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-150",
+    "name": "Coforge",
+    "description": "Digital services, engineering and technology consulting.",
+    "famousFor": "Digital services, engineering and technology consulting",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.coforge.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  },
+  {
+    "id": "COMP-151",
+    "name": "Persistent Systems",
+    "description": "Software product engineering and digital transformation.",
+    "famousFor": "Software product engineering and digital transformation",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.persistent.com/careers/",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false
+  },
+  {
+    "id": "COMP-152",
+    "name": "Zensar Technologies",
+    "description": "Digital solutions, software engineering and experience design.",
+    "famousFor": "Digital solutions, software engineering and experience design",
+    "industry": "IT Services & Consulting",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Cloud Computing"
+    ],
+    "careersUrl": "https://www.zensar.com/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Mumbai, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-26",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false
+  }
+]

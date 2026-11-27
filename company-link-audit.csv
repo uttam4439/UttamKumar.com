@@ -1,0 +1,151 @@
+No.,Company Name,Original Career URL,Final URL,HTTP Status,Result,Remarks
+1,Behance,https://adobe.wd5.myworkdayjobs.com/external_experienced,https://adobe.wd5.myworkdayjobs.com/external_experienced,429,Needs Manual Verification,Unexpected HTTP status 429
+2,Canva,https://www.lifeatcanva.com/,https://www.lifeatcanva.com/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+3,Cognizant,https://careers.cognizant.com/india-en/,https://careers.cognizant.com/india-en/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+4,EPAM Systems,https://www.epam.com/careers,https://www.epam.com/careers,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+5,Intel,https://intel.wd1.myworkdayjobs.com/External,https://intel.wd1.myworkdayjobs.com/External,429,Needs Manual Verification,Unexpected HTTP status 429
+6,Makuta VFX,https://makutavfx.com/,https://makutavfx.com/,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+7,VML,https://www.vml.com/careers,https://www.vml.com/careers,403,Needs Manual Verification,Automated requests blocked (403 / just a moment...); portal requires browser session
+8,99Games,https://www.99games.in/,https://99games.in/,200,Redirected,Clean redirect to active career portal (https://99games.in/)
+9,Adobe,https://careers.adobe.com/,https://careers.adobe.com/us/en,200,Redirected,Redirected to dedicated career subdomain (https://careers.adobe.com/us/en)
+10,Apple,https://jobs.apple.com/,https://www.apple.com/careers/us/,200,Redirected,Clean redirect to active career portal (https://www.apple.com/careers/us/)
+11,Aufait UX,https://aufaitux.com/careers/,https://www.aufaitux.com/careers/,200,Redirected,Clean redirect to active career portal (https://www.aufaitux.com/careers/)
+12,Cisco,https://careers.cisco.com/,https://careers.cisco.com/global/en,200,Redirected,Redirected to dedicated career subdomain (https://careers.cisco.com/global/en)
+13,Codesign,https://codesign.in/,https://www.codesign.in/,200,Redirected,Clean redirect to active career portal (https://www.codesign.in/)
+14,Coforge,https://www.coforge.com/careers,https://careers.coforge.com/coforge/,200,Redirected,Redirected to dedicated career subdomain (https://careers.coforge.com/coforge/)
+15,Designit,https://www.designit.com/careers,https://www.designit.com/jobs,200,Redirected,Clean redirect to active career portal (https://www.designit.com/jobs)
+16,DNEG,https://www.dneg.com/careers/,https://www.dneg.com/join-us,200,Redirected,Clean redirect to active career portal (https://www.dneg.com/join-us)
+17,DQ Entertainment,https://www.dqentertainment.com/careers/,https://dqentertainment.com/careers,200,Redirected,Clean redirect to active career portal (https://dqentertainment.com/careers)
+18,Electronic Arts (EA) India,https://careers.ea.com/,https://www.ea.com/careers,200,Redirected,Clean redirect to active career portal (https://www.ea.com/careers)
+19,Google,https://careers.google.com/,https://www.google.com/about/careers/applications/,200,Redirected,Clean redirect to active career portal (https://www.google.com/about/careers/applications/)
+20,Green Gold Animation (Green Gold TV),https://greengold.tv/careers,https://greengold.tv/careers.php,200,Redirected,Clean redirect to active career portal (https://greengold.tv/careers.php)
+21,HCLTech,https://www.hcltech.com/careers,https://careers.hcltech.com/,200,Redirected,Redirected to dedicated career subdomain (https://careers.hcltech.com/)
+22,HDFC Bank,https://www.hdfcbank.com/personal/about-us/careers,https://www.hdfc.bank.in/careers,200,Redirected,Clean redirect to active career portal (https://www.hdfc.bank.in/careers)
+23,Huge,https://www.hugeinc.com/careers/,https://www.hugeinc.com/careers,200,Redirected,Clean redirect to active career portal (https://www.hugeinc.com/careers)
+24,ICICI Bank,https://www.icicicareers.com/,https://careers.icici.bank.in/CareerApplicant/Career/Home/,200,Redirected,Redirected to dedicated career subdomain (https://careers.icici.bank.in/CareerApplicant/Career/Home/)
+25,JetSynthesys,https://www.jetsynthesys.com/careers/,https://jetsynthesys.com/careers/,200,Redirected,Clean redirect to active career portal (https://jetsynthesys.com/careers/)
+26,Juspay,https://juspay.in/careers,https://juspay.io/careers,200,Redirected,Clean redirect to active career portal (https://juspay.io/careers)
+27,Keywords Studios,https://www.keywordsstudios.com/careers/,https://www.keywordsstudios.com/en/careers/browse-careers/,200,Redirected,Clean redirect to active career portal (https://www.keywordsstudios.com/en/careers/browse-careers/)
+28,Kinnect,https://www.fcbkinnect.com/,https://www.wearekinnect.com/,200,Redirected,Clean redirect to active career portal (https://www.wearekinnect.com/)
+29,KPMG,https://kpmg.com/in/en/home/careers.html,https://kpmg.com/in/en/careers.html,200,Redirected,Clean redirect to active career portal (https://kpmg.com/in/en/careers.html)
+30,Krafton India,https://krafton.com/en/careers/,https://www.krafton.com/en/careers/people/,200,Redirected,Clean redirect to active career portal (https://www.krafton.com/en/careers/people/)
+31,Kuku FM,https://kukufm.com/careers,https://kuku.app/careers/,200,Redirected,Clean redirect to active career portal (https://kuku.app/careers/)
+32,Larsen & Toubro (L&T),https://www.larsentoubro.com/careers/,https://www.larsentoubro.com/careers,200,Redirected,Clean redirect to active career portal (https://www.larsentoubro.com/careers)
+33,LTIMindtree,https://www.ltimindtree.com/careers/,https://www.ltm.com/careers,200,Redirected,Clean redirect to active career portal (https://www.ltm.com/careers)
+34,Mahindra Group,https://www.mahindra.com/careers,https://www.mahindra.com/career,200,Redirected,Clean redirect to active career portal (https://www.mahindra.com/career)
+35,MapmyIndia (Mappls),https://www.mapmyindia.com/careers,https://www.mapmyindia.com/careers/,200,Redirected,Clean redirect to active career portal (https://www.mapmyindia.com/careers/)
+36,Meesho,https://meesho.io/jobs,https://www.meesho.io/jobs,200,Redirected,Clean redirect to active career portal (https://www.meesho.io/jobs)
+37,Microsoft,https://careers.microsoft.com/,https://careers.microsoft.com/v2/global/en/home.html,200,Redirected,Redirected to dedicated career subdomain (https://careers.microsoft.com/v2/global/en/home.html)
+38,MPC,https://www.mpcvfx.com/careers/,https://www.mpcvfx.com/en/careers/,200,Redirected,Clean redirect to active career portal (https://www.mpcvfx.com/en/careers/)
+39,Octro,https://octro.com/,https://www.octro.com/,200,Redirected,Clean redirect to active career portal (https://www.octro.com/)
+40,Onething Design,https://www.onething.design/careers/,https://www.onething.design/careers,200,Redirected,Clean redirect to active career portal (https://www.onething.design/careers)
+41,Oracle,https://www.oracle.com/in/corporate/careers/,https://www.oracle.com/in/careers/,200,Redirected,Clean redirect to active career portal (https://www.oracle.com/in/careers/)
+42,Persistent Systems,https://www.persistent.com/careers/,https://careers.persistent.com/,200,Redirected,Redirected to dedicated career subdomain (https://careers.persistent.com/)
+43,ProCreator,https://procreator.design/careers/,https://procreator.design/careers,200,Redirected,Clean redirect to active career portal (https://procreator.design/careers)
+44,Publicis Groupe,https://careers.publicisgroupe.com/,https://careers.publicisgroupe.com/jobs,200,Redirected,Redirected to dedicated career subdomain (https://careers.publicisgroupe.com/jobs)
+45,Reliance Animation,https://www.relianceanimation.com/careers/,https://www.relianceanimation.com/latest/,200,Redirected,Clean redirect to active career portal (https://www.relianceanimation.com/latest/)
+46,Salesforce,https://careers.salesforce.com/,https://www.salesforce.com/company/careers/,200,Redirected,Clean redirect to active career portal (https://www.salesforce.com/company/careers/)
+47,Studio ABD,https://studioabd.in/,https://www.studioabd.in/,200,Redirected,Clean redirect to active career portal (https://www.studioabd.in/)
+48,Studio Eeksaurus,https://www.studioeeksaurus.com/,https://studioeeksaurus.com/,200,Redirected,Clean redirect to active career portal (https://studioeeksaurus.com/)
+49,Swiggy,https://careers.swiggy.com/,https://careers.swiggy.in/,200,Redirected,Redirected to dedicated career subdomain (https://careers.swiggy.in/)
+50,TBWA,https://www.tbwa.com/careers,https://tbwa.com/page-not-found/,200,Redirected,Clean redirect to active career portal (https://tbwa.com/page-not-found/)
+51,Track VFX,https://trackvfx.com/,https://www.trackvfx.com/,200,Redirected,Clean redirect to active career portal (https://www.trackvfx.com/)
+52,Zerodha,https://zerodha.com/careers/,https://careers.zerodha.com/,200,Redirected,Redirected to dedicated career subdomain (https://careers.zerodha.com/)
+53,Zomato / Eternal,https://www.zomato.com/careers,https://www.eternal.com/careers/,200,Redirected,Clean redirect to active career portal (https://www.eternal.com/careers/)
+54,Zynga,https://www.take2games.com/careers,https://careers.take2games.com/,200,Redirected,Redirected to dedicated career subdomain (https://careers.take2games.com/)
+55,22feet Tribal Worldwide,https://ddbmudragroup.com/careers/,https://ddbmudragroup.com/careers/,200,Working,Verified (careers - ddb mudra group)
+56,Accenture,https://www.accenture.com/in-en/careers,https://www.accenture.com/in-en/careers,200,Working,Verified (accenture careers &amp; job opportunities)
+57,AKQA,https://www.akqa.com/careers/,https://www.akqa.com/careers/,200,Working,Verified (careers - akqa)
+58,Amazon,https://www.amazon.jobs/en/,https://www.amazon.jobs/en/,200,Working,"Verified (amazon careers: impact the future, today)"
+59,Assemblage Entertainment,https://www.assemblagestudios.com/careers/,https://www.assemblagestudios.com/careers/,200,Working,Official career portal loads successfully
+60,Atomic Arts,https://www.atomicartsindia.com/,https://www.atomicartsindia.com/,200,Working,Verified (atomic arts &#8211; we make vfx)
+61,Barclays,https://search.jobs.barclays/,https://search.jobs.barclays/,200,Working,Verified (barclays careers)
+62,BBDO,https://bbdo.com/,https://bbdo.com/,200,Working,Verified (bbdo)
+63,Bosch India,https://www.bosch.in/careers/,https://www.bosch.in/careers/,200,Working,Verified (careers | bosch in india)
+64,BrowserStack,https://www.browserstack.com/careers,https://www.browserstack.com/careers,200,Working,Verified (jobs at browserstack)
+65,Capgemini,https://www.capgemini.com/in-en/careers/,https://www.capgemini.com/in-en/careers/,200,Working,Official career portal loads successfully
+66,Cosmos-Maya,https://cosmos-maya.com/,https://cosmos-maya.com/,200,Working,Official career portal loads successfully
+67,CRED,https://careers.cred.club/,https://careers.cred.club/,200,Working,Verified (cred: careers)
+68,Deloitte,https://www.deloitte.com/in/en/careers.html,https://www.deloitte.com/in/en/careers.html,200,Working,Verified (careers | deloitte global)
+69,Dentsu,https://www.dentsu.com/careers,https://www.dentsu.com/careers,200,Working,Verified (careers &amp; job opportunities | dentsu)
+70,Dribbble,https://dribbble.com/careers,https://dribbble.com/careers,200,Working,Verified (careers | dribbble)
+71,Elephant Design,https://www.elephantdesign.com/,https://www.elephantdesign.com/,200,Working,Verified (elephant design pvt ltd)
+72,EY (Ernst & Young),https://careers.ey.com/,https://careers.ey.com/,200,Working,Verified (careers at ey: search jobs)
+73,Eyeline,https://eyeline.com/careers/,https://eyeline.com/careers/,200,Working,Official career portal loads successfully
+74,F1Studioz,https://f1studioz.com/,https://f1studioz.com/,200,Working,"Verified (f1studioz - global ui ux design agency for saas, w)"
+75,Figma,https://www.figma.com/careers/,https://www.figma.com/careers/,200,Working,Verified (careers at figma)
+76,Flipkart,https://www.flipkartcareers.com/,https://www.flipkartcareers.com/,200,Working,Verified (flipkart careers - maximise your potential)
+77,Fractal Ink,https://www.fractalink.com/,https://www.fractalink.com/,200,Working,Verified (fractal ink — under redesign. never off the clock.)
+78,Framestore,https://www.framestore.com/careers,https://www.framestore.com/careers,200,Working,Verified (careers | framestore)
+79,Freshworks,https://www.freshworks.com/company/careers/,https://www.freshworks.com/company/careers/,200,Working,Verified (freshworks careers | explore job opportunities at )
+80,frog,https://www.frog.co/careers,https://www.frog.co/careers,200,Working,"Verified (work with us | career opportunities | frog, part o)"
+81,Gameberry Labs,https://gameberrylabs.com/,https://gameberrylabs.com/,200,Working,Verified (gameberry labs | makers of ludo star &amp; parchis)
+82,Gameloft,https://www.gameloft.com/careers,https://www.gameloft.com/careers,200,Working,Verified (careers at gameloft)
+83,Games24x7,https://www.games24x7.com/,https://www.games24x7.com/,200,Working,Verified (games24x7: where the science of gaming meets ai &a)
+84,Genpact,https://www.genpact.com/careers,https://www.genpact.com/careers,200,Working,Verified (careers | pursue a better you | genpact)
+85,Globant,https://career.globant.com/,https://career.globant.com/,200,Working,Verified (join our team | globant careers)
+86,Goldman Sachs,https://www.goldmansachs.com/careers/,https://www.goldmansachs.com/careers/,200,Working,Verified (goldman sachs careers | goldman sachs)
+87,GoProtoz,https://www.goprotoz.com/contact,https://www.goprotoz.com/contact,200,Working,Verified (contact us for expert ui/ux design solutions - gop)
+88,Groww,https://groww.in/careers,https://groww.in/careers,200,Working,Verified (careers at groww - job openings &amp; vacancy)
+89,Havas,https://www.havas.com/,https://www.havas.com/,200,Working,"Verified (havas: growth, powered by desire)"
+90,IBM,https://www.ibm.com/careers,https://www.ibm.com/careers,200,Working,Verified (define your career with ibm)
+91,IDEO,https://www.ideo.com/careers,https://www.ideo.com/careers,200,Working,Verified (ideo: careers)
+92,Industrial Light & Magic,https://www.ilm.com/careers/,https://www.ilm.com/careers/,200,Working,Verified (careers | industrial light &amp; magic)
+93,Infosys,https://www.infosys.com/careers/,https://www.infosys.com/careers/,200,Working,Verified (infosys careers | move forward. take the world wit)
+94,JioStar,https://jiostar.wd102.myworkdayjobs.com/JioStar,https://jiostar.wd102.myworkdayjobs.com/JioStar,200,Working,Official career portal loads successfully
+95,JPMorgan Chase,https://www.jpmorganchase.com/careers,https://www.jpmorganchase.com/careers,200,Working,Verified (careers | jpmorganchase)
+96,Lakshya Digital,https://lakshyadigital.com/careers/,https://lakshyadigital.com/careers/,200,Working,Verified (careers - lakshya digital)
+97,Landor,https://job-boards.greenhouse.io/landor,https://job-boards.greenhouse.io/landor,200,Working,Verified (jobs at landor)
+98,Leo Burnett,https://leoburnett.com/,https://leoburnett.com/,200,Working,Official career portal loads successfully
+99,Lollypop Design Studio,https://lollypop.design/careers/,https://lollypop.design/careers/,200,Working,Official career portal loads successfully
+100,Madison World,https://madisonindia.com/careers,https://madisonindia.com/careers,200,Working,Verified (careers)
+101,McCann Worldgroup,https://mccann.com/,https://mccann.com/,200,Working,Verified (home | mccann)
+102,Miro,https://miro.com/careers/,https://miro.com/careers/,200,Working,Verified (miro careers | are you ready to go beyond?)
+103,Moonfrog Labs,https://www.moonfroglabs.com/careers/,https://www.moonfroglabs.com/careers/,200,Working,Verified (careers – moonfrog labs)
+104,MPL,https://www.mpl.live/,https://www.mpl.live/,200,Working,Verified (play games on mpl)
+105,NetBramha Studios,https://www.netbramha.com/careers,https://www.netbramha.com/careers,200,Working,"Verified (ui/ux design jobs, hiring now | netbramha studios)"
+106,Nodding Heads Games,https://www.noddingheadsgames.com/,https://www.noddingheadsgames.com/,200,Working,Official career portal loads successfully
+107,NVIDIA,https://www.nvidia.com/en-in/about-nvidia/careers/,https://www.nvidia.com/en-in/about-nvidia/careers/,200,Working,Official career portal loads successfully
+108,Octet Design Studio,https://octet.design/careers/,https://octet.design/careers/,200,Working,Official career portal loads successfully
+109,Ogilvy,https://www.ogilvy.com/careers,https://www.ogilvy.com/careers,200,Working,Verified (careers | ogilvy)
+110,Outpost VFX,https://www.outpost-vfx.com/en/careers,https://www.outpost-vfx.com/en/careers,200,Working,Verified (careers at outpost vfx | outpost vfx)
+111,Paytm,https://paytm.com/careers/,https://paytm.com/careers/,200,Working,Official career portal loads successfully
+112,Pentagram,https://www.pentagram.com/careers,https://www.pentagram.com/careers,200,Working,Verified (pentagram)
+113,PhantomFX,https://phantomfx.com/,https://phantomfx.com/,200,Working,"Verified (phantomfx | vfx and animation studio, best vfx stu)"
+114,PhonePe,https://www.phonepe.com/careers/,https://www.phonepe.com/careers/,200,Working,Verified (phonepe - careers)
+115,PlaySimple Games,https://playsimple.in/,https://playsimple.in/,200,Working,Verified (playsimple)
+116,Pocket FM,https://jobs.lever.co/pocketfm,https://jobs.lever.co/pocketfm,200,Working,Verified (pocket entertainment corp)
+117,Postman,https://www.postman.com/company/careers/,https://www.postman.com/company/careers/,200,Working,Verified (careers | postman)
+118,Publicis Sapient,https://careers.publicissapient.com/,https://careers.publicissapient.com/,200,Working,Verified (careers at publicis sapient)
+119,PwC,https://www.pwc.in/careers.html,https://www.pwc.in/careers.html,200,Working,Official career portal loads successfully
+120,R Systems,https://www.rsystems.com/,https://www.rsystems.com/,200,Working,Official career portal loads successfully
+121,R/GA,https://rga.com/careers,https://rga.com/careers,200,Working,Verified (r/ga | careers)
+122,Razorpay,https://razorpay.com/careers/,https://razorpay.com/careers/,200,Working,"Verified (razorpay careers | jobs, hiring &amp; career oppor)"
+123,Reliance Industries,https://careers.ril.com/,https://careers.ril.com/,200,Working,Verified (careers portal)
+124,Rockstar Games,https://www.rockstargames.com/careers,https://www.rockstargames.com/careers,200,Working,Verified (rockstar games careers - rockstar games)
+125,Rodeo FX,https://www.rodeofx.com/careers,https://www.rodeofx.com/careers,200,Working,Verified (visual effects creative company | rodeo fx)
+126,Saffron Brand Consultants,https://saffron-consultants.com/,https://saffron-consultants.com/,200,Working,"Verified (brand, your identity in action - saffron brand con)"
+127,Schbang,https://www.schbang.com/careers,https://www.schbang.com/careers,200,Working,"Verified (work with us, create your career @ schbang)"
+128,Social Panga,https://socialpanga.com/careers/,https://socialpanga.com/careers/,200,Working,Verified (careers - social panga)
+129,Stage OTT,https://stage.zohorecruit.in/jobs/Careers?,https://stage.zohorecruit.in/jobs/Careers?,200,Working,Official career portal loads successfully
+130,SuperGaming,https://www.supergaming.com/careers,https://www.supergaming.com/careers,200,Working,Verified (careers — supergaming)
+131,Talented,https://www.talented.agency/,https://www.talented.agency/,200,Working,Verified (talented)
+132,Tata Consultancy Services (TCS),https://www.tcs.com/careers/india,https://www.tcs.com/careers/india,200,Working,Verified (tcs india careers)
+133,Tata Elxsi,https://www.tataelxsi.com/careers,https://www.tataelxsi.com/careers,200,Working,Verified (careers at tata elxsi - join a global tech leader)
+134,Tata Motors,https://careers.tatamotors.com/,https://careers.tatamotors.com/,200,Working,Verified (tata motors careers)
+135,Tech Mahindra,https://careers.techmahindra.com/,https://careers.techmahindra.com/,200,Working,Official career portal loads successfully
+136,Think Design,https://think.design/,https://think.design/,200,Working,"Verified (think design: best ui/ux agency, user research &am)"
+137,Thoughtworks,https://www.thoughtworks.com/careers,https://www.thoughtworks.com/careers,200,Working,Verified (careers | thoughtworks)
+138,Toonz Media Group,https://toonzmediagroup.com/careers/,https://toonzmediagroup.com/careers/,200,Working,Verified (careers &#8211; toonz media group)
+139,Ubisoft India,https://www.ubisoft.com/en-us/company/careers/locations/india,https://www.ubisoft.com/en-us/company/careers/locations/india,200,Working,Verified (ubisoft in india)
+140,Ungrammary,https://club.ungrammary.com/,https://club.ungrammary.com/,200,Working,Official career portal loads successfully
+141,Vaibhav Studios,https://vaibhavstudios.com/,https://vaibhavstudios.com/,200,Working,Verified (vaibhav studios|animation studio)
+142,WinZO,https://www.winzogames.com/,https://www.winzogames.com/,200,Working,"Verified (winzo – discover games, dramas, chat &amp; astrolo)"
+143,Wipro,https://careers.wipro.com/,https://careers.wipro.com/,200,Working,Verified (wipro careers | reinvent your world)
+144,Wolff Olins,https://www.wolffolins.com/contact,https://www.wolffolins.com/contact,200,Working,Official career portal loads successfully
+145,Xentrix Studios,https://www.xentrixstudios.com/careers,https://www.xentrixstudios.com/careers,200,Working,Verified (careers - xentrix studios)
+146,Yellow Slice,https://www.yellowslice.in/career,https://www.yellowslice.in/career,200,Working,Verified (careers at yellow slice | design your future with )
+147,YUJ Designs,https://www.yujdesigns.com/careers/,https://www.yujdesigns.com/careers/,200,Working,Verified (ux &amp; product design jobs at yuj | careers)
+148,Zensar Technologies,https://www.zensar.com/careers,https://www.zensar.com/careers,200,Working,Official career portal loads successfully
+149,ZEUX Innovation,https://zeuxinnovation.com/careers/,https://zeuxinnovation.com/careers/,200,Working,Verified (global ux design company | outcome driven ux desig)
+150,Zoho,https://www.zoho.com/careers/,https://www.zoho.com/careers/,200,Working,Verified (zoho corporation | careers)
