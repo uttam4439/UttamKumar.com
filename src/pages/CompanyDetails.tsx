@@ -16,17 +16,23 @@ import { ALL_COMPANIES } from '../data/companiesRepository';
 import { ALL_JOBS } from '../data/jobsRepository';
 import { findCompanyById } from '../utils/companySearch';
 import { formatDisplayDate, isValidHttpUrl } from '../utils/jobValidation';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 export function CompanyDetails() {
   const { id } = useParams<{ id: string }>();
   const company = findCompanyById(ALL_COMPANIES, id);
 
+  usePageSeo({
+    title: company
+      ? `${company.name} Careers & Opportunities — Opportunity Finder`
+      : 'Company Not Found — Opportunity Finder',
+    description: company
+      ? `Official verified career opportunities and direct job application portal for ${company.name} (${company.industry}).`
+      : 'The requested company ID could not be located in our verified directory.',
+    canonicalPath: company ? `/companies/${company.id}` : '/companies',
+  });
+
   useEffect(() => {
-    if (company) {
-      document.title = `${company.name} Careers & Opportunities — Opportunity Finder`;
-    } else {
-      document.title = 'Company Not Found — Opportunity Finder';
-    }
     window.scrollTo(0, 0);
   }, [company]);
 

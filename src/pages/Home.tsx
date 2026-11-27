@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
 import { TrustTransparency } from '../components/TrustTransparency';
@@ -6,12 +5,15 @@ import { PopularCompanies } from '../components/PopularCompanies';
 import { RecentlyAddedCompanies } from '../components/RecentlyAddedCompanies';
 import { BrandStatement } from '../components/BrandStatement';
 import { ALL_COMPANIES } from '../data/companiesRepository';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 export function Home() {
-  useEffect(() => {
-    document.title =
-      'Opportunity Finder — Pay ₹ 0 To Get A Job | I Find Opportunities. You Just Apply.';
-  }, []);
+  usePageSeo({
+    title: 'Opportunity Finder — Pay ₹ 0 To Get A Job | I Find Opportunities. You Just Apply.',
+    description:
+      'Discover 150+ verified enterprise and startup employer career portals. Apply directly with zero application fees and no intermediaries.',
+    canonicalPath: '/',
+  });
 
   return (
     <div className="flex flex-col bg-[#111310] text-[#F1F0E9]">

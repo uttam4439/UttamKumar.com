@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -27,6 +26,7 @@ import type { ElementType } from 'react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { CAREER_CATEGORIES, type CanonicalCareerCategory } from '../types/company';
 import { getCategoryCounts } from '../utils/companyFilters';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 const CATEGORY_META: Record<
   CanonicalCareerCategory,
@@ -155,9 +155,12 @@ const CATEGORY_META: Record<
 };
 
 export function Categories() {
-  useEffect(() => {
-    document.title = 'Career Categories (20 Fields) — Opportunity Finder';
-  }, []);
+  usePageSeo({
+    title: 'Career Categories (20 Fields) — Opportunity Finder',
+    description:
+      'Browse verified organizations organized into 20 functional domains and specialized industry crafts.',
+    canonicalPath: '/categories',
+  });
 
   const counts = getCategoryCounts(ALL_COMPANIES);
 

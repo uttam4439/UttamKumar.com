@@ -16,6 +16,7 @@ import {
 import { isValidHttpUrl } from '../utils/jobValidation';
 import { submitOpportunity, type SubmissionResponse } from '../services/submissionService';
 import { SelectDropdown } from '../components/SelectDropdown';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 type SubmissionType = 'submit' | 'report' | 'feedback';
 
@@ -46,8 +47,14 @@ export function Contact() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<SubmissionResponse | null>(null);
 
+  usePageSeo({
+    title: 'Submit an Opportunity & Contact — Opportunity Finder',
+    description:
+      'Submit official company career pages, suggest new employers for verification, or report broken links.',
+    canonicalPath: '/contact',
+  });
+
   useEffect(() => {
-    document.title = 'Submit an Opportunity & Contact — Opportunity Finder';
     const typeParam = searchParams.get('type');
     if (typeParam === 'submit' || typeParam === 'report' || typeParam === 'feedback') {
       setFormData((prev) => ({ ...prev, type: typeParam as SubmissionType }));

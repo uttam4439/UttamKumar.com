@@ -24,17 +24,23 @@ import {
   isJobActive,
   isValidHttpUrl,
 } from '../utils/jobValidation';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 export function JobDetails() {
   const { id } = useParams<{ id: string }>();
   const job = findJobById(ALL_JOBS, id);
 
+  usePageSeo({
+    title: job
+      ? `${job.role} at ${job.company} — Opportunity Finder`
+      : 'Opportunity Not Found — Opportunity Finder',
+    description: job
+      ? `Apply for ${job.role} at ${job.company} (${job.location} • ${job.workMode}). Direct employer application link.`
+      : 'The requested opportunity could not be found.',
+    canonicalPath: job ? `/jobs/${job.id}` : '/jobs',
+  });
+
   useEffect(() => {
-    if (job) {
-      document.title = `${job.role} at ${job.company} — Opportunity Finder`;
-    } else {
-      document.title = 'Opportunity Not Found — Opportunity Finder';
-    }
     window.scrollTo(0, 0);
   }, [job]);
 

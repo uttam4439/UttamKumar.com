@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpDown,
@@ -22,6 +22,7 @@ import {
   getUniqueCompanyFilters,
   sortCompanies,
 } from '../utils/companyFilters';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description: string }> = {
   'Software Development': {
@@ -107,9 +108,12 @@ export function Companies() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
-  useEffect(() => {
-    document.title = 'Company Career Directory — Opportunity Finder';
-  }, []);
+  usePageSeo({
+    title: 'Company Career Directory — Opportunity Finder',
+    description:
+      'Explore 150 verified companies hiring across India and globally. Direct official application links for tech, finance, design, and product.',
+    canonicalPath: '/companies',
+  });
 
   const filters: CompanyFilterState = useMemo(
     () => ({

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
 import { FilterPanel } from '../components/FilterPanel';
@@ -13,14 +13,18 @@ import {
   getUniqueFilterOptions,
   sortJobs,
 } from '../utils/jobFilters';
+import { usePageSeo } from '../hooks/usePageSeo';
 
 export function Jobs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  useEffect(() => {
-    document.title = 'Explore Opportunities — Opportunity Finder';
-  }, []);
+  usePageSeo({
+    title: 'Explore Opportunities — Opportunity Finder',
+    description:
+      'Search and filter active opportunities from verified companies with direct corporate application links.',
+    canonicalPath: '/jobs',
+  });
 
   const filters: JobFilterState = useMemo(
     () => ({

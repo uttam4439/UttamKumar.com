@@ -5,6 +5,16 @@ import { ArrowLeft, Compass, Sparkles } from 'lucide-react';
 export function NotFound() {
   useEffect(() => {
     document.title = '404 Page Not Found — Opportunity Finder';
+    const robotsTag = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robotsTag) {
+      robotsTag.setAttribute('content', 'noindex, follow');
+    }
+    return () => {
+      const tag = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+      if (tag) {
+        tag.setAttribute('content', 'index, follow');
+      }
+    };
   }, []);
 
   return (

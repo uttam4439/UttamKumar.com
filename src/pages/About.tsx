@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -14,10 +13,15 @@ import {
   Youtube,
 } from 'lucide-react';
 
+import { usePageSeo } from '../hooks/usePageSeo';
+
 export function About() {
-  useEffect(() => {
-    document.title = 'About & Platform Philosophy — Opportunity Finder';
-  }, []);
+  usePageSeo({
+    title: 'About & Platform Philosophy — Opportunity Finder',
+    description:
+      'Learn about the mission, open verification policy, and zero-fee standard powering Opportunity Finder.',
+    canonicalPath: '/about',
+  });
 
   const baseUrl = import.meta.env.BASE_URL ?? '/';
   const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
