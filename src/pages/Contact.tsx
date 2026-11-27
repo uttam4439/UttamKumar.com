@@ -468,8 +468,8 @@ export function Contact() {
               For platform inquiries, partnership suggestions, or creator collaborations:
             </p>
             <div className="mt-3 font-mono text-xs text-[#C7FF43]">
-              <a href="mailto:support@uttamkumar.com" className="hover:underline">
-                support@uttamkumar.com
+              <a href="mailto:rajuttam4439@gmail.com" className="hover:underline">
+                rajuttam4439@gmail.com
               </a>
             </div>
           </div>
