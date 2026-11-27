@@ -18,7 +18,13 @@ export interface SubmissionResponse {
   error?: Error;
 }
 
-const GOOGLE_SCRIPT_URL = (import.meta.env.VITE_GOOGLE_SCRIPT_URL || '').trim();
+const DEFAULT_GOOGLE_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbymANpDbENg2aPHt2OP6t3kC1EBRMum3mqffu_99Prko4H0xkpnfqSNYbyIcFCoTdBy/exec';
+
+const GOOGLE_SCRIPT_URL = (
+  import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
+  DEFAULT_GOOGLE_SCRIPT_URL
+).trim();
 
 /**
  * Checks whether a valid Google Apps Script Web App endpoint is configured
