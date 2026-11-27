@@ -68,4 +68,13 @@ describe('Technical SEO & Search Console Audit', () => {
     const locMatches = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
     expect(locMatches.length).toBe(6 + ALL_COMPANIES.length); // 6 core + 150 companies = 156
   });
+
+  it('includes Google site verification meta tag and sitemap reference in index.html', () => {
+    const indexPath = path.join(rootDir, 'index.html');
+    const html = fs.readFileSync(indexPath, 'utf-8');
+
+    expect(html).toContain('<meta name="google-site-verification" content="google51a53ff36ad48535" />');
+    expect(html).toContain('href="https://uttam4439.github.io/UttamKumar.com/sitemap.xml"');
+    expect(html).toContain('"@type": "WebSite"');
+  });
 });
