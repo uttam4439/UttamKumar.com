@@ -29,7 +29,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-001.png"
   },
   {
     "id": "COMP-002",
@@ -59,7 +60,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-002.png"
   },
   {
     "id": "COMP-003",
@@ -88,7 +90,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-003.png"
   },
   {
     "id": "COMP-004",
@@ -116,7 +119,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-004.png"
   },
   {
     "id": "COMP-005",
@@ -145,7 +149,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-005.png"
   },
   {
     "id": "COMP-006",
@@ -173,7 +178,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-006.png"
   },
   {
     "id": "COMP-007",
@@ -205,7 +211,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-007.png"
   },
   {
     "id": "COMP-008",
@@ -235,7 +242,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-008.png"
   },
   {
     "id": "COMP-009",
@@ -264,7 +272,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-009.png"
   },
   {
     "id": "COMP-010",
@@ -293,7 +302,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-010.png"
   },
   {
     "id": "COMP-011",
@@ -323,7 +333,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-011.png"
   },
   {
     "id": "COMP-012",
@@ -352,7 +363,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-012.png"
   },
   {
     "id": "COMP-013",
@@ -379,7 +391,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-013.png"
   },
   {
     "id": "COMP-014",
@@ -407,7 +420,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-014.png"
   },
   {
     "id": "COMP-015",
@@ -436,7 +450,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-015.png"
   },
   {
     "id": "COMP-016",
@@ -466,7 +481,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-016.png"
   },
   {
     "id": "COMP-017",
@@ -494,7 +510,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-017.png"
   },
   {
     "id": "COMP-018",
@@ -522,7 +539,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-018.png"
   },
   {
     "id": "COMP-019",
@@ -552,7 +570,7 @@
     "isHiringChecked": true,
     "featured": true,
     "isSample": false,
-    "logoUrl": "/logos/phonepe.png"
+    "logoUrl": "/logos/COMP-019.png"
   },
   {
     "id": "COMP-020",
@@ -580,7 +598,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-020.png"
   },
   {
     "id": "COMP-021",
@@ -607,7 +626,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-021.png"
   },
   {
     "id": "COMP-022",
@@ -634,7 +654,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-022.png"
   },
   {
     "id": "COMP-023",
@@ -664,7 +685,7 @@
     "isHiringChecked": true,
     "featured": true,
     "isSample": false,
-    "logoUrl": "/logos/swiggy.png"
+    "logoUrl": "/logos/COMP-023.png"
   },
   {
     "id": "COMP-024",
@@ -692,7 +713,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-024.png"
   },
   {
     "id": "COMP-025",
@@ -719,7 +741,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-025.png"
   },
   {
     "id": "COMP-026",
@@ -746,7 +769,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-026.png"
   },
   {
     "id": "COMP-027",
@@ -773,7 +797,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-027.png"
   },
   {
     "id": "COMP-028",
@@ -800,7 +825,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-028.png"
   },
   {
     "id": "COMP-029",
@@ -828,7 +854,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-029.png"
   },
   {
     "id": "COMP-030",
@@ -855,7 +882,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-030.png"
   },
   {
     "id": "COMP-031",
@@ -886,7 +914,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-031.png"
   },
   {
     "id": "COMP-032",
@@ -916,7 +945,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-032.png"
   },
   {
     "id": "COMP-033",
@@ -949,7 +979,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-033.png"
   },
   {
     "id": "COMP-034",
@@ -978,7 +1009,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-034.png"
   },
   {
     "id": "COMP-035",
@@ -1007,7 +1039,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-035.png"
   },
   {
     "id": "COMP-036",
@@ -1036,7 +1069,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-036.png"
   },
   {
     "id": "COMP-037",
@@ -1062,7 +1096,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-037.png"
   },
   {
     "id": "COMP-038",
@@ -1089,7 +1124,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-038.png"
   },
   {
     "id": "COMP-039",
@@ -1117,7 +1153,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-039.png"
   },
   {
     "id": "COMP-040",
@@ -1146,7 +1183,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-040.png"
   },
   {
     "id": "COMP-041",
@@ -1176,7 +1214,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-041.png"
   },
   {
     "id": "COMP-042",
@@ -1203,7 +1242,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-042.png"
   },
   {
     "id": "COMP-043",
@@ -1229,7 +1269,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-043.png"
   },
   {
     "id": "COMP-044",
@@ -1258,7 +1299,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-044.png"
   },
   {
     "id": "COMP-045",
@@ -1287,7 +1329,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-045.png"
   },
   {
     "id": "COMP-046",
@@ -1317,7 +1360,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-046.png"
   },
   {
     "id": "COMP-047",
@@ -1346,7 +1390,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-047.png"
   },
   {
     "id": "COMP-048",
@@ -1373,7 +1418,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-048.png"
   },
   {
     "id": "COMP-049",
@@ -1401,7 +1447,8 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-049.png"
   },
   {
     "id": "COMP-050",
@@ -1430,12 +1477,13 @@
     "lastVerified": "2026-11-25",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-050.png"
   },
   {
     "id": "COMP-051",
     "name": "Green Gold Animation (Green Gold TV)",
-    "logoUrl": "/logos/greengold.png",
+    "logoUrl": "/logos/COMP-051.png",
     "description": "India's premier animation studio, creators of Chhota Bheem, Mighty Raju, and family entertainment reaching 100M+ viewers.",
     "famousFor": "Creators of Chhota Bheem & India's largest indigenous animation franchise with 100M+ viewers",
     "industry": "Indian Product & Startup",
@@ -1463,7 +1511,7 @@
   {
     "id": "COMP-052",
     "name": "JioStar",
-    "logoUrl": "/logos/jiostar.png",
+    "logoUrl": "/logos/COMP-052.png",
     "description": "India's media & streaming powerhouse formed by the merger of Viacom18 (JioCinema) and Star India (Disney+ Hotstar), reaching 500M+ viewers.",
     "famousFor": "India's premier streaming & entertainment network (JioCinema + Disney Star) reaching 500M+ viewers",
     "industry": "Indian Product & Startup",
@@ -1494,7 +1542,7 @@
   {
     "id": "COMP-053",
     "name": "MapmyIndia (Mappls)",
-    "logoUrl": "/logos/mapmyindia.png",
+    "logoUrl": "/logos/COMP-053.png",
     "description": "Pioneering deep-tech digital mapping, geospatial APIs, and autonomous vehicle telematics powering ISRO, Apple Maps & Indian enterprise.",
     "famousFor": "Indigenous deep-tech digital mapping, geospatial APIs & navigation intelligence powering ISRO",
     "industry": "Indian Product & Startup",
@@ -1522,7 +1570,7 @@
   {
     "id": "COMP-054",
     "name": "Pocket FM",
-    "logoUrl": "/logos/pocketfm.png",
+    "logoUrl": "/logos/COMP-054.png",
     "description": "Non-traditional audio series entertainment giant with 130M+ global listeners and millions of binge-listening audio drama fans worldwide.",
     "famousFor": "Global non-music audio series entertainment with 130M+ listeners and creator ecosystem",
     "industry": "Indian Product & Startup",
@@ -1550,7 +1598,7 @@
   {
     "id": "COMP-056",
     "name": "Kuku FM",
-    "logoUrl": "/logos/kukufm.png",
+    "logoUrl": "/logos/COMP-056.png",
     "description": "India's premier vernacular audio platform with 50M+ listeners, revolutionizing audio learning, biographies, and regional storytelling.",
     "famousFor": "Vernacular audiobooks & podcasts with 50M+ listeners across 7+ Indian languages",
     "industry": "Indian Product & Startup",
@@ -1578,7 +1626,7 @@
   {
     "id": "COMP-058",
     "name": "Stage OTT",
-    "logoUrl": "/logos/stage.png",
+    "logoUrl": "/logos/COMP-058.png",
     "description": "Revolutionary dialect-first regional OTT platform serving millions of native speakers across Haryanvi, Rajasthani, and Maithili.",
     "famousFor": "Dialect-first regional OTT platform celebrating Indian culture with millions of subscribers",
     "industry": "Indian Product & Startup",
@@ -1626,7 +1674,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-059.png"
   },
   {
     "id": "COMP-060",
@@ -1652,7 +1701,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-060.png"
   },
   {
     "id": "COMP-061",
@@ -1678,7 +1728,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-061.png"
   },
   {
     "id": "COMP-062",
@@ -1704,7 +1755,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-062.png"
   },
   {
     "id": "COMP-063",
@@ -1730,7 +1782,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-063.png"
   },
   {
     "id": "COMP-064",
@@ -1756,7 +1809,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-064.png"
   },
   {
     "id": "COMP-065",
@@ -1782,7 +1836,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-065.png"
   },
   {
     "id": "COMP-066",
@@ -1808,7 +1863,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-066.png"
   },
   {
     "id": "COMP-067",
@@ -1834,7 +1890,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-067.png"
   },
   {
     "id": "COMP-068",
@@ -1860,7 +1917,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-068.png"
   },
   {
     "id": "COMP-069",
@@ -1886,7 +1944,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-069.png"
   },
   {
     "id": "COMP-070",
@@ -1912,7 +1971,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-070.png"
   },
   {
     "id": "COMP-071",
@@ -1938,7 +1998,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-071.png"
   },
   {
     "id": "COMP-072",
@@ -1964,7 +2025,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-072.png"
   },
   {
     "id": "COMP-073",
@@ -1990,7 +2052,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-073.png"
   },
   {
     "id": "COMP-074",
@@ -2016,7 +2079,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-074.png"
   },
   {
     "id": "COMP-075",
@@ -2042,7 +2106,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-075.png"
   },
   {
     "id": "COMP-076",
@@ -2068,7 +2133,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-076.png"
   },
   {
     "id": "COMP-077",
@@ -2094,7 +2160,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-077.png"
   },
   {
     "id": "COMP-078",
@@ -2120,7 +2187,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-078.png"
   },
   {
     "id": "COMP-079",
@@ -2146,7 +2214,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-079.png"
   },
   {
     "id": "COMP-080",
@@ -2172,7 +2241,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-080.png"
   },
   {
     "id": "COMP-081",
@@ -2198,7 +2268,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-081.png"
   },
   {
     "id": "COMP-082",
@@ -2224,7 +2295,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-082.png"
   },
   {
     "id": "COMP-083",
@@ -2250,7 +2322,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-083.png"
   },
   {
     "id": "COMP-084",
@@ -2276,7 +2349,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-084.png"
   },
   {
     "id": "COMP-085",
@@ -2302,7 +2376,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-085.png"
   },
   {
     "id": "COMP-086",
@@ -2328,7 +2403,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-086.png"
   },
   {
     "id": "COMP-087",
@@ -2354,7 +2430,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-087.png"
   },
   {
     "id": "COMP-088",
@@ -2380,7 +2457,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-088.png"
   },
   {
     "id": "COMP-089",
@@ -2406,7 +2484,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-089.png"
   },
   {
     "id": "COMP-090",
@@ -2432,7 +2511,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-090.png"
   },
   {
     "id": "COMP-091",
@@ -2458,7 +2538,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-091.png"
   },
   {
     "id": "COMP-092",
@@ -2484,7 +2565,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-092.png"
   },
   {
     "id": "COMP-093",
@@ -2510,7 +2592,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-093.png"
   },
   {
     "id": "COMP-094",
@@ -2536,7 +2619,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-094.png"
   },
   {
     "id": "COMP-095",
@@ -2562,7 +2646,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-095.png"
   },
   {
     "id": "COMP-096",
@@ -2588,7 +2673,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-096.png"
   },
   {
     "id": "COMP-097",
@@ -2616,7 +2702,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-097.png"
   },
   {
     "id": "COMP-098",
@@ -2644,7 +2731,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-098.png"
   },
   {
     "id": "COMP-099",
@@ -2672,7 +2760,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-099.png"
   },
   {
     "id": "COMP-100",
@@ -2700,7 +2789,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-100.png"
   },
   {
     "id": "COMP-101",
@@ -2728,7 +2818,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-101.png"
   },
   {
     "id": "COMP-102",
@@ -2754,7 +2845,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-102.png"
   },
   {
     "id": "COMP-103",
@@ -2780,7 +2872,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-103.png"
   },
   {
     "id": "COMP-104",
@@ -2806,7 +2899,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-104.png"
   },
   {
     "id": "COMP-105",
@@ -2832,7 +2926,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-105.png"
   },
   {
     "id": "COMP-106",
@@ -2858,7 +2953,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-106.png"
   },
   {
     "id": "COMP-107",
@@ -2884,7 +2980,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-107.png"
   },
   {
     "id": "COMP-108",
@@ -2910,7 +3007,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-108.png"
   },
   {
     "id": "COMP-109",
@@ -2936,7 +3034,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-109.png"
   },
   {
     "id": "COMP-110",
@@ -2962,7 +3061,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-110.png"
   },
   {
     "id": "COMP-111",
@@ -2988,7 +3088,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-111.png"
   },
   {
     "id": "COMP-112",
@@ -3014,7 +3115,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-112.png"
   },
   {
     "id": "COMP-113",
@@ -3040,7 +3142,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-113.png"
   },
   {
     "id": "COMP-114",
@@ -3066,7 +3169,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-114.png"
   },
   {
     "id": "COMP-115",
@@ -3093,7 +3197,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-115.png"
   },
   {
     "id": "COMP-116",
@@ -3120,7 +3225,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-116.png"
   },
   {
     "id": "COMP-117",
@@ -3147,7 +3253,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-117.png"
   },
   {
     "id": "COMP-118",
@@ -3174,7 +3281,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-118.png"
   },
   {
     "id": "COMP-119",
@@ -3201,7 +3309,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-119.png"
   },
   {
     "id": "COMP-120",
@@ -3228,7 +3337,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-120.png"
   },
   {
     "id": "COMP-121",
@@ -3255,7 +3365,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-121.png"
   },
   {
     "id": "COMP-122",
@@ -3282,7 +3393,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-122.png"
   },
   {
     "id": "COMP-123",
@@ -3309,7 +3421,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-123.png"
   },
   {
     "id": "COMP-124",
@@ -3336,7 +3449,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-124.png"
   },
   {
     "id": "COMP-125",
@@ -3363,7 +3477,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-125.png"
   },
   {
     "id": "COMP-126",
@@ -3390,7 +3505,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-126.png"
   },
   {
     "id": "COMP-127",
@@ -3417,7 +3533,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-127.png"
   },
   {
     "id": "COMP-128",
@@ -3444,7 +3561,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-128.png"
   },
   {
     "id": "COMP-129",
@@ -3471,7 +3589,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-129.png"
   },
   {
     "id": "COMP-130",
@@ -3498,7 +3617,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-130.png"
   },
   {
     "id": "COMP-131",
@@ -3525,7 +3645,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-131.png"
   },
   {
     "id": "COMP-132",
@@ -3552,7 +3673,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-132.png"
   },
   {
     "id": "COMP-133",
@@ -3579,7 +3701,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-133.png"
   },
   {
     "id": "COMP-134",
@@ -3606,7 +3729,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-134.png"
   },
   {
     "id": "COMP-135",
@@ -3633,7 +3757,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-135.png"
   },
   {
     "id": "COMP-136",
@@ -3660,7 +3785,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-136.png"
   },
   {
     "id": "COMP-137",
@@ -3687,7 +3813,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-137.png"
   },
   {
     "id": "COMP-138",
@@ -3714,7 +3841,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-138.png"
   },
   {
     "id": "COMP-139",
@@ -3741,7 +3869,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-139.png"
   },
   {
     "id": "COMP-140",
@@ -3768,7 +3897,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-140.png"
   },
   {
     "id": "COMP-141",
@@ -3795,7 +3925,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-141.png"
   },
   {
     "id": "COMP-142",
@@ -3822,7 +3953,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-142.png"
   },
   {
     "id": "COMP-143",
@@ -3848,7 +3980,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-143.png"
   },
   {
     "id": "COMP-144",
@@ -3875,7 +4008,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-144.png"
   },
   {
     "id": "COMP-145",
@@ -3902,7 +4036,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-145.png"
   },
   {
     "id": "COMP-146",
@@ -3929,7 +4064,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-146.png"
   },
   {
     "id": "COMP-147",
@@ -3956,7 +4092,8 @@
     "lastVerified": "2026-11-27",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-147.png"
   },
   {
     "id": "COMP-148",
@@ -3983,7 +4120,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-148.png"
   },
   {
     "id": "COMP-149",
@@ -4010,7 +4148,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-149.png"
   },
   {
     "id": "COMP-150",
@@ -4037,7 +4176,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-150.png"
   },
   {
     "id": "COMP-151",
@@ -4064,7 +4204,8 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": true,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-151.png"
   },
   {
     "id": "COMP-152",
@@ -4091,6 +4232,7 @@
     "lastVerified": "2026-11-26",
     "isHiringChecked": true,
     "featured": false,
-    "isSample": false
+    "isSample": false,
+    "logoUrl": "/logos/COMP-152.png"
   }
 ]
