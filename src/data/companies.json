@@ -4234,5 +4234,269 @@
     "featured": false,
     "isSample": false,
     "logoUrl": "/logos/COMP-152.png"
+  },
+  {
+    "id": "COMP-153",
+    "name": "Brave",
+    "description": "Privacy-first web browser with built-in ad blocking, private search engine, and Web3 ecosystem.",
+    "famousFor": "Privacy-focused browser, independent search engine, and Web3 platform",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Backend Development",
+      "Frontend Development",
+      "Cybersecurity",
+      "Product Management"
+    ],
+    "careersUrl": "https://brave.com/careers/",
+    "locations": [
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-153.png"
+  },
+  {
+    "id": "COMP-154",
+    "name": "ElevenLabs",
+    "description": "Voice AI research and generative audio platform providing realistic speech synthesis and voice cloning.",
+    "famousFor": "Generative voice AI models, lifelike speech synthesis, and audio generation",
+    "industry": "Global Technology",
+    "categories": [
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Data Science",
+      "Software Development",
+      "Backend Development",
+      "Engineering"
+    ],
+    "careersUrl": "https://elevenlabs.io/careers",
+    "locations": [
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-154.png"
+  },
+  {
+    "id": "COMP-155",
+    "name": "Fiserv",
+    "description": "Global fintech and payment processing enterprise providing core banking systems, merchant solutions, and financial technology.",
+    "famousFor": "Global fintech payment processing, core banking systems, and financial tech",
+    "industry": "Finance & Other Industries",
+    "categories": [
+      "Finance",
+      "Software Development",
+      "Backend Development",
+      "Cloud Computing",
+      "Cybersecurity",
+      "Quality Assurance"
+    ],
+    "careersUrl": "https://careers.fiserv.com/us/en",
+    "locations": [
+      "Bengaluru, India",
+      "Noida, India",
+      "Global"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-155.png"
+  },
+  {
+    "id": "COMP-156",
+    "name": "Namecheap",
+    "description": "Leading domain registrar, web hosting, and cloud infrastructure company serving millions of online services worldwide.",
+    "famousFor": "Domain registration, web hosting, SSL security, and cloud infrastructure",
+    "industry": "Global Technology",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Cloud Computing",
+      "DevOps",
+      "Cybersecurity",
+      "Finance"
+    ],
+    "careersUrl": "https://www.namecheap.com/careers/",
+    "locations": [
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-156.png"
+  },
+  {
+    "id": "COMP-157",
+    "name": "GeeksforGeeks",
+    "description": "Comprehensive computer science learning portal, coding practice platform, technical courses, and developer competitions.",
+    "famousFor": "Computer science learning portal, DSA practice, coding platform, and hackathons",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Frontend Development",
+      "Backend Development",
+      "Internships",
+      "Product Management"
+    ],
+    "careersUrl": "https://www.geeksforgeeks.org/jobs?tab_type=all_jobs",
+    "locations": [
+      "Noida, India",
+      "Bengaluru, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-157.png"
+  },
+  {
+    "id": "COMP-158",
+    "name": "HackIndia",
+    "description": "National Web3 and AI hackathon organization empowering developer communities and university students across India.",
+    "famousFor": "National hackathons, Web3 & AI developer competitions, and student innovation",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Web Development",
+      "Marketing",
+      "Business & Management",
+      "Internships",
+      "Graduate & Fresher Opportunities"
+    ],
+    "careersUrl": "https://hackindia.org/careers",
+    "locations": [
+      "Bengaluru, India",
+      "Delhi NCR, India",
+      "Remote"
+    ],
+    "workModes": [
+      "Remote",
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-158.png"
+  },
+  {
+    "id": "COMP-159",
+    "name": "Lenskart",
+    "description": "Omnichannel eyewear retail and optical tech company using robotic lens manufacturing, automated cutting, and 3D visual try-on.",
+    "famousFor": "Eyewear retail, robotic lens manufacturing, sunglasses, and optical tech",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Engineering",
+      "Product Management",
+      "UI/UX Design",
+      "Data Science"
+    ],
+    "careersUrl": "https://ainterviews.com/job_board/lenskart_ho/",
+    "locations": [
+      "Gurugram, India",
+      "Delhi NCR, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "Hybrid",
+      "On-site"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-159.png"
+  },
+  {
+    "id": "COMP-160",
+    "name": "Ixigo",
+    "description": "AI-powered travel and ticket booking platform for flights, trains, buses, and hotels across India.",
+    "famousFor": "AI travel booking platform for train tickets, flights, and hotels",
+    "industry": "Indian Product & Startup",
+    "categories": [
+      "Software Development",
+      "Mobile Application Development",
+      "Android Development",
+      "iOS Development",
+      "Backend Development",
+      "Product Management"
+    ],
+    "careersUrl": "https://careers.ixigo.com/",
+    "locations": [
+      "Gurugram, India",
+      "Bengaluru, India"
+    ],
+    "workModes": [
+      "Hybrid"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": false,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-160.png"
+  },
+  {
+    "id": "COMP-161",
+    "name": "OpenAI",
+    "description": "Frontier artificial intelligence research and deployment company behind ChatGPT, GPT-4o, DALL-E, and Sora.",
+    "famousFor": "ChatGPT, GPT foundation models, Generative AI, and frontier LLM research",
+    "industry": "Global Technology",
+    "categories": [
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Data Science",
+      "Software Development",
+      "Backend Development",
+      "Engineering",
+      "Product Management"
+    ],
+    "careersUrl": "https://openai.com/careers/",
+    "locations": [
+      "Global",
+      "Remote"
+    ],
+    "workModes": [
+      "Hybrid",
+      "Remote"
+    ],
+    "lastVerified": "2026-11-30",
+    "isHiringChecked": true,
+    "featured": true,
+    "isSample": false,
+    "logoUrl": "/logos/COMP-161.png"
   }
 ]

@@ -54,10 +54,10 @@ describe('Technical SEO & Search Console Audit', () => {
     }
   });
 
-  it('indexes all 150 verified companies with valid lastmod and priority', () => {
+  it('indexes all verified companies with valid lastmod and priority', () => {
     const xml = fs.readFileSync(sitemapPath, 'utf-8');
 
-    expect(ALL_COMPANIES.length).toBe(150);
+    expect(ALL_COMPANIES.length).toBeGreaterThanOrEqual(150);
 
     for (const company of ALL_COMPANIES) {
       const companyUrl = `${BASE_URL}/companies/${company.id}`;

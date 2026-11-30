@@ -28,7 +28,7 @@ export function About() {
   const avatarUrl = `${cleanBase}/images/uttam-kumar.png`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 text-[#F1F0E9]">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#F1F0E9]">
       {/* Editorial Header */}
       <header className="border-b border-[#2B2E27] pb-8 sm:pb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#2B2E27] bg-[#181A16] px-3.5 py-1 mb-4 shadow-sm">
@@ -180,7 +180,7 @@ export function About() {
       <section className="mt-8 sm:mt-10 rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7">
         <div className="flex items-start gap-3.5">
           <ShieldCheck className="mt-0.5 h-5 w-5 text-[#C7FF43] shrink-0" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
               Data Governance &amp; Verification Standards
             </h2>
