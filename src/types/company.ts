@@ -61,7 +61,9 @@ export interface Company {
 export interface CompanyFilterState {
   query: string;
   category: string; // 'All' or specific category
-  location: string; // 'All' or specific location
+  country?: string; // 'All' or specific country
+  state?: string; // 'All' or specific state
+  location?: string; // 'All' or legacy region/city
   workMode: string; // 'All' or specific mode
   industry: string; // 'All' or specific industry
 }

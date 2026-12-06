@@ -1,18 +1,12 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { JobFilterState } from '../types/job';
+import type { JobFilterOptions } from '../utils/jobFilters';
+import { getAvailableStatesForCountry, resolveCountryStateChange } from '../utils/locationUtils';
 import { SelectDropdown } from './SelectDropdown';
-
-interface FilterOptions {
-  jobTypes: string[];
-  experiences: string[];
-  locations: string[];
-  workModes: string[];
-  categories: string[];
-}
 
 interface FilterPanelProps {
   filters: JobFilterState;
-  options: FilterOptions;
+  options: JobFilterOptions;
   onChange: (next: JobFilterState) => void;
   onClear: () => void;
   activeFilterCount: number;
@@ -23,10 +17,20 @@ interface SelectGroupProps {
   label: string;
   value: string;
   options: string[];
+  defaultLabel?: string;
+  disabled?: boolean;
   onChange: (value: string) => void;
 }
 
-function SelectGroup({ id, label, value, options, onChange }: SelectGroupProps) {
+function SelectGroup({
+  id,
+  label,
+  value,
+  options,
+  defaultLabel,
+  disabled = false,
+  onChange,
+}: SelectGroupProps) {
   return (
     <div>
       <label
@@ -38,9 +42,12 @@ function SelectGroup({ id, label, value, options, onChange }: SelectGroupProps) 
       <SelectDropdown
         id={id}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
       >
-        <option value="All">All {label === 'Category' ? 'Categories' : `${label}s`}</option>
+        <option value="All">
+          {defaultLabel ?? `All ${label === 'Category' ? 'Categories' : `${label}s`}`}
+        </option>
         {options.map((option) => (
           <option key={option} value={option} className="bg-[#181A16] text-[#F1F0E9]">
             {option}
@@ -58,10 +65,29 @@ export function FilterPanel({
   onClear,
   activeFilterCount,
 }: FilterPanelProps) {
+  const availableStates = getAvailableStatesForCountry(
+    options.locationHierarchy,
+    filters.country
+  );
+
+  const handleCountryChange = (nextCountry: string) => {
+    const resolved = resolveCountryStateChange(
+      filters.state ?? 'All',
+      nextCountry,
+      options.locationHierarchy
+    );
+    onChange({
+      ...filters,
+      country: resolved.country,
+      state: resolved.state,
+      location: 'All',
+    });
+  };
+
   return (
     <aside
       aria-label="Job Filters"
-      className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 shadow-sm"
+      className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-5 shadow-sm"
     >
       <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
         <div className="flex items-center gap-2.5">
@@ -80,7 +106,7 @@ export function FilterPanel({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
+            className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
           >
             <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Reset</span>
@@ -106,11 +132,28 @@ export function FilterPanel({
         />
 
         <SelectGroup
-          id="filter-location"
-          label="Location"
-          value={filters.location}
-          options={options.locations}
-          onChange={(location) => onChange({ ...filters, location })}
+          id="filter-country"
+          label="Country"
+          value={filters.country ?? 'All'}
+          options={options.countries}
+          defaultLabel="All Countries"
+          onChange={handleCountryChange}
+        />
+
+        <SelectGroup
+          id="filter-state"
+          label="State / Region"
+          value={filters.state ?? 'All'}
+          options={availableStates}
+          disabled={availableStates.length === 0}
+          defaultLabel={
+            availableStates.length === 0
+              ? 'No states available'
+              : filters.country && filters.country !== 'All'
+              ? `All States (${filters.country})`
+              : 'All States'
+          }
+          onChange={(state) => onChange({ ...filters, state, location: 'All' })}
         />
 
         <SelectGroup
@@ -131,7 +174,7 @@ export function FilterPanel({
 
         {/* Expired Jobs Toggle */}
         <div className="pt-2 border-t border-[#2B2E27]">
-          <label className="flex items-center gap-2 text-xs font-mono text-[#B1B3A9] cursor-pointer">
+          <label className="flex min-h-[40px] items-center gap-2.5 text-xs font-mono text-[#B1B3A9] cursor-pointer">
             <input
               type="checkbox"
               checked={filters.includeExpired}

@@ -13,6 +13,13 @@ import {
   getUniqueFilterOptions,
   sortJobs,
 } from '../utils/jobFilters';
+import {
+  getAvailableStatesForCountry,
+  normalizeCountryName,
+  normalizeStateName,
+  parseLocation,
+  resolveCountryStateChange,
+} from '../utils/locationUtils';
 import { usePageSeo } from '../hooks/usePageSeo';
 
 export function Jobs() {
@@ -26,30 +33,67 @@ export function Jobs() {
     canonicalPath: '/jobs',
   });
 
-  const filters: JobFilterState = useMemo(
-    () => ({
+  const filterOptions = useMemo(() => getUniqueFilterOptions(ALL_JOBS), []);
+
+  const filters: JobFilterState = useMemo(() => {
+    const rawCountry = searchParams.get('country');
+    const rawState = searchParams.get('state');
+    const rawLocation = searchParams.get('location') ?? 'All';
+    const rawWorkMode = searchParams.get('workMode') ?? 'All';
+
+    let country = rawCountry ? (normalizeCountryName(rawCountry) ?? rawCountry) : 'All';
+    let state = rawState ? (normalizeStateName(rawState, country === 'All' ? undefined : country) ?? rawState) : 'All';
+    let location = rawLocation;
+    let workMode = rawWorkMode;
+
+    if (!rawCountry && !rawState && rawLocation && rawLocation !== 'All') {
+      const parsed = parseLocation(rawLocation);
+      if (parsed.isRemote && !parsed.country && workMode === 'All') {
+        workMode = 'Remote';
+        location = 'All';
+      } else if (parsed.country && !parsed.state && !parsed.city) {
+        country = parsed.country;
+        location = 'All';
+      } else if (parsed.state) {
+        if (parsed.country) country = parsed.country;
+        state = parsed.state;
+        if (!parsed.city || parsed.city.toLowerCase() === parsed.state.toLowerCase()) {
+          location = 'All';
+        }
+      }
+    }
+
+    if (country !== 'All' && state !== 'All') {
+      const validStates = getAvailableStatesForCountry(filterOptions.locationHierarchy, country);
+      if (!validStates.includes(state)) {
+        state = 'All';
+      }
+    }
+
+    return {
       query: searchParams.get('q') ?? '',
       jobType: searchParams.get('jobType') ?? 'All',
       experience: searchParams.get('experience') ?? 'All',
-      location: searchParams.get('location') ?? 'All',
-      workMode: searchParams.get('workMode') ?? 'All',
+      country,
+      state,
+      location,
+      workMode,
       category: searchParams.get('category') ?? 'All',
       includeExpired: searchParams.get('expired') !== 'false',
-    }),
-    [searchParams]
-  );
+    };
+  }, [searchParams, filterOptions.locationHierarchy]);
 
   const sortBy: JobSortOption =
     searchParams.get('sort') === 'company' ? 'company' : 'latest';
-
-  const filterOptions = useMemo(() => getUniqueFilterOptions(ALL_JOBS), []);
 
   const updateUrlParams = (nextFilters: JobFilterState, nextSort: JobSortOption = sortBy) => {
     const params = new URLSearchParams();
     if (nextFilters.query.trim()) params.set('q', nextFilters.query);
     if (nextFilters.jobType !== 'All') params.set('jobType', nextFilters.jobType);
     if (nextFilters.experience !== 'All') params.set('experience', nextFilters.experience);
-    if (nextFilters.location !== 'All') params.set('location', nextFilters.location);
+    if (nextFilters.country && nextFilters.country !== 'All') params.set('country', nextFilters.country);
+    if (nextFilters.state && nextFilters.state !== 'All') params.set('state', nextFilters.state);
+    if (nextFilters.location && nextFilters.location !== 'All') params.set('location', nextFilters.location);
     if (nextFilters.workMode !== 'All') params.set('workMode', nextFilters.workMode);
     if (nextFilters.category !== 'All') params.set('category', nextFilters.category);
     if (!nextFilters.includeExpired) params.set('expired', 'false');
@@ -66,7 +110,9 @@ export function Jobs() {
     const chips: { key: keyof JobFilterState; label: string; value: string }[] = [];
     if (filters.jobType !== 'All') chips.push({ key: 'jobType', label: 'Type', value: filters.jobType });
     if (filters.experience !== 'All') chips.push({ key: 'experience', label: 'Experience', value: filters.experience });
-    if (filters.location !== 'All') chips.push({ key: 'location', label: 'Location', value: filters.location });
+    if (filters.country && filters.country !== 'All') chips.push({ key: 'country', label: 'Country', value: filters.country });
+    if (filters.state && filters.state !== 'All') chips.push({ key: 'state', label: 'State', value: filters.state });
+    if (filters.location && filters.location !== 'All') chips.push({ key: 'location', label: 'City', value: filters.location });
     if (filters.workMode !== 'All') chips.push({ key: 'workMode', label: 'Mode', value: filters.workMode });
     if (filters.category !== 'All') chips.push({ key: 'category', label: 'Category', value: filters.category });
     if (!filters.includeExpired) chips.push({ key: 'includeExpired', label: 'Status', value: 'Active only' });
@@ -80,6 +126,13 @@ export function Jobs() {
   const handleRemoveChip = (key: keyof JobFilterState) => {
     if (key === 'includeExpired') {
       updateUrlParams({ ...filters, includeExpired: true });
+    } else if (key === 'country') {
+      const resolved = resolveCountryStateChange(
+        filters.state ?? 'All',
+        'All',
+        filterOptions.locationHierarchy
+      );
+      updateUrlParams({ ...filters, country: resolved.country, state: resolved.state });
     } else {
       updateUrlParams({ ...filters, [key]: 'All' });
     }
@@ -171,8 +224,40 @@ export function Jobs() {
             <SearchBar
               value={filters.query}
               onChange={(query) => updateUrlParams({ ...filters, query })}
-              location={filters.location}
-              onLocationChange={(location) => updateUrlParams({ ...filters, location })}
+              location={
+                filters.state && filters.state !== 'All'
+                  ? filters.state
+                  : filters.country && filters.country !== 'All'
+                  ? filters.country
+                  : filters.location ?? 'All'
+              }
+              locationOptions={['All', ...filterOptions.countries, ...filterOptions.allStates, 'Remote']}
+              onLocationChange={(selected) => {
+                if (selected === 'All') {
+                  updateUrlParams({ ...filters, country: 'All', state: 'All', location: 'All' });
+                  return;
+                }
+                if (selected === 'Remote') {
+                  updateUrlParams({ ...filters, workMode: 'Remote', country: 'All', state: 'All', location: 'All' });
+                  return;
+                }
+                if (filterOptions.countries.includes(selected)) {
+                  const resolved = resolveCountryStateChange(
+                    filters.state ?? 'All',
+                    selected,
+                    filterOptions.locationHierarchy
+                  );
+                  updateUrlParams({ ...filters, country: resolved.country, state: resolved.state, location: 'All' });
+                  return;
+                }
+                const parsed = parseLocation(selected);
+                updateUrlParams({
+                  ...filters,
+                  country: parsed.country ?? 'All',
+                  state: parsed.state ?? selected,
+                  location: 'All',
+                });
+              }}
               showLocationSelect
               showSubmitButton={false}
               inputId="jobs-page-search"
@@ -180,18 +265,18 @@ export function Jobs() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-[auto_1fr] sm:flex items-center gap-2.5">
             {/* Mobile Filter Drawer Button */}
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex h-11 items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] lg:hidden shrink-0"
+              className="inline-flex h-11 min-h-[44px] w-full min-[360px]:w-auto items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] lg:hidden shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
               <span>Filters</span>
               {activeFilterChips.length > 0 && (
-                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#111310]">
+                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
                   {activeFilterChips.length}
                 </span>
               )}
@@ -206,8 +291,8 @@ export function Jobs() {
                 updateUrlParams(filters, e.target.value as JobSortOption)
               }
               aria-label="Sort opportunities"
-              wrapperClassName="flex-1 sm:flex-initial min-w-0 sm:min-w-[210px]"
-              selectClassName="h-11 bg-[#181A16] font-bold text-xs"
+              wrapperClassName="w-full sm:w-auto sm:flex-initial min-w-0 sm:min-w-[210px]"
+              selectClassName="h-11 bg-[#181A16] font-bold text-[11px] sm:text-xs"
             >
               <option value="latest">Sort: Newest First</option>
               <option value="company">Sort: Company (A–Z)</option>

@@ -15,7 +15,7 @@ export function BrandStatement() {
         </div>
 
         {/* Master Tagline */}
-        <h2 className="mt-6 sm:mt-8 font-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight text-[#F1F0E9] leading-tight">
+        <h2 className="mt-6 sm:mt-8 font-display text-[clamp(1.35rem,6.5vw,4.5rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-tight">
           I FIND OPPORTUNITIES. <br />
           <span className="text-[#C7FF43]">YOU JUST APPLY.</span>
         </h2>

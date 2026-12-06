@@ -22,6 +22,13 @@ import {
   getUniqueCompanyFilters,
   sortCompanies,
 } from '../utils/companyFilters';
+import {
+  getAvailableStatesForCountry,
+  normalizeCountryName,
+  normalizeStateName,
+  parseLocation,
+  resolveCountryStateChange,
+} from '../utils/locationUtils';
 import { usePageSeo } from '../hooks/usePageSeo';
 
 const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description: string }> = {
@@ -115,31 +122,98 @@ export function Companies() {
     canonicalPath: '/companies',
   });
 
-  const filters: CompanyFilterState = useMemo(
-    () => ({
+  const filterOptions = useMemo(() => getUniqueCompanyFilters(ALL_COMPANIES), []);
+
+  const filters: CompanyFilterState = useMemo(() => {
+    const rawCountry = searchParams.get('country');
+    const rawState = searchParams.get('state');
+    const rawLocation = searchParams.get('location') ?? 'All';
+    const rawWorkMode = searchParams.get('workMode') ?? 'All';
+
+    let country = rawCountry ? (normalizeCountryName(rawCountry) ?? rawCountry) : 'All';
+    let state = rawState ? (normalizeStateName(rawState, country === 'All' ? undefined : country) ?? rawState) : 'All';
+    let location = rawLocation;
+    let workMode = rawWorkMode;
+
+    // Gracefully support legacy ?location= URLs (e.g. from bookmarks or old links)
+    if (!rawCountry && !rawState && rawLocation && rawLocation !== 'All') {
+      const parsed = parseLocation(rawLocation);
+      if (parsed.isRemote && !parsed.country && workMode === 'All') {
+        workMode = 'Remote';
+        location = 'All';
+      } else if (parsed.country && !parsed.state && !parsed.city) {
+        country = parsed.country;
+        location = 'All';
+      } else if (parsed.state) {
+        if (parsed.country) country = parsed.country;
+        state = parsed.state;
+        // Keep exact city match only if user explicitly targeted a city distinct from the state
+        if (!parsed.city || parsed.city.toLowerCase() === parsed.state.toLowerCase()) {
+          location = 'All';
+        }
+      }
+    }
+
+    // Ensure state stays compatible with selected country
+    if (country !== 'All' && state !== 'All') {
+      const validStates = getAvailableStatesForCountry(filterOptions.locationHierarchy, country);
+      if (!validStates.includes(state)) {
+        state = 'All';
+      }
+    }
+
+    return {
       query: searchParams.get('q') ?? '',
       category: searchParams.get('category') ?? 'All',
-      location: searchParams.get('location') ?? 'All',
-      workMode: searchParams.get('workMode') ?? 'All',
+      country,
+      state,
+      location,
+      workMode,
       industry: searchParams.get('industry') ?? 'All',
-    }),
-    [searchParams]
-  );
+    };
+  }, [searchParams, filterOptions.locationHierarchy]);
 
   const sortBy: CompanySortOption =
     (searchParams.get('sort') as CompanySortOption) || 'featured';
 
-  const filterOptions = useMemo(() => getUniqueCompanyFilters(ALL_COMPANIES), []);
+  const availableStates = useMemo(
+    () => getAvailableStatesForCountry(filterOptions.locationHierarchy, filters.country),
+    [filterOptions.locationHierarchy, filters.country]
+  );
 
   const updateUrlParams = (nextFilters: CompanyFilterState, nextSort: CompanySortOption = sortBy) => {
     const params = new URLSearchParams();
     if (nextFilters.query.trim()) params.set('q', nextFilters.query.trim());
     if (nextFilters.category !== 'All') params.set('category', nextFilters.category);
-    if (nextFilters.location !== 'All') params.set('location', nextFilters.location);
+    if (nextFilters.country && nextFilters.country !== 'All') params.set('country', nextFilters.country);
+    if (nextFilters.state && nextFilters.state !== 'All') params.set('state', nextFilters.state);
+    if (nextFilters.location && nextFilters.location !== 'All') params.set('location', nextFilters.location);
     if (nextFilters.workMode !== 'All') params.set('workMode', nextFilters.workMode);
     if (nextFilters.industry !== 'All') params.set('industry', nextFilters.industry);
     if (nextSort !== 'featured') params.set('sort', nextSort);
     setSearchParams(params, { replace: true });
+  };
+
+  const handleCountryChange = (nextCountry: string) => {
+    const resolved = resolveCountryStateChange(
+      filters.state ?? 'All',
+      nextCountry,
+      filterOptions.locationHierarchy
+    );
+    updateUrlParams({
+      ...filters,
+      country: resolved.country,
+      state: resolved.state,
+      location: 'All',
+    });
+  };
+
+  const handleStateChange = (nextState: string) => {
+    updateUrlParams({
+      ...filters,
+      state: nextState,
+      location: 'All',
+    });
   };
 
   const filteredAndSorted = useMemo(() => {
@@ -150,7 +224,9 @@ export function Companies() {
   const activeChips = useMemo(() => {
     const chips: { key: keyof CompanyFilterState; label: string; value: string }[] = [];
     if (filters.category !== 'All') chips.push({ key: 'category', label: 'Category', value: filters.category });
-    if (filters.location !== 'All') chips.push({ key: 'location', label: 'Location', value: filters.location });
+    if (filters.country && filters.country !== 'All') chips.push({ key: 'country', label: 'Country', value: filters.country });
+    if (filters.state && filters.state !== 'All') chips.push({ key: 'state', label: 'State', value: filters.state });
+    if (filters.location && filters.location !== 'All') chips.push({ key: 'location', label: 'City', value: filters.location });
     if (filters.workMode !== 'All') chips.push({ key: 'workMode', label: 'Mode', value: filters.workMode });
     if (filters.industry !== 'All') chips.push({ key: 'industry', label: 'Industry', value: filters.industry });
     return chips;
@@ -161,6 +237,10 @@ export function Companies() {
   };
 
   const handleRemoveChip = (key: keyof CompanyFilterState) => {
+    if (key === 'country') {
+      handleCountryChange('All');
+      return;
+    }
     updateUrlParams({ ...filters, [key]: 'All' });
   };
 
@@ -206,11 +286,11 @@ export function Companies() {
         )}
 
         {/* Quick Category Strip with safe edge-to-edge mobile scroll */}
-        <div className="mt-6 -mx-3 px-3 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             type="button"
             onClick={() => selectCategory('All')}
-            className={`shrink-0 cursor-pointer rounded-sm px-3.5 py-1.5 font-mono text-xs font-bold transition-all ${
+            className={`shrink-0 min-h-[38px] cursor-pointer rounded-sm px-3.5 py-2 font-mono text-xs font-bold transition-all ${
               filters.category === 'All'
                 ? 'bg-[#C7FF43] text-[#111310]'
                 : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
@@ -223,7 +303,7 @@ export function Companies() {
               key={cat}
               type="button"
               onClick={() => selectCategory(cat)}
-              className={`shrink-0 cursor-pointer rounded-sm px-3.5 py-1.5 font-mono text-xs font-bold transition-all ${
+              className={`shrink-0 min-h-[38px] cursor-pointer rounded-sm px-3.5 py-2 font-mono text-xs font-bold transition-all ${
                 filters.category === cat
                   ? 'bg-[#C7FF43] text-[#111310]'
                   : 'border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#85877D] hover:text-[#F1F0E9]'
@@ -250,17 +330,17 @@ export function Companies() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-[auto_1fr] sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex h-11 items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] sm:hidden shrink-0"
+              className="inline-flex h-11 min-h-[44px] w-full min-[360px]:w-auto items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#F1F0E9] sm:hidden shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" />
               <span>Filters</span>
               {activeChips.length > 0 && (
-                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#111310]">
+                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
                   {activeChips.length}
                 </span>
               )}
@@ -271,8 +351,8 @@ export function Companies() {
               value={sortBy}
               onChange={(e) => updateUrlParams(filters, e.target.value as CompanySortOption)}
               aria-label="Sort companies"
-              wrapperClassName="flex-1 sm:flex-initial min-w-0 sm:min-w-[210px]"
-              selectClassName="h-11 bg-[#181A16] font-bold text-xs"
+              wrapperClassName="w-full sm:w-auto sm:flex-initial min-w-0 sm:min-w-[215px]"
+              selectClassName="h-11 bg-[#181A16] font-bold text-[11px] sm:text-xs"
             >
               <option value="featured">Sort: Featured First</option>
               <option value="latest">Sort: Recently Verified</option>
@@ -287,14 +367,14 @@ export function Companies() {
             mobileFiltersOpen ? 'block' : 'hidden sm:block'
           } mt-5 rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-5 shadow-sm transition-all`}
         >
-          <div className="flex items-center justify-between border-b border-[#2B2E27] pb-3 mb-4">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B2E27] pb-3 mb-4">
+            <div className="flex items-center gap-2 min-w-0">
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
               <h2 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
                 Directory Filters
               </h2>
               {activeChips.length > 0 && (
-                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
+                <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310] shrink-0">
                   {activeChips.length} active
                 </span>
               )}
@@ -304,18 +384,19 @@ export function Companies() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
+                className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
               >
                 <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Reset Filters</span>
+                <span className="hidden sm:inline">Reset Filters</span>
+                <span className="sm:hidden">Reset</span>
               </button>
             )}
           </div>
 
-          {/* 4 Filters placed side-by-side in a responsive row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* 5 Filters placed in a responsive grid (Category, Sector, Country, State, Work Mode) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
             {/* 1. Career Category */}
-            <div>
+            <div className="min-w-0">
               <label htmlFor="filter-cat-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
                 Career Category
               </label>
@@ -334,7 +415,7 @@ export function Companies() {
             </div>
 
             {/* 2. Company Sector */}
-            <div>
+            <div className="min-w-0">
               <label htmlFor="filter-ind-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
                 Company Sector
               </label>
@@ -352,27 +433,53 @@ export function Companies() {
               </SelectDropdown>
             </div>
 
-            {/* 3. Hiring Region */}
-            <div>
-              <label htmlFor="filter-loc-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
-                Hiring Region
+            {/* 3. Country */}
+            <div className="min-w-0">
+              <label htmlFor="filter-country-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                Country
               </label>
               <SelectDropdown
-                id="filter-loc-select"
-                value={filters.location}
-                onChange={(e) => updateUrlParams({ ...filters, location: e.target.value })}
+                id="filter-country-select"
+                value={filters.country ?? 'All'}
+                onChange={(e) => handleCountryChange(e.target.value)}
               >
-                <option value="All">All Regions</option>
-                {filterOptions.locations.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
+                <option value="All">All Countries</option>
+                {filterOptions.countries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
                   </option>
                 ))}
               </SelectDropdown>
             </div>
 
-            {/* 4. Work Mode */}
-            <div>
+            {/* 4. State (Dynamically depends on selected Country) */}
+            <div className="min-w-0">
+              <label htmlFor="filter-state-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
+                State / Region
+              </label>
+              <SelectDropdown
+                id="filter-state-select"
+                value={filters.state ?? 'All'}
+                disabled={availableStates.length === 0}
+                onChange={(e) => handleStateChange(e.target.value)}
+              >
+                <option value="All">
+                  {availableStates.length === 0
+                    ? `No states (${filters.country})`
+                    : filters.country && filters.country !== 'All'
+                    ? `All States (${filters.country})`
+                    : 'All States'}
+                </option>
+                {availableStates.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </SelectDropdown>
+            </div>
+
+            {/* 5. Work Mode */}
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <label htmlFor="filter-wm-select" className="mb-1.5 block font-mono text-[11px] font-semibold text-[#85877D]">
                 Work Mode
               </label>
@@ -408,7 +515,7 @@ export function Companies() {
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
                   viewMode === 'cards'
                     ? 'bg-[#C7FF43] text-[#111310]'
                     : 'text-[#85877D] hover:text-[#F1F0E9]'
@@ -416,12 +523,12 @@ export function Companies() {
                 title="Cards View"
               >
                 <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">Cards</span>
+                <span>Cards</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold transition-all ${
                   viewMode === 'table'
                     ? 'bg-[#C7FF43] text-[#111310]'
                     : 'text-[#85877D] hover:text-[#F1F0E9]'
@@ -429,7 +536,7 @@ export function Companies() {
                 title="Table View"
               >
                 <Table className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">Table</span>
+                <span>Table</span>
               </button>
             </div>
           </div>
@@ -523,7 +630,7 @@ export function Companies() {
                     </td>
 
                     {/* 3. FAMOUS FOR */}
-                    <td className="py-3.5 px-4 max-w-xs sm:max-w-md">
+                    <td className="py-3.5 px-4 min-w-[200px] max-w-xs sm:max-w-md">
                       <p className="text-xs text-[#B1B3A9] font-sans leading-relaxed">
                         {company.famousFor || company.description}
                       </p>

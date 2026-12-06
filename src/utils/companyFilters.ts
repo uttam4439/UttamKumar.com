@@ -1,9 +1,16 @@
 import { CAREER_CATEGORIES, type CareerCategory, type Company, type CompanyFilterState, type CompanySortOption } from '../types/company';
 import { searchCompanies } from './companySearch';
+import {
+  extractLocationHierarchy,
+  matchesNormalizedLocation,
+  type LocationHierarchyOptions,
+} from './locationUtils';
 
 export const DEFAULT_COMPANY_FILTER_STATE: CompanyFilterState = {
   query: '',
   category: 'All',
+  country: 'All',
+  state: 'All',
   location: 'All',
   workMode: 'All',
   industry: 'All',
@@ -39,18 +46,6 @@ export function matchesCompanyCategory(company: Company, selectedCategory: strin
   return false;
 }
 
-function matchesLocationFilter(company: Company, selectedLocation: string): boolean {
-  if (!selectedLocation || selectedLocation === 'All') return true;
-  const target = selectedLocation.trim().toLowerCase();
-
-  return company.locations.some((loc) => {
-    const norm = loc.toLowerCase();
-    if (target === 'remote') return norm.includes('remote');
-    if (target === 'india') return norm.includes('india');
-    return norm.includes(target);
-  });
-}
-
 export function filterCompanies(
   companies: Company[],
   filters: CompanyFilterState
@@ -62,11 +57,20 @@ export function filterCompanies(
       return false;
     }
 
-    if (!matchesLocationFilter(company, filters.location)) {
+    if (
+      !matchesNormalizedLocation(company.locations, company.workModes, {
+        country: filters.country,
+        state: filters.state,
+        location: filters.location,
+      })
+    ) {
       return false;
     }
 
-    if (filters.workMode !== 'All' && !company.workModes.includes(filters.workMode as Company['workModes'][number])) {
+    if (
+      filters.workMode !== 'All' &&
+      !company.workModes?.includes(filters.workMode as Company['workModes'][number])
+    ) {
       return false;
     }
 
@@ -101,26 +105,37 @@ export function sortCompanies(
   });
 }
 
-export function getUniqueCompanyFilters(companies: Company[]) {
+export interface CompanyFilterOptions {
+  industries: string[];
+  countries: string[];
+  statesByCountry: Record<string, string[]>;
+  allStates: string[];
+  locations: string[];
+  workModes: string[];
+  locationHierarchy: LocationHierarchyOptions;
+}
+
+export function getUniqueCompanyFilters(companies: Company[]): CompanyFilterOptions {
   const industrySet = new Set<string>();
-  const locationSet = new Set<string>();
   const workModeSet = new Set<string>();
 
   for (const comp of companies) {
     if (comp.industry) industrySet.add(comp.industry);
-    for (const loc of comp.locations) {
-      const city = loc.split(',')[0]?.trim();
-      if (city && city.toLowerCase() !== 'remote') locationSet.add(city);
-    }
-    for (const wm of comp.workModes) {
+    for (const wm of comp.workModes ?? []) {
       workModeSet.add(wm);
     }
   }
 
+  const locationHierarchy = extractLocationHierarchy(companies);
+
   return {
     industries: Array.from(industrySet).sort(),
-    locations: ['Remote', 'India', ...Array.from(locationSet).sort()],
+    countries: locationHierarchy.countries,
+    statesByCountry: locationHierarchy.statesByCountry,
+    allStates: locationHierarchy.allStates,
+    locations: ['Remote', 'India', ...locationHierarchy.cities],
     workModes: Array.from(workModeSet).sort(),
+    locationHierarchy,
   };
 }
 

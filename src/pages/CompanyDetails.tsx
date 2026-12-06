@@ -113,13 +113,13 @@ export function CompanyDetails() {
           </div>
 
           {/* Primary Action Button */}
-          <div className="flex shrink-0 flex-col gap-2">
+          <div className="flex w-full md:w-auto shrink-0 flex-col gap-2">
             {hasValidCareersUrl ? (
               <a
                 href={company.careersUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-6 py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md"
+                className="inline-flex min-h-[44px] w-full md:w-auto items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-6 py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md text-center"
               >
                 <span>Explore Official Career Portal</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" />
@@ -128,7 +128,7 @@ export function CompanyDetails() {
               <button
                 type="button"
                 disabled
-                className="rounded-sm border border-[#2B2E27] bg-[#111310] px-6 py-3 font-mono text-xs font-bold text-[#85877D]"
+                className="min-h-[44px] w-full md:w-auto rounded-sm border border-[#2B2E27] bg-[#111310] px-6 py-3 font-mono text-xs font-bold text-[#85877D]"
               >
                 Career Link Pending
               </button>

@@ -157,8 +157,8 @@ export function Contact() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left Form / Success View (7 cols) */}
-        <div className="lg:col-span-8">
+        {/* Left Form / Success View (8 cols) */}
+        <div className="lg:col-span-8 min-w-0">
           {isSubmitted ? (
             <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-6 sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#C7FF43] text-[#111310]">
@@ -194,18 +194,18 @@ export function Contact() {
                 <p className="mt-1"><strong className="text-[#F1F0E9]">Contact:</strong> {formData.email}</p>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] transition-colors"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Submit Another</span>
                 </button>
                 <Link
                   to="/companies"
-                  className="inline-flex items-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2 font-mono text-xs font-bold uppercase text-[#111310] hover:scale-[1.02] transition-transform"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#111310] hover:scale-[1.02] transition-transform"
                 >
                   <span>Explore Directory</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -234,8 +234,8 @@ export function Contact() {
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as SubmissionType })}
                     selectClassName="h-11"
                   >
-                    <option value="submit">Submit an Official Company Career Page / Opportunity</option>
-                    <option value="report">Report an Expired Listing / Broken Link / Error</option>
+                    <option value="submit">Submit Official Career Page / Opportunity</option>
+                    <option value="report">Report Expired Listing / Broken Link</option>
                     <option value="feedback">General Feedback / Platform Question</option>
                   </SelectDropdown>
                 </div>
@@ -389,7 +389,7 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>

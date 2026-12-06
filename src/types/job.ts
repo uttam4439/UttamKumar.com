@@ -39,7 +39,9 @@ export interface JobFilterState {
   query: string;
   jobType: string;
   experience: string;
-  location: string;
+  country?: string;
+  state?: string;
+  location?: string;
   workMode: string;
   category: string;
   includeExpired: boolean;

@@ -31,17 +31,17 @@ export function NotFound() {
       <p className="mt-3 text-xs sm:text-sm text-[#B1B3A9] leading-relaxed max-w-md mx-auto">
         The route, company, or category you requested does not exist or has been relocated within our directory.
       </p>
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-5 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] transition-all hover:border-[#85877D] hover:bg-[#20231D]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-5 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] transition-all hover:border-[#85877D] hover:bg-[#20231D]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Return Home</span>
         </Link>
         <Link
           to="/companies"
-          className="inline-flex items-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.02] active:scale-95 shadow-md"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>Browse Companies</span>

@@ -1,11 +1,18 @@
 import type { Job, JobFilterState, JobSortOption } from '../types/job';
 import { searchJobs } from './jobSearch';
 import { getEffectiveJobStatus } from './jobValidation';
+import {
+  extractLocationHierarchy,
+  matchesNormalizedLocation,
+  type LocationHierarchyOptions,
+} from './locationUtils';
 
 export const DEFAULT_FILTER_STATE: JobFilterState = {
   query: '',
   jobType: 'All',
   experience: 'All',
+  country: 'All',
+  state: 'All',
   location: 'All',
   workMode: 'All',
   category: 'All',
@@ -13,22 +20,6 @@ export const DEFAULT_FILTER_STATE: JobFilterState = {
 };
 
 const KNOWN_EXPERIENCE_ORDER = ['Fresher', '0-1 years', '1-3 years', '3-5 years', '5+ years'];
-
-function matchesLocationFilter(job: Job, selectedLocation: string): boolean {
-  if (!selectedLocation || selectedLocation === 'All') return true;
-  const normalizedTarget = selectedLocation.trim().toLowerCase();
-  const jobLocation = job.location.trim().toLowerCase();
-
-  if (normalizedTarget === 'remote') {
-    return job.workMode.toLowerCase() === 'remote' || jobLocation.includes('remote');
-  }
-
-  if (normalizedTarget === 'india') {
-    return jobLocation.includes('india');
-  }
-
-  return jobLocation.includes(normalizedTarget);
-}
 
 function matchesExperienceFilter(job: Job, selectedExperience: string): boolean {
   if (!selectedExperience || selectedExperience === 'All') return true;
@@ -63,7 +54,13 @@ export function filterJobs(
       return false;
     }
 
-    if (!matchesLocationFilter(job, filters.location)) {
+    if (
+      !matchesNormalizedLocation(job.location, job.workMode, {
+        country: filters.country,
+        state: filters.state,
+        location: filters.location,
+      })
+    ) {
       return false;
     }
 
@@ -103,7 +100,19 @@ export function sortJobs(
   });
 }
 
-export function getUniqueFilterOptions(jobs: Job[]) {
+export interface JobFilterOptions {
+  jobTypes: string[];
+  experiences: string[];
+  workModes: string[];
+  categories: string[];
+  countries: string[];
+  statesByCountry: Record<string, string[]>;
+  allStates: string[];
+  locations: string[];
+  locationHierarchy: LocationHierarchyOptions;
+}
+
+export function getUniqueFilterOptions(jobs: Job[]): JobFilterOptions {
   const jobTypes = Array.from(new Set(jobs.map((j) => j.jobType))).sort();
   const experiences = Array.from(new Set(jobs.map((j) => j.experience))).sort((a, b) => {
     const idxA = KNOWN_EXPERIENCE_ORDER.indexOf(a);
@@ -113,22 +122,19 @@ export function getUniqueFilterOptions(jobs: Job[]) {
   const workModes = Array.from(new Set(jobs.map((j) => j.workMode))).sort();
   const categories = Array.from(new Set(jobs.map((j) => j.category))).sort();
 
-  const citySet = new Set<string>();
-  for (const job of jobs) {
-    const firstPart = job.location.split(',')[0]?.trim();
-    if (firstPart && firstPart.toLowerCase() !== 'remote') {
-      citySet.add(firstPart);
-    }
-  }
-  const cities = Array.from(citySet).sort();
-  const locations = ['India', 'Remote', ...cities];
+  const locationHierarchy = extractLocationHierarchy(jobs);
+  const locations = ['India', 'Remote', ...locationHierarchy.cities];
 
   return {
     jobTypes,
     experiences,
     workModes,
     categories,
+    countries: locationHierarchy.countries,
+    statesByCountry: locationHierarchy.statesByCountry,
+    allStates: locationHierarchy.allStates,
     locations,
+    locationHierarchy,
   };
 }
 
@@ -154,7 +160,7 @@ export function getPopularCompanies(jobs: Job[], referenceDate: Date = new Date(
       locations: new Set<string>(),
     };
     entry.activeCount += 1;
-    entry.locations.add(job.location);
+    if (job.location) entry.locations.add(job.location);
     map.set(job.company, entry);
   }
 

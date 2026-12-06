@@ -48,7 +48,7 @@ export const SelectDropdown = React.forwardRef<HTMLSelectElement, SelectDropdown
             backgroundImage: 'none',
             ...style,
           }}
-          className={`h-10 w-full appearance-none rounded-sm border border-[#2B2E27] bg-[#111310] ${
+          className={`min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full truncate appearance-none rounded-sm border border-[#2B2E27] bg-[#111310] ${
             LeftIcon ? 'pl-10' : 'pl-3.5'
           } pr-10 font-mono text-xs leading-normal py-2 text-[#F1F0E9] transition-colors focus:border-[#C7FF43] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
           {...props}

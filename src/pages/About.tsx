@@ -37,7 +37,7 @@ export function About() {
           </span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[#F1F0E9] leading-tight break-words">
+        <h1 className="font-display text-[clamp(1.35rem,6.5vw,3.75rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-tight">
           I FIND OPPORTUNITIES. <br />
           <span className="text-[#C7FF43]">YOU JUST APPLY.</span>
         </h1>
@@ -224,7 +224,7 @@ export function About() {
       </section>
 
       {/* Founder & Community Leadership */}
-      <section id="curator" className="mt-8 sm:mt-10 rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7">
+      <section id="curator" className="mt-8 sm:mt-10 rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-7 min-w-0">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6">
           {/* Founder Channel Profile Image (Compact, Circular, Crisp) */}
           <div className="relative shrink-0">
@@ -281,15 +281,15 @@ export function About() {
         </div>
 
         {/* Action Links & Channel Integration */}
-        <div className="mt-6 pt-5 border-t border-[#2B2E27] flex flex-wrap items-center gap-3">
+        <div className="mt-6 pt-5 border-t border-[#2B2E27] flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 min-w-0">
           <a
             href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm bg-[#FF0000] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#E60000] active:scale-95 transition-all shadow-md shrink-0"
+            className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 rounded-sm bg-[#FF0000] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#E60000] active:scale-95 transition-all shadow-md"
           >
             <Youtube className="h-4 w-4 shrink-0" />
-            <span>Visit YouTube Channel (@Uttams_life)</span>
+            <span className="truncate min-w-0">Visit YouTube (@Uttams_life)</span>
             <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
           </a>
 
@@ -297,17 +297,17 @@ export function About() {
             href="https://github.com/uttam4439/UttamKumar.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors shrink-0"
+            className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors"
           >
             <Github className="h-4 w-4 shrink-0" />
-            <span>Contribute on GitHub</span>
+            <span className="truncate min-w-0">Contribute on GitHub</span>
           </a>
 
           <Link
             to="/companies"
-            className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors shrink-0"
+            className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors"
           >
-            <span>Browse Company Directory</span>
+            <span className="truncate min-w-0">Browse Company Directory</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>

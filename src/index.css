@@ -119,9 +119,23 @@
     background-image: none !important;
   }
 
+  select::picker-icon {
+    display: none !important;
+  }
+
   select::-ms-expand {
     display: none;
   }
+}
+
+/* Hide scrollbars cleanly for horizontal sliding tracks */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Editorial Sections Rhythm */

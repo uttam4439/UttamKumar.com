@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Search, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Search } from 'lucide-react';
+import { ALL_COMPANIES } from '../data/companiesRepository';
+import { extractLocationHierarchy, parseLocation } from '../utils/locationUtils';
 import { CompanyBadge } from './CompanyBadge';
 import { SelectDropdown } from './SelectDropdown';
+import { SlidingCompanyShowcase } from './SlidingCompanyShowcase';
 
 const SEARCH_SUGGESTIONS = [
   { label: 'iOS & Swift', q: 'iOS Development' },
@@ -94,11 +97,26 @@ export function Hero() {
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const navigate = useNavigate();
 
+  const locationHierarchy = useMemo(() => extractLocationHierarchy(ALL_COMPANIES), []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
-    if (location !== 'All') params.set('location', location);
+
+    if (location === 'Remote') {
+      params.set('workMode', 'Remote');
+    } else if (location.startsWith('country:')) {
+      params.set('country', location.slice('country:'.length));
+    } else if (location.startsWith('state:')) {
+      const stateVal = location.slice('state:'.length);
+      const parsed = parseLocation(stateVal);
+      if (parsed.country) params.set('country', parsed.country);
+      params.set('state', stateVal);
+    } else if (location !== 'All') {
+      params.set('location', location);
+    }
+
     navigate(`/companies${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
@@ -345,8 +363,8 @@ export function Hero() {
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
         
         {/* Campaign Identification Pill */}
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-[#2B2E27] bg-[#181A16] px-4 py-1.5 shadow-sm">
-          <span className="editorial-tag text-[#B1B3A9] normal-case tracking-normal">
+        <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-sm sm:rounded-full border border-[#2B2E27] bg-[#181A16] px-3 sm:px-4 py-1.5 shadow-sm text-center">
+          <span className="editorial-tag text-[#B1B3A9] normal-case tracking-normal leading-snug">
             Verified Open Career Initiative • 100% Free Access
           </span>
         </div>
@@ -425,22 +443,35 @@ export function Hero() {
               <SelectDropdown
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                aria-label="Select hiring region"
-                wrapperClassName="sm:w-44"
+                aria-label="Select country or state"
+                wrapperClassName="w-full sm:w-48"
                 selectClassName="text-[#B1B3A9]"
               >
-                <option value="All">All Regions</option>
-                <option value="Remote">Remote</option>
-                <option value="India">India</option>
-                <option value="Bengaluru">Bengaluru</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Pune">Pune</option>
+                <option value="All">All Locations</option>
+                <option value="Remote">Remote Only</option>
+                {locationHierarchy.countries.length > 0 && (
+                  <optgroup label="Countries" className="bg-[#181A16] text-[#85877D]">
+                    {locationHierarchy.countries.map((country) => (
+                      <option key={country} value={`country:${country}`} className="bg-[#181A16] text-[#F1F0E9]">
+                        {country}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {locationHierarchy.allStates.length > 0 && (
+                  <optgroup label="States / Regions" className="bg-[#181A16] text-[#85877D]">
+                    {locationHierarchy.allStates.map((st) => (
+                      <option key={st} value={`state:${st}`} className="bg-[#181A16] text-[#F1F0E9]">
+                        {st}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </SelectDropdown>
 
               <button
                 type="submit"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
               >
                 <span>Search</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -451,7 +482,7 @@ export function Hero() {
 
         {/* Suggestion Pills */}
         <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 hero-cta-reveal">
-          <span className="editorial-tag text-[10px] text-[#85877D] normal-case tracking-normal">
+          <span className="editorial-tag text-[10px] text-[#85877D] normal-case tracking-normal w-full sm:w-auto text-center">
             Popular searches:
           </span>
           {SEARCH_SUGGESTIONS.map((item) => (
@@ -459,56 +490,15 @@ export function Hero() {
               key={item.label}
               type="button"
               onClick={() => handleSuggestionClick(item.q)}
-              className="rounded-sm border border-[#2B2E27] bg-[#181A16] px-2.5 py-1 text-xs text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9]"
+              className="min-h-[36px] rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-1.5 text-xs text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9]"
             >
               {item.label}
             </button>
           ))}
         </div>
 
-        {/* Underrated Giants Logo & Scale Showcase */}
-        <div className="mt-12 sm:mt-14 w-full max-w-4xl border-t border-[#2B2E27] pt-8 hero-cta-reveal text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#C7FF43] shrink-0" aria-hidden="true" />
-              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
-                Underrated Market Giants • Millions of Daily Users
-              </h3>
-            </div>
-            <Link
-              to="/companies"
-              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#C7FF43] hover:underline"
-            >
-              <span>Explore All Verified Employers</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {ALL_UNDERRATED_GIANTS.map((company) => (
-              <Link
-                key={company.id}
-                to={`/companies/${company.id}`}
-                className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C7FF43] hover:bg-[#20231D]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
-                  <div className="min-w-0">
-                    <h4 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
-                      {company.name}
-                    </h4>
-                    <span className="font-mono text-[10px] font-bold text-[#C7FF43] block truncate">
-                      {company.metric}
-                    </span>
-                  </div>
-                </div>
-                <span className="mt-2.5 font-mono text-[9px] text-[#85877D] block truncate border-t border-[#2B2E27]/50 pt-2">
-                  {company.tagline}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
+        {/* Underrated Giants Logo & Scale Sliding Showcase */}
+        <SlidingCompanyShowcase companies={ALL_UNDERRATED_GIANTS} />
 
       </div>
     </section>

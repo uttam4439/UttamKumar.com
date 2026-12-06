@@ -57,22 +57,22 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Discovery
             </h4>
-            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
-                <Link to="/companies" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Company Directory
                 </Link>
               </li>
               <li>
-                <Link to="/companies?category=Internships" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/companies?category=Internships" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Internships
                 </Link>
               </li>
               <li>
-                <Link to="/companies?workMode=Remote" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/companies?workMode=Remote" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Remote Companies
                 </Link>
               </li>
@@ -81,27 +81,27 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Project &amp; Community
             </h4>
-            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
-                <Link to="/about" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/about" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   About Us &amp; Manifesto
                 </Link>
               </li>
               <li>
-                <Link to="/contact?type=submit" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact?type=submit" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Submit an Opportunity
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Contact &amp; Feedback
                 </Link>
               </li>
               <li>
-                <Link to="/contact?type=report" className="hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact?type=report" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Report Broken Link
                 </Link>
               </li>
@@ -110,7 +110,7 @@ export function Footer() {
                   href="https://github.com/uttam4439/UttamKumar.com/issues"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#C7FF43] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors"
                 >
                   <span>GitHub Issues</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -121,16 +121,16 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-4 normal-case tracking-normal font-semibold">
+            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Curator
             </h4>
-            <ul className="space-y-2.5 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
                 <a
                   href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#FF0000] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#FF0000] transition-colors"
                 >
                   <span>YouTube: @Uttams_life</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -141,14 +141,14 @@ export function Footer() {
                   href="https://github.com/uttam4439/UttamKumar.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#C7FF43] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors"
                 >
                   <span>GitHub Repository</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </li>
               <li>
-                <span className="font-mono text-[10px] text-[#85877D]">
+                <span className="inline-block py-1 font-mono text-[10px] text-[#85877D]">
                   Curated by Uttam Kumar
                 </span>
               </li>

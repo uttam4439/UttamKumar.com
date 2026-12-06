@@ -152,11 +152,11 @@ export function CompanyCard({ company, onSelectCategory, isWide, className = '' 
           </div>
 
           {/* Key Tactical Chips & Tags */}
-          <div className="flex flex-col justify-between gap-2.5">
-            <div className="flex flex-wrap gap-1.5 text-xs font-mono">
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1 text-[#B1B3A9]">
+          <div className="flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex flex-wrap gap-1.5 text-xs font-mono min-w-0">
+              <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1 text-[#B1B3A9]">
                 <MapPin className="h-3 w-3 shrink-0 text-[#C7FF43]" aria-hidden="true" />
-                <span className="truncate max-w-[170px]">{company.locations.join(' • ')}</span>
+                <span className="truncate">{company.locations.join(' • ')}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1 text-[#85877D]">
                 <Briefcase className="h-3 w-3 shrink-0 text-[#85877D]" aria-hidden="true" />
@@ -171,13 +171,13 @@ export function CompanyCard({ company, onSelectCategory, isWide, className = '' 
                   key={cat}
                   type="button"
                   onClick={() => onSelectCategory?.(cat)}
-                  className="cursor-pointer rounded-xs border border-[#2B2E27] bg-[#1C1F1A] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9] hover:bg-[#20231D]"
+                  className="min-h-[30px] cursor-pointer rounded-xs border border-[#2B2E27] bg-[#1C1F1A] px-2 py-1 font-mono text-[10px] font-semibold text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9] hover:bg-[#20231D]"
                 >
                   {cat}
                 </button>
               ))}
               {company.categories.length > (isWideCard ? 5 : 3) && (
-                <span className="rounded-xs border border-[#2B2E27] bg-[#111310] px-1.5 py-0.5 font-mono text-[9px] text-[#85877D]">
+                <span className="inline-flex items-center rounded-xs border border-[#2B2E27] bg-[#111310] px-1.5 py-0.5 font-mono text-[9px] text-[#85877D]">
                   +{company.categories.length - (isWideCard ? 5 : 3)}
                 </span>
               )}
@@ -201,7 +201,7 @@ export function CompanyCard({ company, onSelectCategory, isWide, className = '' 
             href={company.careersUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-3d-tactile group/btn relative z-10 inline-flex items-center justify-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-bold shrink-0 cursor-pointer"
+            className="btn-3d-tactile group/btn relative z-10 inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-bold shrink-0 cursor-pointer"
           >
             <span>Explore Careers</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true" />
@@ -210,7 +210,7 @@ export function CompanyCard({ company, onSelectCategory, isWide, className = '' 
           <button
             type="button"
             disabled
-            className="rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#85877D]"
+            className="min-h-[40px] sm:min-h-0 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#85877D]"
           >
             Link Pending
           </button>
