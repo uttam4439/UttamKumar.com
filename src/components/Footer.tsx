@@ -158,9 +158,9 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#85877D] text-center sm:text-left">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs font-mono text-[#85877D] text-center sm:text-left">
           <p>© {currentYear} Opportunity Finder. All rights reserved.</p>
-          <p className="break-words">Official Career Directory • Zero Resumes Collected • Always Free</p>
+          <p className="break-words text-balance">Official Career Directory • Zero Resumes Collected • Always Free</p>
         </div>
 
       </div>

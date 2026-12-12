@@ -43,10 +43,10 @@ export function HowItWorks() {
 
           <div className="mt-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div>
-              <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[#111310]">
+              <h2 className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-black uppercase tracking-tight leading-[1.08] text-[#111310] text-balance">
                 How It Works
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-[#585A52] max-w-xl">
+              <p className="mt-2.5 text-[13.5px] sm:text-base text-[#585A52] max-w-[52ch] leading-relaxed text-pretty">
                 A transparent, zero-friction path from career discovery to direct official application.
               </p>
             </div>
@@ -80,11 +80,11 @@ export function HowItWorks() {
                   {step.title}
                 </h3>
 
-                <p className="mt-2 font-mono text-xs font-bold text-[#111310]">
+                <p className="mt-2 font-mono text-[12.5px] sm:text-xs font-bold text-[#111310] leading-snug text-pretty">
                   {step.subtitle}
                 </p>
 
-                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#585A52]">
+                <p className="mt-3 text-[13.5px] sm:text-sm leading-relaxed text-[#585A52] text-pretty">
                   {step.detail}
                 </p>
               </div>
@@ -102,7 +102,7 @@ export function HowItWorks() {
           <span className="editorial-tag text-[#585A52] block mb-2 normal-case tracking-normal">
             Autonomy &amp; Direct Control
           </span>
-          <p className="font-display text-base sm:text-2xl md:text-3xl lg:text-4xl font-black uppercase tracking-tight text-[#111310]">
+          <p className="font-display text-[clamp(1.0625rem,3.6vw,2.15rem)] font-black uppercase tracking-tight leading-snug text-[#111310] text-balance">
             &ldquo;Your Career Journey. Your Application. Your Control.&rdquo;
           </p>
         </div>

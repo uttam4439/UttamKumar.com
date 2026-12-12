@@ -20,7 +20,7 @@ export function SearchBar({
   value,
   onChange,
   onSubmit,
-  placeholder = 'Role, skills (e.g., Swift, React), company...',
+  placeholder = 'Role, skills, or company...',
   submitLabel = 'Search Opportunities',
   showSubmitButton = true,
   inputId = 'job-search-input',
@@ -57,7 +57,7 @@ export function SearchBar({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="h-11 w-full bg-transparent pl-10 pr-9 text-xs sm:text-sm font-medium text-[#F1F0E9] placeholder:text-[#85877D] focus:outline-none"
+            className={`h-11 w-full bg-transparent pl-10 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#F1F0E9] placeholder:text-[#85877D] focus:outline-none text-ellipsis`}
           />
           {value && (
             <button

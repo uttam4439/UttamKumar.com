@@ -148,10 +148,10 @@ export function Contact() {
         <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
           Community &amp; Directory Verification
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black tracking-tight text-[#F1F0E9]">
+        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.2vw,2.5rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.15] text-balance">
           Submit an Opportunity or Feedback
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
+        <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[58ch] leading-relaxed text-pretty">
           Help us maintain a clean, verified directory of official company career pages. Every submission is manually audited before publication.
         </p>
       </div>

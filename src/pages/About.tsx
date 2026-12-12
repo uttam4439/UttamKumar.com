@@ -37,12 +37,12 @@ export function About() {
           </span>
         </div>
 
-        <h1 className="font-display text-[clamp(1.35rem,6.5vw,3.75rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-tight">
-          I FIND OPPORTUNITIES. <br />
-          <span className="text-[#C7FF43]">YOU JUST APPLY.</span>
+        <h1 className="font-display text-[clamp(1.25rem,5.4vw,3.75rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-[1.12] text-balance">
+          <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
+          <span className="inline-block text-[#C7FF43]">YOU JUST APPLY.</span>
         </h1>
 
-        <p className="mt-4 text-xs sm:text-base leading-relaxed text-[#B1B3A9] max-w-3xl">
+        <p className="mt-4 text-[clamp(0.875rem,1.8vw,1rem)] leading-[1.65] text-[#B1B3A9] max-w-[65ch] text-pretty">
           Opportunity Finder is an independent, non-commercial employment discovery index designed
           to connect aspiring talent directly with verified corporate recruitment infrastructure. Operating
           under an unconditional Zero-Fee Charter, the platform eliminates recruitment intermediaries,

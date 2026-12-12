@@ -19,10 +19,10 @@ export function PopularCompanies() {
                 Featured Employers
               </span>
             </div>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
+            <h2 className="mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-black uppercase tracking-tight leading-[1.08] text-[#F1F0E9] text-balance">
               Popular Companies to Explore
             </h2>
-            <p className="mt-2 text-sm text-[#B1B3A9] max-w-xl">
+            <p className="mt-2.5 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[54ch] leading-relaxed text-pretty">
               Explore leading technology companies and enterprise employers hiring across India and globally.
             </p>
           </div>

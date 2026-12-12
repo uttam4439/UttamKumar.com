@@ -92,22 +92,24 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
 
   return (
     <div
-      className="mt-12 sm:mt-14 w-full max-w-4xl min-w-0 border-t border-[#2B2E27] pt-8 hero-cta-reveal text-left"
+      className="mt-12 sm:mt-14 w-full max-w-5xl min-w-0 border-t border-[#2B2E27] pt-8 hero-cta-reveal text-left"
       role="region"
       aria-label="Underrated Market Giants sliding showcase"
     >
       {/* Showcase Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2 min-w-0">
-          <Sparkles className="h-4 w-4 text-[#C7FF43] shrink-0" aria-hidden="true" />
-          <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold leading-snug">
-            Underrated Market Giants • Millions of Daily Users
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 mb-4">
+        <div className="flex items-start sm:items-center gap-2 min-w-0">
+          <Sparkles className="h-4 w-4 text-[#C7FF43] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+          <h3 className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em] sm:tracking-[0.1em] text-[#F1F0E9] leading-snug text-balance">
+            <span className="inline-block">Underrated Market Giants</span>{' '}
+            <span className="text-[#85877D]" aria-hidden="true">•</span>{' '}
+            <span className="inline-block text-[#B1B3A9]">Millions of Daily Users</span>
           </h3>
         </div>
 
         <Link
           to="/companies"
-          className="inline-flex min-h-[36px] items-center gap-1 font-mono text-xs font-semibold text-[#C7FF43] hover:underline whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[36px] items-center gap-1 font-mono text-xs font-semibold text-[#C7FF43] hover:underline whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <span>Explore All Verified Employers</span>
           <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -158,7 +160,7 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
                   to={`/companies/${company.id}`}
                   aria-hidden={isClone ? 'true' : undefined}
                   tabIndex={isClone ? -1 : undefined}
-                  className="group w-[236px] min-[375px]:w-[252px] sm:w-[272px] shrink-0 flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C7FF43] hover:bg-[#20231D]"
+                  className="group w-[232px] min-[375px]:w-[250px] sm:w-[272px] shrink-0 flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C7FF43] hover:bg-[#20231D]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />

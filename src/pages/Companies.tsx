@@ -264,22 +264,22 @@ export function Companies() {
 
         {contextualMeta ? (
           <div className="mt-3">
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9] leading-tight break-words">
+            <h1 className="font-display text-[clamp(1.5rem,4.5vw,3rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.12] break-words text-balance">
               {contextualMeta.tagline}
             </h1>
-            <p className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#C7FF43]">
+            <p className="mt-1.5 font-mono text-xs sm:text-sm font-bold text-[#C7FF43]">
               {filters.category}
             </p>
-            <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl leading-relaxed">
+            <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[60ch] leading-relaxed text-pretty">
               {contextualMeta.description}
             </p>
           </div>
         ) : (
           <div className="mt-3">
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+            <h1 className="font-display text-[clamp(1.5rem,4.5vw,3rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.12] text-balance">
               Company Directory
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl leading-relaxed">
+            <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[60ch] leading-relaxed text-pretty">
               Browse verified employers by sector, career field, and core specialty. Apply directly on each official corporate career portal.
             </p>
           </div>
@@ -325,8 +325,9 @@ export function Companies() {
               type="search"
               value={filters.query}
               onChange={(e) => updateUrlParams({ ...filters, query: e.target.value })}
-              placeholder="Search companies by name, category, famous for, or technology..."
-              className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#181A16] pl-10 pr-4 text-xs sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:border-[#C7FF43] focus:outline-none"
+              placeholder="Search companies, roles, or tech..."
+              aria-label="Search companies by name, category, famous for, or technology"
+              className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#181A16] pl-10 pr-4 text-[13px] sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:border-[#C7FF43] focus:outline-none text-ellipsis"
             />
           </div>
 

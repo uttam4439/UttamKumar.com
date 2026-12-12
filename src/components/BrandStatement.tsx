@@ -15,14 +15,14 @@ export function BrandStatement() {
         </div>
 
         {/* Master Tagline */}
-        <h2 className="mt-6 sm:mt-8 font-display text-[clamp(1.35rem,6.5vw,4.5rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-tight">
-          I FIND OPPORTUNITIES. <br />
-          <span className="text-[#C7FF43]">YOU JUST APPLY.</span>
+        <h2 className="mt-6 sm:mt-8 font-display text-[clamp(1.25rem,5.2vw,4.25rem)] font-black uppercase tracking-tight text-[#F1F0E9] leading-[1.12] text-balance">
+          <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
+          <span className="inline-block text-[#C7FF43]">YOU JUST APPLY.</span>
         </h2>
 
         {/* Supporting Message */}
-        <p className="mx-auto mt-4 sm:mt-6 max-w-2xl text-xs sm:text-base md:text-lg leading-relaxed text-[#B1B3A9]">
-          Discover companies, explore career opportunities and apply directly through their official career pages. <br className="hidden sm:inline" />
+        <p className="mx-auto mt-4 sm:mt-6 max-w-[54ch] text-[clamp(0.875rem,2vw,1.125rem)] leading-[1.6] text-[#B1B3A9] text-pretty">
+          Discover companies, explore career opportunities and apply directly through their official career pages.{' '}
           No middlemen. No application fees. Your career journey in your hands.
         </p>
 

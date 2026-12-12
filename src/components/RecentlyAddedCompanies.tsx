@@ -20,10 +20,10 @@ export function RecentlyAddedCompanies() {
                 Recently Verified Companies
               </span>
             </div>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
+            <h2 className="mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-black uppercase tracking-tight leading-[1.08] text-[#F1F0E9] text-balance">
               Recently Added Companies
             </h2>
-            <p className="mt-2 text-sm text-[#B1B3A9] max-w-xl">
+            <p className="mt-2.5 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[54ch] leading-relaxed text-pretty">
               Organizations recently verified with active official career portals.
             </p>
           </div>
@@ -86,7 +86,7 @@ export function RecentlyAddedCompanies() {
                       href={company.careersUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-[#111310] border border-[#2B2E27] px-3.5 py-1.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-all shrink-0"
+                      className="inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 rounded-sm bg-[#111310] border border-[#2B2E27] px-3.5 py-2 sm:py-1.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-all shrink-0"
                     >
                       <span>Explore Careers</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />

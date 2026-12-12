@@ -125,7 +125,7 @@ export function Navbar() {
                 </NavLink>
               ))}
 
-              <div className="pt-3 mt-2 border-t border-[#2B2E27]">
+              <div className="pt-3 mt-2 border-t border-[#2B2E27] sm:hidden">
                 <Link
                   to="/contact?type=submit"
                   onClick={() => setMobileOpen(false)}
@@ -140,17 +140,19 @@ export function Navbar() {
         )}
       </header>
 
-      {/* Mobile Primary Action Strip (< 640px): Always visible above the fold without being hidden behind sticky header */}
-      {!isSubmissionPage && (
-        <div className="sm:hidden border-b border-[#2B2E27] bg-[#151713] px-4 py-2.5">
-          <Link
-            to="/contact?type=submit"
-            onClick={() => setMobileOpen(false)}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-2.5 font-mono text-xs font-bold text-[#111310] shadow-sm whitespace-nowrap active:scale-[0.99] transition-transform"
-          >
-            <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Submit an Opportunity</span>
-          </Link>
+      {/* Mobile Primary Action Strip (< 640px): Always visible above the fold when drawer is closed */}
+      {!isSubmissionPage && !mobileOpen && (
+        <div className="sm:hidden border-b border-[#2B2E27] bg-[#151713]">
+          <div className="mx-auto max-w-7xl px-4 py-2.5">
+            <Link
+              to="/contact?type=submit"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-2.5 font-mono text-xs font-bold text-[#111310] shadow-sm whitespace-nowrap active:scale-[0.99] transition-transform"
+            >
+              <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Submit an Opportunity</span>
+            </Link>
+          </div>
         </div>
       )}
     </>

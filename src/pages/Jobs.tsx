@@ -152,10 +152,10 @@ export function Jobs() {
         <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
           Live Directory
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.12] text-balance">
           Explore Opportunities
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
+        <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[60ch] leading-relaxed text-pretty">
           Discover verified internships, fresher roles, and corporate positions. Click apply to go straight to official company ATS pages.
         </p>
 

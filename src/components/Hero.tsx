@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { extractLocationHierarchy, parseLocation } from '../utils/locationUtils';
 import { CompanyBadge } from './CompanyBadge';
@@ -166,7 +166,7 @@ export function Hero() {
           transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        <div className="flex items-center gap-1.5 px-1 mb-1.5">
+        <div className="flex items-center gap-1.5 px-1 mb-3.5">
           <span className="font-mono text-[9px] font-bold text-[#A2A599] uppercase tracking-wider">
             High Impact • 100M+ Scale
           </span>
@@ -267,7 +267,7 @@ export function Hero() {
           transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        <div className="flex items-center justify-end gap-1.5 px-1 mb-1.5">
+        <div className="flex items-center justify-end gap-1.5 px-1 mb-3.5">
           <span className="font-mono text-[9px] font-bold text-[#A2A599] uppercase tracking-wider">
             Underrated Market Giants
           </span>
@@ -364,7 +364,7 @@ export function Hero() {
         
         {/* Campaign Identification Pill */}
         <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-sm sm:rounded-full border border-[#2B2E27] bg-[#181A16] px-3 sm:px-4 py-1.5 shadow-sm text-center">
-          <span className="editorial-tag text-[#B1B3A9] normal-case tracking-normal leading-snug">
+          <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.04em] sm:tracking-[0.08em] text-[#B1B3A9] leading-snug text-balance">
             Verified Open Career Initiative • 100% Free Access
           </span>
         </div>
@@ -393,22 +393,22 @@ export function Hero() {
         </h1>
 
         {/* 2. BRAND MESSAGE */}
-        <div className="mt-6 sm:mt-10 max-w-2xl text-center hero-message-reveal">
-          <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-[#C7FF43]">
-            I FIND OPPORTUNITIES.{' '}
-            <span className="text-[#F1F0E9]">YOU JUST APPLY.</span>
+        <div className="mt-6 sm:mt-10 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
+          <h2 className="font-display text-[clamp(1.0625rem,4.2vw,1.875rem)] font-extrabold uppercase tracking-[-0.015em] leading-[1.25] text-[#C7FF43] text-balance">
+            <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
+            <span className="inline-block text-[#F1F0E9]">YOU JUST APPLY.</span>
           </h2>
-          <p className="mt-3 sm:mt-4 text-xs sm:text-base md:text-lg leading-relaxed text-[#B1B3A9] max-w-xl mx-auto">
+          <p className="mt-3 sm:mt-4 text-[clamp(0.875rem,2vw,1.125rem)] leading-[1.6] text-[#B1B3A9] max-w-[54ch] mx-auto text-pretty">
             Discover companies, explore career opportunities and apply directly through their official career pages. No middlemen. No application fees.
           </p>
         </div>
 
         {/* 5. CALL TO ACTION BUTTONS */}
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full max-w-md hero-cta-reveal">
+        <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full max-w-md hero-cta-reveal">
           {/* PRIMARY: EXPLORE OPPORTUNITIES */}
           <Link
             to="/companies"
-            className="group inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-7 font-mono text-xs sm:text-sm font-bold text-[#111310] transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_24px_rgba(199,255,67,0.25)] active:scale-95 shrink-0"
+            className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-7 font-mono text-xs sm:text-sm font-bold text-[#111310] transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_24px_rgba(199,255,67,0.25)] active:scale-95 shrink-0"
           >
             <span>Explore Opportunities</span>
             <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -418,7 +418,7 @@ export function Hero() {
           <button
             type="button"
             onClick={handleScrollToHowItWorks}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-7 font-mono text-xs sm:text-sm font-bold text-[#F1F0E9] hover:border-[#85877D] hover:bg-[#20231D] transition-colors shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] px-7 font-mono text-xs sm:text-sm font-bold text-[#F1F0E9] hover:border-[#85877D] hover:bg-[#20231D] transition-colors shrink-0"
           >
             <span>How It Works</span>
             <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#85877D]" />
@@ -426,25 +426,36 @@ export function Hero() {
         </div>
 
         {/* Tactile Search Console */}
-        <form onSubmit={handleSearch} className="mt-8 sm:mt-10 w-full max-w-2xl hero-cta-reveal">
+        <form onSubmit={handleSearch} className="mt-8 sm:mt-10 w-full max-w-3xl hero-cta-reveal">
           <div className="flex flex-col sm:flex-row items-stretch gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] p-2 shadow-2xl focus-within:border-[#C7FF43] transition-colors">
             <div className="relative flex-1 flex items-center min-w-0">
-              <Search className="pointer-events-none absolute left-3.5 h-4 w-4 shrink-0 text-[#85877D]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#85877D]" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search companies, roles, technologies, or categories..."
-                className="h-11 w-full bg-transparent pl-10 pr-3 text-xs sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:outline-none font-medium"
+                aria-label="Search companies, roles, or skills"
+                placeholder="Search companies, roles, skills..."
+                className={`h-11 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:outline-none font-medium text-ellipsis`}
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search query"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1.5 text-[#85877D] hover:text-[#F1F0E9] transition-colors"
+                >
+                  <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#2B2E27] pt-2 sm:border-t-0 sm:border-l sm:pl-2 sm:pt-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#2B2E27] pt-2 sm:border-t-0 sm:border-l sm:pl-2.5 sm:pt-0 shrink-0">
               <SelectDropdown
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 aria-label="Select country or state"
-                wrapperClassName="w-full sm:w-48"
+                wrapperClassName="w-full sm:w-44 md:w-48"
                 selectClassName="text-[#B1B3A9]"
               >
                 <option value="All">All Locations</option>
@@ -471,7 +482,7 @@ export function Hero() {
 
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0 whitespace-nowrap"
               >
                 <span>Search</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -481,8 +492,8 @@ export function Hero() {
         </form>
 
         {/* Suggestion Pills */}
-        <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 hero-cta-reveal">
-          <span className="editorial-tag text-[10px] text-[#85877D] normal-case tracking-normal w-full sm:w-auto text-center">
+        <div className="mt-4 sm:mt-5 w-full max-w-2xl mx-auto flex flex-wrap items-center justify-center gap-2 hero-cta-reveal">
+          <span className="font-mono text-[11px] font-medium text-[#85877D] w-full sm:w-auto text-center sm:mr-0.5">
             Popular searches:
           </span>
           {SEARCH_SUGGESTIONS.map((item) => (
@@ -490,7 +501,7 @@ export function Hero() {
               key={item.label}
               type="button"
               onClick={() => handleSuggestionClick(item.q)}
-              className="min-h-[36px] rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-1.5 text-xs text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9]"
+              className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-1.5 text-xs font-medium text-[#B1B3A9] transition-all hover:border-[#C7FF43] hover:text-[#F1F0E9] active:scale-95"
             >
               {item.label}
             </button>

@@ -51,10 +51,10 @@ export function TrustTransparency() {
                 Trust and Transparency
               </span>
             </div>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F1F0E9]">
+            <h2 className="mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-black uppercase tracking-tight leading-[1.08] text-[#F1F0E9] text-balance">
               The Zero Rupee Standard
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#B1B3A9] max-w-xl">
+            <p className="mt-2.5 text-[13.5px] sm:text-base text-[#B1B3A9] max-w-[52ch] leading-relaxed text-pretty">
               Our pledge to job seekers, students, and professionals navigating their career search.
             </p>
           </div>
@@ -66,7 +66,7 @@ export function TrustTransparency() {
         </div>
 
         {/* 5 Pillars Grid */}
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {pillars.map((item) => {
             const Icon = item.icon;
             return (
@@ -82,7 +82,7 @@ export function TrustTransparency() {
                   <h3 className="mt-4 font-display text-base font-bold tracking-tight text-[#F1F0E9]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
+                  <p className="mt-2 text-[13px] sm:text-xs leading-relaxed text-[#B1B3A9] text-pretty">
                     {item.description}
                   </p>
                 </div>
@@ -104,7 +104,7 @@ export function TrustTransparency() {
               <span className="font-mono text-xs font-bold text-[#C7FF43] block">
                 Important Transparency Notice: The Free Access Guarantee
               </span>
-              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
+              <p className="mt-2 text-[13px] sm:text-sm leading-relaxed text-[#B1B3A9] text-pretty">
                 The <strong className="text-[#F1F0E9]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> message communicates <strong className="text-[#F1F0E9]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#F1F0E9]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
               </p>
             </div>
