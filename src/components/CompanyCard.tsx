@@ -8,6 +8,7 @@ export interface CompanyCardProps {
   company: Company;
   onSelectCategory?: (category: string) => void;
   isWide?: boolean;
+  variant?: 'full' | 'compact';
   className?: string;
 }
 
@@ -40,11 +41,76 @@ function getDisplayIndustry(industry: string, isWide: boolean): string {
   }
 }
 
-export function CompanyCard({ company, onSelectCategory, isWide, className = '' }: CompanyCardProps) {
+export function CompanyCard({
+  company,
+  onSelectCategory,
+  isWide,
+  variant = 'full',
+  className = '',
+}: CompanyCardProps) {
   const hasValidUrl = isValidHttpUrl(company.careersUrl);
   const isWideCard = isWide ?? isCompanyWide(company);
   const nameLen = company.name.length;
-  const displayIndustry = getDisplayIndustry(company.industry, isWideCard);
+  const displayIndustry = getDisplayIndustry(company.industry, variant === 'full' ? isWideCard : false);
+
+  if (variant === 'compact') {
+    const primaryLocation = company.locations[0] ?? (company.workModes.includes('Remote') ? 'Remote' : 'Global');
+    const isRemote = company.workModes.includes('Remote');
+
+    return (
+      <Link
+        to={`/companies/${company.id}`}
+        aria-label={`${company.name} — ${company.industry}. View company details`}
+        className={`group relative flex h-full flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-3 sm:p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C7FF43]/75 hover:bg-[#20231D] shadow-sm ${className}`}
+      >
+        <div>
+          {/* Top Row: Compact Logo Badge + Featured / Arrow Affordance */}
+          <div className="flex items-start justify-between gap-2">
+            <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
+            <div className="flex items-center gap-1 shrink-0">
+              {company.featured && (
+                <span
+                  title="Featured Employer"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-xs border border-[#C7FF43]/40 bg-[#C7FF43]/15 text-[#C7FF43]"
+                >
+                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </span>
+              )}
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-[#85877D] transition-transform duration-150 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {/* Company Name & Sector */}
+          <div className="mt-2.5 min-w-0">
+            <h3 className="font-display text-[13px] sm:text-sm font-bold leading-snug text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors line-clamp-2 break-words">
+              {company.name}
+            </h3>
+            <span className="mt-1 block font-mono text-[10px] font-semibold text-[#C7FF43]/90 truncate">
+              {displayIndustry}
+            </span>
+          </div>
+        </div>
+
+        {/* Bottom Summary Row: Location & Verified Status */}
+        <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#2B2E27]/70 pt-2 font-mono text-[10px] text-[#85877D] min-w-0">
+          <span className="inline-flex items-center gap-1 min-w-0">
+            <MapPin className="h-3 w-3 shrink-0 text-[#C7FF43]" aria-hidden="true" />
+            <span className="truncate">{primaryLocation}</span>
+          </span>
+          {isRemote ? (
+            <span className="shrink-0 rounded-xs border border-[#2B2E27] bg-[#111310] px-1.5 py-0.5 text-[9px] text-[#B1B3A9]">
+              Remote
+            </span>
+          ) : (
+            <CheckCheck className="h-3.5 w-3.5 shrink-0 text-[#C7FF43]/80" aria-label="Verified" />
+          )}
+        </div>
+      </Link>
+    );
+  }
 
   // Responsive font sizing based on length analysis to prevent any clipping
   const titleSizeClass =

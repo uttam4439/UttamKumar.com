@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -20,7 +20,16 @@ import { usePageSeo } from '../hooks/usePageSeo';
 
 export function CompanyDetails() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const company = findCompanyById(ALL_COMPANIES, id);
+
+  const handleBackToDirectory = () => {
+    if (window.history.state && typeof window.history.state.idx === 'number' && window.history.state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/companies');
+    }
+  };
 
   usePageSeo({
     title: company
@@ -76,13 +85,14 @@ export function CompanyDetails() {
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#F1F0E9]">
       {/* Breadcrumb / Back Link */}
-      <Link
-        to="/companies"
-        className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#85877D] transition-colors hover:text-[#C7FF43]"
+      <button
+        type="button"
+        onClick={handleBackToDirectory}
+        className="group inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold text-[#85877D] transition-colors hover:text-[#C7FF43] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
         <span>Back to Companies</span>
-      </Link>
+      </button>
 
       {/* Main Company Card */}
       <article className="mt-6 rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7 md:p-9 shadow-xl">

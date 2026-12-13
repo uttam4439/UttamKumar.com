@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpDown,
   ArrowUpRight,
+  ChevronDown,
   Compass,
   LayoutGrid,
   RotateCcw,
@@ -11,7 +12,7 @@ import {
   Table,
   X,
 } from 'lucide-react';
-import { CompanyCard, isCompanyWide } from '../components/CompanyCard';
+import { CompanyCard } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
 import { SelectDropdown } from '../components/SelectDropdown';
 import { ALL_COMPANIES } from '../data/companiesRepository';
@@ -110,15 +111,18 @@ const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description
   },
 };
 
+const PAGE_BATCH_SIZE = 60;
+
 export function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
 
   usePageSeo({
     title: 'Company Career Directory — Opportunity Finder',
     description:
-      'Explore 150 verified companies hiring across India and globally. Direct official application links for tech, finance, design, and product.',
+      `Explore ${ALL_COMPANIES.length}+ verified companies hiring across India and globally. Direct official application links for tech, finance, design, and product.`,
     canonicalPath: '/companies',
   });
 
@@ -182,8 +186,9 @@ export function Companies() {
   );
 
   const updateUrlParams = (nextFilters: CompanyFilterState, nextSort: CompanySortOption = sortBy) => {
+    setVisibleCount(PAGE_BATCH_SIZE);
     const params = new URLSearchParams();
-    if (nextFilters.query.trim()) params.set('q', nextFilters.query.trim());
+    if (nextFilters.query.trim()) params.set('q', nextFilters.query);
     if (nextFilters.category !== 'All') params.set('category', nextFilters.category);
     if (nextFilters.country && nextFilters.country !== 'All') params.set('country', nextFilters.country);
     if (nextFilters.state && nextFilters.state !== 'All') params.set('state', nextFilters.state);
@@ -325,10 +330,20 @@ export function Companies() {
               type="search"
               value={filters.query}
               onChange={(e) => updateUrlParams({ ...filters, query: e.target.value })}
-              placeholder="Search companies, roles, or tech..."
+              placeholder="Search companies, roles, skills..."
               aria-label="Search companies by name, category, famous for, or technology"
-              className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#181A16] pl-10 pr-4 text-[13px] sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:border-[#C7FF43] focus:outline-none text-ellipsis"
+              className={`h-11 w-full rounded-sm border border-[#2B2E27] bg-[#181A16] pl-10 ${filters.query ? 'pr-10' : 'pr-4'} text-[13px] sm:text-sm text-[#F1F0E9] placeholder:text-[#85877D] focus:border-[#C7FF43] focus:outline-none text-ellipsis`}
             />
+            {filters.query && (
+              <button
+                type="button"
+                onClick={() => updateUrlParams({ ...filters, query: '' })}
+                aria-label="Clear search query"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1.5 text-[#85877D] hover:text-[#F1F0E9] transition-colors"
+              >
+                <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 min-[360px]:grid-cols-[auto_1fr] sm:flex items-center gap-2.5">
@@ -507,7 +522,13 @@ export function Companies() {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <p className="font-mono text-xs text-[#85877D]">
-              Showing: <span className="font-bold text-[#F1F0E9]">{filteredAndSorted.length}</span>{' '}
+              Showing:{' '}
+              <span className="font-bold text-[#F1F0E9]">
+                {Math.min(visibleCount, filteredAndSorted.length)}
+              </span>
+              {filteredAndSorted.length > visibleCount && (
+                <span> of {filteredAndSorted.length}</span>
+              )}{' '}
               {filteredAndSorted.length === 1 ? 'company' : 'companies'}
             </p>
 
@@ -603,7 +624,7 @@ export function Companies() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#2B2E27]">
-                {filteredAndSorted.map((company) => (
+                {filteredAndSorted.slice(0, visibleCount).map((company) => (
                   <tr key={company.id} className="hover:bg-[#20231D]/60 transition-colors">
                     {/* 1. COMPANY NAME */}
                     <td className="py-3.5 px-4">
@@ -655,23 +676,38 @@ export function Companies() {
             </table>
           </div>
         ) : (
-          /* CARDS GRID VIEW: DYNAMIC 3D BENTO GRID WITH NAME-LENGTH ANALYSIS */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 [grid-auto-flow:dense]">
-            {filteredAndSorted.map((company) => {
-              const isWide = isCompanyWide(company);
-              return (
-                <div
-                  key={company.id}
-                  className={isWide ? 'col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-2' : 'col-span-1'}
-                >
-                  <CompanyCard
-                    company={company}
-                    onSelectCategory={selectCategory}
-                    isWide={isWide}
-                  />
-                </div>
-              );
-            })}
+          /* COMPACT TAP-TO-DETAILS DIRECTORY GRID */
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5">
+            {filteredAndSorted.slice(0, visibleCount).map((company) => (
+              <CompanyCard
+                key={company.id}
+                company={company}
+                variant="compact"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Pagination / Load More Controls for large 740+ dataset */}
+        {filteredAndSorted.length > visibleCount && (
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#2B2E27] pt-6">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-6 py-2.5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+            >
+              <span>
+                Load {Math.min(PAGE_BATCH_SIZE, filteredAndSorted.length - visibleCount)} More
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibleCount(filteredAndSorted.length)}
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] px-5 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] hover:bg-[#20231D] transition-colors cursor-pointer"
+            >
+              Show All ({filteredAndSorted.length})
+            </button>
           </div>
         )}
       </div>
