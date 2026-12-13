@@ -21,8 +21,8 @@
   <url>
     <loc>https://uttam4439.github.io/UttamKumar.com/jobs</loc>
     <lastmod>2026-12-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://uttam4439.github.io/UttamKumar.com/about</loc>
@@ -35,6 +35,102 @@
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/software-companies</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/startups</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/mobile-development</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/animation</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/design</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/finance</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/internships</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/remote-opportunities</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/web-development</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/ai-machine-learning</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/data-science</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/cloud-devops</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/cybersecurity</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/fresher-opportunities</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/product-management</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://uttam4439.github.io/UttamKumar.com/categories/quality-assurance</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://uttam4439.github.io/UttamKumar.com/companies/COMP-001</loc>

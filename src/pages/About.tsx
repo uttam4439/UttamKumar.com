@@ -14,12 +14,12 @@ import {
 } from 'lucide-react';
 
 import { usePageSeo } from '../hooks/usePageSeo';
+import seoRoutes from '../data/seoRoutes.json';
 
 export function About() {
   usePageSeo({
-    title: 'About & Platform Philosophy — Opportunity Finder',
-    description:
-      'Learn about the mission, open verification policy, and zero-fee standard powering Opportunity Finder.',
+    title: seoRoutes.about.title,
+    description: seoRoutes.about.description,
     canonicalPath: '/about',
   });
 
@@ -230,7 +230,11 @@ export function About() {
           <div className="relative shrink-0">
             <img
               src={avatarUrl}
-              alt="Uttam Kumar"
+              alt="Uttam Kumar — Founder of Opportunity Finder"
+              width={80}
+              height={80}
+              loading="lazy"
+              decoding="async"
               className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border-2 border-[#C7FF43] bg-[#111310] object-cover shadow-lg"
               onError={(e) => {
                 // Graceful fallback if asset loading is interrupted

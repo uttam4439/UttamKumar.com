@@ -1,0 +1,259 @@
+[
+  {
+    "slug": "software-companies",
+    "name": "Software Companies",
+    "tagline": "Enterprise, SaaS & Product Engineering Portals",
+    "h1": "Software Companies & Engineering Career Portals",
+    "seoTitle": "Software Companies & Engineering Career Portals — Opportunity Finder",
+    "seoDescription": "Browse verified software companies in India and globally. Explore direct official career portals for backend, frontend, full-stack, and systems engineering roles.",
+    "intro": "Discover official career pages for verified software, cloud, and product engineering employers hiring across India and international hubs. Apply directly on company portals with zero middlemen or application fees.",
+    "applicationTip": "Bookmark official engineering portals and filter by location or remote work mode to apply directly on each employer's ATS without third-party recruiters.",
+    "highlights": ["Backend Systems", "Full-Stack", "Distributed Cloud", "APIs & Microservices", "Fresher & Experienced"],
+    "matchRule": {
+      "categories": ["Software Development", "Backend Development", "Frontend Development"]
+    },
+    "directoryQuery": "?category=Software+Development",
+    "relatedSlugs": ["web-development", "cloud-devops", "startups"]
+  },
+  {
+    "slug": "startups",
+    "name": "Startups & Indian Product Companies",
+    "tagline": "Fast-Moving Product Teams & Consumer Platforms",
+    "h1": "Startup Career Pages & Product Companies in India",
+    "seoTitle": "Startup Career Pages & Indian Product Companies — Opportunity Finder",
+    "seoDescription": "Explore official career portals of verified Indian startups and high-growth product companies across fintech, SaaS, consumer apps, and deep tech.",
+    "intro": "Direct career portals for fast-moving Indian startups and consumer technology companies building products for millions of daily users. Check verified portals for product, engineering, design, and early-career openings.",
+    "applicationTip": "Startup career pages update frequently on Greenhouse, Lever, Ashby, and native job boards—check verification timestamps and apply directly on the official site.",
+    "highlights": ["Consumer Apps", "Fintech", "B2B SaaS", "Quick Commerce", "Early-Career Roles"],
+    "matchRule": {
+      "industries": ["Indian Product & Startup"]
+    },
+    "directoryQuery": "?industry=Indian+Product+%26+Startup",
+    "relatedSlugs": ["software-companies", "internships", "remote-opportunities"]
+  },
+  {
+    "slug": "mobile-development",
+    "name": "Mobile Development",
+    "tagline": "iOS, Android & Cross-Platform Engineering",
+    "h1": "Mobile Application Development Career Portals",
+    "seoTitle": "Mobile App Development Jobs & Official Company Portals — Opportunity Finder",
+    "seoDescription": "Find verified companies with official career portals for mobile application development, iOS Swift engineering, Android Kotlin, and React Native or Flutter roles.",
+    "intro": "Curated directory of mobile-first companies and global app studios with dedicated engineering teams for iOS, Android, and cross-platform consumer experiences.",
+    "applicationTip": "Include App Store, Play Store, or TestFlight demos when applying directly through native mobile engineering career portals.",
+    "highlights": ["Swift & SwiftUI", "Kotlin & Jetpack Compose", "React Native", "Flutter", "Mobile SDKs"],
+    "matchRule": {
+      "categories": ["Mobile Application Development", "iOS Development", "Android Development"]
+    },
+    "directoryQuery": "?category=Mobile+Application+Development",
+    "relatedSlugs": ["software-companies", "design", "startups"]
+  },
+  {
+    "slug": "animation",
+    "name": "Animation & VFX",
+    "tagline": "3D Production, CGI & Visual Storytelling Studios",
+    "h1": "Animation & VFX Studio Career Pages",
+    "seoTitle": "Animation & VFX Studio Career Pages — Opportunity Finder",
+    "seoDescription": "Explore verified animation, visual effects, and creative entertainment studios with direct official career portals for 3D artists, riggers, and technical directors.",
+    "intro": "Official career pages for animation studios, VFX houses, gaming art teams, and creative entertainment platforms producing feature films, episodic series, and interactive media.",
+    "applicationTip": "Prepare a concise showreel with shot breakdowns before submitting applications directly on studio recruitment portals.",
+    "highlights": ["3D Animation", "VFX & Compositing", "Character Rigging", "Storyboarding", "Pipeline TDs"],
+    "matchRule": {
+      "categories": ["Animation & VFX"]
+    },
+    "directoryQuery": "?category=Animation+%26+VFX",
+    "relatedSlugs": ["design", "mobile-development", "internships"]
+  },
+  {
+    "slug": "design",
+    "name": "Design (UI/UX & Graphic)",
+    "tagline": "Product Design Systems & Brand Craft",
+    "h1": "UI/UX & Graphic Design Company Career Portals",
+    "seoTitle": "UI/UX & Graphic Design Company Career Pages — Opportunity Finder",
+    "seoDescription": "Discover verified companies hiring product designers, UI/UX researchers, and brand graphic designers through official corporate career portals.",
+    "intro": "Explore design-led product companies, digital agencies, and global platforms with dedicated career paths across UI/UX design, UX research, interaction design, and brand identity.",
+    "applicationTip": "Share case studies explaining problem discovery, accessibility decisions, and measurable outcomes alongside your portfolio URL.",
+    "highlights": ["UI/UX Design", "Design Systems", "User Research", "Graphic & Brand Design", "Figma & Prototyping"],
+    "matchRule": {
+      "categories": ["UI/UX Design", "Graphic Design"]
+    },
+    "directoryQuery": "?category=UI%2FUX+Design",
+    "relatedSlugs": ["animation", "web-development", "product-management"]
+  },
+  {
+    "slug": "finance",
+    "name": "Finance & FinTech",
+    "tagline": "Payments Infrastructure, Banking & Financial Tech",
+    "h1": "Finance, Banking & FinTech Official Career Pages",
+    "seoTitle": "Finance & FinTech Company Career Portals — Opportunity Finder",
+    "seoDescription": "Browse verified financial institutions, global banks, payment platforms, and fintech companies with direct official career portals across India and worldwide.",
+    "intro": "Verified career portals across payments infrastructure, quantitative finance, retail banking technology, risk platforms, and financial operations in India and global financial hubs.",
+    "applicationTip": "Financial engineering and fintech employers publish role requirements directly on institutional career systems—always verify domain authenticity before sharing documents.",
+    "highlights": ["Payments & UPI", "FinTech Engineering", "Risk & Analytics", "Quantitative Systems", "Enterprise Finance"],
+    "matchRule": {
+      "categories": ["Finance"],
+      "industries": ["Finance & Other Industries"]
+    },
+    "directoryQuery": "?category=Finance",
+    "relatedSlugs": ["software-companies", "data-science", "cybersecurity"]
+  },
+  {
+    "slug": "internships",
+    "name": "Internships & Student Programs",
+    "tagline": "Early-Career Engineering, Design & Research Tracks",
+    "h1": "Verified Company Internship & Student Career Portals",
+    "seoTitle": "Company Internship Portals & Student Programs — Opportunity Finder",
+    "seoDescription": "Find official university and student internship portals at verified tech companies, product startups, and global engineering teams with zero placement fees.",
+    "intro": "Direct links to official company university-recruiting pages and student internship portals. Apply straight to verified corporate programs with zero consultancy charges or resume brokers.",
+    "applicationTip": "University recruiting cycles open 3–6 months ahead of summer and winter cohorts—check official company student portals regularly.",
+    "highlights": ["Software Internships", "University Recruiting", "Co-op Programs", "Product & Design Interns", "Zero Fees"],
+    "matchRule": {
+      "categories": ["Internships"]
+    },
+    "directoryQuery": "?category=Internships",
+    "relatedSlugs": ["fresher-opportunities", "startups", "software-companies"]
+  },
+  {
+    "slug": "remote-opportunities",
+    "name": "Remote Opportunities",
+    "tagline": "Distributed & Remote-Friendly Employers",
+    "h1": "Remote-Friendly Companies & Official Career Portals",
+    "seoTitle": "Remote-Friendly Company Career Portals — Opportunity Finder",
+    "seoDescription": "Explore verified remote-friendly and distributed technology companies offering direct official career portals for India and global candidates.",
+    "intro": "Verified employers supporting Remote or distributed work models across engineering, design, product, DevOps, and analytics. Filter further by country or specialty inside our directory.",
+    "applicationTip": "Check each company's regional eligibility notes on their official portal—some remote roles are India-wide while others support global timezones.",
+    "highlights": ["Remote-First Teams", "Async Collaboration", "Global & India Remote", "Engineering & Product", "Direct ATS"],
+    "matchRule": {
+      "workModes": ["Remote"]
+    },
+    "directoryQuery": "?workMode=Remote",
+    "relatedSlugs": ["software-companies", "startups", "ai-machine-learning"]
+  },
+  {
+    "slug": "web-development",
+    "name": "Web Development",
+    "tagline": "Frontend, Full-Stack & Modern Web Platforms",
+    "h1": "Web Development Company Career Pages",
+    "seoTitle": "Web Development Company Career Portals — Opportunity Finder",
+    "seoDescription": "Discover verified companies hiring web, frontend, and full-stack developers through official corporate career portals.",
+    "intro": "Explore companies building modern web applications, developer tools, e-commerce platforms, and responsive frontend experiences.",
+    "applicationTip": "Highlight live deployed projects, web accessibility, and Core Web Vitals optimization in applications to web engineering teams.",
+    "highlights": ["React & TypeScript", "Next.js", "Web Performance", "Frontend Architecture", "Full-Stack APIs"],
+    "matchRule": {
+      "categories": ["Web Development", "Frontend Development"]
+    },
+    "directoryQuery": "?category=Web+Development",
+    "relatedSlugs": ["software-companies", "design", "remote-opportunities"]
+  },
+  {
+    "slug": "ai-machine-learning",
+    "name": "AI & Machine Learning",
+    "tagline": "LLM Research, Applied AI & ML Infrastructure",
+    "h1": "AI & Machine Learning Company Career Portals",
+    "seoTitle": "AI & Machine Learning Company Career Pages — Opportunity Finder",
+    "seoDescription": "Browse verified AI labs and machine learning employers with official career portals for foundation models, applied AI, NLP, and MLOps roles.",
+    "intro": "Direct official career pages for AI research labs, voice and generative media platforms, and enterprise machine learning engineering teams.",
+    "applicationTip": "Link reproducible notebooks, open-source evaluations, or deployed inference benchmarks when applying to AI engineering portals.",
+    "highlights": ["Large Language Models", "PyTorch & Transformers", "Applied AI", "MLOps", "Computer Vision"],
+    "matchRule": {
+      "categories": ["Artificial Intelligence", "Machine Learning", "Artificial Intelligence & Machine Learning"]
+    },
+    "directoryQuery": "?category=Artificial+Intelligence+%26+Machine+Learning",
+    "relatedSlugs": ["data-science", "software-companies", "cloud-devops"]
+  },
+  {
+    "slug": "data-science",
+    "name": "Data Science & Analytics",
+    "tagline": "Data Engineering, Analytics & Statistical Modeling",
+    "h1": "Data Science & Analytics Official Career Portals",
+    "seoTitle": "Data Science & Analytics Company Career Pages — Opportunity Finder",
+    "seoDescription": "Explore verified technology and enterprise employers with official career pages for data science, data engineering, BI, and analytics.",
+    "intro": "Official corporate career pages for teams focused on data warehousing, SQL analytics pipelines, experimentation, and machine intelligence.",
+    "applicationTip": "Demonstrate clear SQL modeling, end-to-end ETL reasoning, and business decision metrics on your resume.",
+    "highlights": ["SQL & Warehousing", "Python Analytics", "Experimentation", "Data Engineering", "Business Intelligence"],
+    "matchRule": {
+      "categories": ["Data Science", "Data Science & Analytics"]
+    },
+    "directoryQuery": "?category=Data+Science",
+    "relatedSlugs": ["ai-machine-learning", "finance", "software-companies"]
+  },
+  {
+    "slug": "cloud-devops",
+    "name": "Cloud & DevOps",
+    "tagline": "Infrastructure, Kubernetes & Site Reliability",
+    "h1": "Cloud Computing & DevOps Company Career Pages",
+    "seoTitle": "Cloud Computing & DevOps Company Career Pages — Opportunity Finder",
+    "seoDescription": "Discover verified cloud infrastructure providers and DevOps engineering employers through direct official corporate career portals.",
+    "intro": "Browse verified cloud-native, observability, and platform engineering companies running large-scale distributed infrastructure across India and global regions.",
+    "applicationTip": "Document Terraform modules, CI/CD automation, and incident response experience cleanly when applying to SRE and platform roles.",
+    "highlights": ["AWS / GCP / Azure", "Kubernetes & Containers", "Terraform IaC", "CI/CD Pipelines", "Site Reliability"],
+    "matchRule": {
+      "categories": ["Cloud Computing", "DevOps", "Cloud & DevOps"]
+    },
+    "directoryQuery": "?category=Cloud+Computing",
+    "relatedSlugs": ["cybersecurity", "software-companies", "remote-opportunities"]
+  },
+  {
+    "slug": "cybersecurity",
+    "name": "Cybersecurity",
+    "tagline": "Application, Cloud & Enterprise Security",
+    "h1": "Cybersecurity Company Career Portals",
+    "seoTitle": "Cybersecurity Company Career Pages — Opportunity Finder",
+    "seoDescription": "Browse verified cybersecurity vendors and enterprise security engineering employers with direct official career portal links.",
+    "intro": "Verified security engineering, zero-trust identity, threat intelligence, and cloud security career pages with direct corporate application links.",
+    "applicationTip": "Include responsible disclosure acknowledgements, CTF writeups, or security automation projects in applications.",
+    "highlights": ["Cloud Security", "AppSec", "Zero Trust", "Threat Detection", "Security Operations"],
+    "matchRule": {
+      "categories": ["Cybersecurity"]
+    },
+    "directoryQuery": "?category=Cybersecurity",
+    "relatedSlugs": ["cloud-devops", "finance", "software-companies"]
+  },
+  {
+    "slug": "fresher-opportunities",
+    "name": "Graduate & Fresher Opportunities",
+    "tagline": "Entry-Level Corporate & Campus Hiring Portals",
+    "h1": "Companies With Official Fresher & Graduate Portals",
+    "seoTitle": "Companies Hiring Freshers — Official Career Portals | Opportunity Finder",
+    "seoDescription": "Explore verified company career pages featuring graduate programs, campus drives, and entry-level roles in India. Apply directly with zero fees.",
+    "intro": "Official company university-graduate and entry-level career hubs across IT services, product companies, fintech, and global technology employers in India.",
+    "applicationTip": "Never pay any third party for fresher interview slots or training deposits—verify campus programs directly on the employer's domain.",
+    "highlights": ["New Grad Programs", "Entry-Level Engineering", "Campus & Off-Campus", "India & Global", "Zero Fees"],
+    "matchRule": {
+      "categories": ["Graduate & Fresher Opportunities"]
+    },
+    "directoryQuery": "?category=Graduate+%26+Fresher+Opportunities",
+    "relatedSlugs": ["internships", "software-companies", "startups"]
+  },
+  {
+    "slug": "product-management",
+    "name": "Product Management",
+    "tagline": "Product Strategy, Discovery & Execution",
+    "h1": "Product Management Company Career Portals",
+    "seoTitle": "Product Management Company Career Pages — Opportunity Finder",
+    "seoDescription": "Browse verified product-led companies and technology organizations with official career portals for product managers and APMs.",
+    "intro": "Explore verified product companies, SaaS leaders, and consumer platforms offering Associate Product Manager (APM) and senior product roles via direct portals.",
+    "applicationTip": "Concise product teardowns showing user friction, metric trade-offs, and prioritization stand out on APM and PM applications.",
+    "highlights": ["APM Programs", "B2B SaaS", "Consumer Growth", "Product Strategy", "Roadmapping"],
+    "matchRule": {
+      "categories": ["Product Management"]
+    },
+    "directoryQuery": "?category=Product+Management",
+    "relatedSlugs": ["design", "startups", "software-companies"]
+  },
+  {
+    "slug": "quality-assurance",
+    "name": "Quality Assurance & Testing",
+    "tagline": "SDET, Test Automation & Release Engineering",
+    "h1": "Quality Assurance & SDET Company Career Pages",
+    "seoTitle": "Quality Assurance & SDET Company Career Portals — Opportunity Finder",
+    "seoDescription": "Explore verified software companies with official career pages for QA engineering, Playwright/Selenium automation, and SDET roles.",
+    "intro": "Verified employers with dedicated QA, SDET, API testing, and release reliability teams across product companies and global engineering centers.",
+    "applicationTip": "Showcase automated end-to-end test frameworks, CI flake reduction, and API contract validation experience.",
+    "highlights": ["SDET Engineering", "Playwright & Cypress", "API Automation", "Performance Testing", "Release Quality"],
+    "matchRule": {
+      "categories": ["Quality Assurance", "Quality Assurance & Testing"]
+    },
+    "directoryQuery": "?category=Quality+Assurance",
+    "relatedSlugs": ["software-companies", "cloud-devops", "fresher-opportunities"]
+  }
+]

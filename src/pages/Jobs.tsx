@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
 import { FilterPanel } from '../components/FilterPanel';
 import { JobList } from '../components/JobList';
@@ -21,16 +21,19 @@ import {
   resolveCountryStateChange,
 } from '../utils/locationUtils';
 import { usePageSeo } from '../hooks/usePageSeo';
+import seoRoutes from '../data/seoRoutes.json';
 
 export function Jobs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  const hasQueryParams = searchParams.toString().length > 0;
+
   usePageSeo({
-    title: 'Explore Opportunities — Opportunity Finder',
-    description:
-      'Search and filter active opportunities from verified companies with direct corporate application links.',
+    title: seoRoutes.jobs.title,
+    description: seoRoutes.jobs.description,
     canonicalPath: '/jobs',
+    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
   });
 
   const filterOptions = useMemo(() => getUniqueFilterOptions(ALL_JOBS), []);
@@ -156,7 +159,11 @@ export function Jobs() {
           Explore Opportunities
         </h1>
         <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[60ch] leading-relaxed text-pretty">
-          Discover verified internships, fresher roles, and corporate positions. Click apply to go straight to official company ATS pages.
+          Preview structured opportunity cards and role filters. Records marked as <strong className="text-[#F1F0E9]">Sample</strong> are illustrative templates — browse our{' '}
+          <Link to="/companies" className="text-[#C7FF43] underline hover:text-[#D4FF6B]">
+            Verified Company Directory
+          </Link>{' '}
+          for live official corporate career portals.
         </p>
 
         {/* Quick Filter Bar without emojis */}

@@ -177,12 +177,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={LEFT_FLANK_COMPANIES[0].name} logoUrl={LEFT_FLANK_COMPANIES[0].logoUrl} size="sm" />
+          <CompanyBadge company={LEFT_FLANK_COMPANIES[0].name} logoUrl={LEFT_FLANK_COMPANIES[0].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {LEFT_FLANK_COMPANIES[0].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">
@@ -209,12 +209,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={LEFT_FLANK_COMPANIES[1].name} logoUrl={LEFT_FLANK_COMPANIES[1].logoUrl} size="sm" />
+          <CompanyBadge company={LEFT_FLANK_COMPANIES[1].name} logoUrl={LEFT_FLANK_COMPANIES[1].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {LEFT_FLANK_COMPANIES[1].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">
@@ -241,12 +241,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={LEFT_FLANK_COMPANIES[2].name} logoUrl={LEFT_FLANK_COMPANIES[2].logoUrl} size="sm" />
+          <CompanyBadge company={LEFT_FLANK_COMPANIES[2].name} logoUrl={LEFT_FLANK_COMPANIES[2].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {LEFT_FLANK_COMPANIES[2].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">
@@ -278,12 +278,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -left-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={RIGHT_FLANK_COMPANIES[0].name} logoUrl={RIGHT_FLANK_COMPANIES[0].logoUrl} size="sm" />
+          <CompanyBadge company={RIGHT_FLANK_COMPANIES[0].name} logoUrl={RIGHT_FLANK_COMPANIES[0].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {RIGHT_FLANK_COMPANIES[0].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">
@@ -310,12 +310,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -left-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={RIGHT_FLANK_COMPANIES[1].name} logoUrl={RIGHT_FLANK_COMPANIES[1].logoUrl} size="sm" />
+          <CompanyBadge company={RIGHT_FLANK_COMPANIES[1].name} logoUrl={RIGHT_FLANK_COMPANIES[1].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {RIGHT_FLANK_COMPANIES[1].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">
@@ -342,12 +342,12 @@ export function Hero() {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div className="pointer-events-none absolute -left-6 -bottom-6 h-20 w-20 rounded-full bg-[#C7FF43]/0 blur-xl transition-all duration-300 group-hover:bg-[#C7FF43]/15" />
-          <CompanyBadge company={RIGHT_FLANK_COMPANIES[2].name} logoUrl={RIGHT_FLANK_COMPANIES[2].logoUrl} size="sm" />
+          <CompanyBadge company={RIGHT_FLANK_COMPANIES[2].name} logoUrl={RIGHT_FLANK_COMPANIES[2].logoUrl} size="sm" priority />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
                 {RIGHT_FLANK_COMPANIES[2].name}
-              </h3>
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#85877D] transition-transform duration-200 group-hover:text-[#C7FF43] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
             <span className="font-mono text-[10.5px] font-bold text-[#C7FF43] block mt-0.5 truncate tracking-tight">

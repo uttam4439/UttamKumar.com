@@ -57,9 +57,9 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Discovery
-            </h4>
+            </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
                 <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
@@ -67,12 +67,17 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/companies?category=Internships" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/categories" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                  Career Categories
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories/internships" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Internships
                 </Link>
               </li>
               <li>
-                <Link to="/companies?workMode=Remote" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/categories/remote-opportunities" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Remote Companies
                 </Link>
               </li>
@@ -81,9 +86,9 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Project &amp; Community
-            </h4>
+            </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
                 <Link to="/about" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
@@ -91,7 +96,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/contact?type=submit" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" state={{ type: 'submit' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Submit an Opportunity
                 </Link>
               </li>
@@ -101,7 +106,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/contact?type=report" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" state={{ type: 'report' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
                   Report Broken Link
                 </Link>
               </li>
@@ -121,9 +126,9 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h4 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
               Curator
-            </h4>
+            </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
               <li>
                 <a

@@ -31,14 +31,18 @@ export function CompanyDetails() {
     }
   };
 
+  const locStr = company?.locations?.slice(0, 3).join(', ') || 'India & Global';
+  const companyDesc = company
+    ? `Direct official career portal and verification details for ${company.name} (${locStr}). ${company.famousFor || company.description || 'Apply directly on the official employer portal.'}`
+    : 'The requested company ID could not be located in our verified directory.';
+
   usePageSeo({
     title: company
-      ? `${company.name} Careers & Opportunities — Opportunity Finder`
+      ? `${company.name} Careers & Official Career Portal — Opportunity Finder`
       : 'Company Not Found — Opportunity Finder',
-    description: company
-      ? `Official verified career opportunities and direct job application portal for ${company.name} (${company.industry}).`
-      : 'The requested company ID could not be located in our verified directory.',
+    description: companyDesc.slice(0, 160),
     canonicalPath: company ? `/companies/${company.id}` : '/companies',
+    robots: company ? 'index, follow' : 'noindex, follow',
   });
 
   useEffect(() => {
@@ -146,6 +150,17 @@ export function CompanyDetails() {
             <span className="text-center font-mono text-[10px] text-[#85877D]">
               Direct to official corporate portal
             </span>
+            <Link
+              to="/contact"
+              state={{
+                type: 'report',
+                companyName: company.name,
+                officialUrl: company.careersUrl,
+              }}
+              className="text-center font-mono text-[10px] text-[#85877D] underline decoration-[#2B2E27] hover:text-[#C7FF43] transition-colors"
+            >
+              Report broken or outdated link
+            </Link>
           </div>
         </div>
 
@@ -172,7 +187,7 @@ export function CompanyDetails() {
             <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3.5">
               <span className="flex items-center gap-1.5 font-mono text-[10px] text-[#85877D]">
                 <MapPin className="h-3.5 w-3.5 text-[#C7FF43]" />
-                Hiring Locations
+                Office &amp; Portal Regions
               </span>
               <p className="mt-1 font-mono text-xs font-semibold text-[#F1F0E9]">
                 {company.locations.join(' • ')}
@@ -289,10 +304,10 @@ export function CompanyDetails() {
             <div className="mt-4 rounded-sm border border-[#2B2E27] bg-[#111310] p-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between gap-6">
               <div>
                 <h3 className="font-display font-bold text-base text-[#F1F0E9]">
-                  Active Corporate Career Portal
+                  Official Corporate Career Portal
                 </h3>
                 <p className="mt-1 text-xs text-[#B1B3A9] max-w-xl leading-relaxed">
-                  Openings, internships, and graduate programs for {company.name} are updated continuously on their verified employer careers system. Follow the official link to view and apply directly.
+                  Opportunity Finder links directly to {company.name}&rsquo;s official careers portal rather than scraping unverified listings. Visit their verified portal to check whether current roles, internships, or graduate openings are available.
                 </p>
               </div>
 
@@ -316,9 +331,21 @@ export function CompanyDetails() {
           <ShieldCheck className="h-5 w-5 shrink-0 text-[#C7FF43] mt-0.5" />
           <div className="min-w-0 text-xs text-[#B1B3A9] leading-relaxed">
             <span className="font-bold text-[#F1F0E9] block font-mono">
-              Direct Official Application Guarantee
+              Discovery Directory Charter &amp; Link Integrity
             </span>
-            Opportunity Finder does not charge application fees, collect resumes, or act as an intermediary. When you click &ldquo;Explore Official Career Portal&rdquo;, you are redirected directly to {company.name}&rsquo;s authentic corporate careers site.
+            Opportunity Finder is an independent discovery directory, not a recruitment agency. We do not charge application fees, collect resumes, or guarantee hiring availability. Clicking &ldquo;Explore Official Career Portal&rdquo; takes you straight to {company.name}&rsquo;s official careers domain (last checked {formatDisplayDate(company.lastVerified)}). Notice an outdated link?{' '}
+            <Link
+              to="/contact"
+              state={{
+                type: 'report',
+                companyName: company.name,
+                officialUrl: company.careersUrl,
+              }}
+              className="text-[#C7FF43] underline hover:text-[#D4FF6B]"
+            >
+              Report it here
+            </Link>
+            .
           </div>
         </div>
       </article>

@@ -6,9 +6,10 @@ interface CompanyBadgeProps {
   company: string;
   logoUrl?: string;
   size?: 'sm' | 'md' | 'lg';
+  priority?: boolean;
 }
 
-export function CompanyBadge({ company, logoUrl, size = 'sm' }: CompanyBadgeProps) {
+export function CompanyBadge({ company, logoUrl, size = 'sm', priority = false }: CompanyBadgeProps) {
   const [imgError, setImgError] = useState(false);
 
   const initials = company
@@ -26,6 +27,9 @@ export function CompanyBadge({ company, logoUrl, size = 'sm' }: CompanyBadgeProp
       ? 'h-11 w-11 text-xs rounded-sm'
       : 'h-9 w-9 text-[11px] rounded-sm';
 
+  const pixelSize = size === 'lg' ? 56 : size === 'md' ? 44 : 36;
+  const loadingMode = priority ? 'eager' : 'lazy';
+
   // 1. First priority: Check embedded verified authentic PNG logo (data-URI)
   // This guarantees 100% reliable, zero-latency rendering across all base paths and environments.
   const embeddedPng = getCompanyPngLogo(logoUrl || '') || getCompanyPngLogo(company);
@@ -35,6 +39,10 @@ export function CompanyBadge({ company, logoUrl, size = 'sm' }: CompanyBadgeProp
       <img
         src={embeddedPng}
         alt={`${company} logo`}
+        width={pixelSize}
+        height={pixelSize}
+        loading={loadingMode}
+        decoding="async"
         className={`${sizeClass} shrink-0 border border-[#2B2E27] bg-[#181A16] object-contain p-0.5`}
       />
     );
@@ -60,6 +68,10 @@ export function CompanyBadge({ company, logoUrl, size = 'sm' }: CompanyBadgeProp
       <img
         src={resolvedSrc}
         alt={`${company} logo`}
+        width={pixelSize}
+        height={pixelSize}
+        loading={loadingMode}
+        decoding="async"
         onError={() => setImgError(true)}
         className={`${sizeClass} shrink-0 border border-[#2B2E27] bg-[#181A16] object-contain p-0.5`}
       />

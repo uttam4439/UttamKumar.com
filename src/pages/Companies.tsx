@@ -31,6 +31,7 @@ import {
   resolveCountryStateChange,
 } from '../utils/locationUtils';
 import { usePageSeo } from '../hooks/usePageSeo';
+import seoRoutes from '../data/seoRoutes.json';
 
 const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description: string }> = {
   'Software Development': {
@@ -119,11 +120,13 @@ export function Companies() {
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
 
+  const hasQueryParams = searchParams.toString().length > 0;
+
   usePageSeo({
-    title: 'Company Career Directory — Opportunity Finder',
-    description:
-      `Explore ${ALL_COMPANIES.length}+ verified companies hiring across India and globally. Direct official application links for tech, finance, design, and product.`,
+    title: seoRoutes.companies.title,
+    description: seoRoutes.companies.description,
     canonicalPath: '/companies',
+    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
   });
 
   const filterOptions = useMemo(() => getUniqueCompanyFilters(ALL_COMPANIES), []);
@@ -518,6 +521,7 @@ export function Companies() {
 
       {/* Directory Listings Content Area (Full-Width, 3-4 Cards Per Line) */}
       <div className="mt-8">
+        <h2 className="sr-only">Verified Company Career Portals Directory</h2>
         {/* Header Summary, View Switcher & Active Chips */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

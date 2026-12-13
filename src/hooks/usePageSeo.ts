@@ -4,28 +4,42 @@ export interface PageSeoOptions {
   title: string;
   description?: string;
   canonicalPath?: string;
+  robots?: string;
+  ogImage?: string;
 }
 
 const SITE_ORIGIN = 'https://uttam4439.github.io/UttamKumar.com';
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+
+function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string): void {
+  let tag = document.querySelector<HTMLMetaElement>(`meta[${attrName}="${attrValue}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
 
 /**
  * Technical SEO Hook
- * Synchronizes document.title, canonical URL, and meta tags for single-page routing.
+ * Synchronizes document.title, robots directive, canonical URL, and Open Graph / Twitter tags
+ * across SPA route changes without diverging from statically prerendered HTML metadata.
  */
-export function usePageSeo({ title, description, canonicalPath = '/' }: PageSeoOptions): void {
+export function usePageSeo({
+  title,
+  description,
+  canonicalPath = '/',
+  robots = 'index, follow',
+  ogImage = DEFAULT_OG_IMAGE,
+}: PageSeoOptions): void {
   useEffect(() => {
-    // 1. Update Document Title
     document.title = title;
 
-    // 2. Compute canonical URL
-    const cleanPath = canonicalPath.startsWith('/')
-      ? canonicalPath === '/'
-        ? '/'
-        : canonicalPath
-      : `/${canonicalPath}`;
+    const normalized = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
+    const cleanPath = normalized.startsWith('/') ? normalized : `/${normalized}`;
     const canonicalUrl = `${SITE_ORIGIN}${cleanPath}`;
 
-    // 3. Update or inject Canonical <link rel="canonical">
     let canonicalTag = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalTag) {
       canonicalTag = document.createElement('link');
@@ -34,35 +48,20 @@ export function usePageSeo({ title, description, canonicalPath = '/' }: PageSeoO
     }
     canonicalTag.setAttribute('href', canonicalUrl);
 
-    // 4. Update Meta Description and OpenGraph / Twitter tags
+    upsertMeta('name', 'robots', robots);
+
     if (description) {
-      let descTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-      if (!descTag) {
-        descTag = document.createElement('meta');
-        descTag.setAttribute('name', 'description');
-        document.head.appendChild(descTag);
-      }
-      descTag.setAttribute('content', description);
-
-      let ogDescTag = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-      if (ogDescTag) {
-        ogDescTag.setAttribute('content', description);
-      }
-
-      let twitterDescTag = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
-      if (twitterDescTag) {
-        twitterDescTag.setAttribute('content', description);
-      }
+      upsertMeta('name', 'description', description);
+      upsertMeta('property', 'og:description', description);
+      upsertMeta('name', 'twitter:description', description);
     }
 
-    // 5. Update OpenGraph & Twitter Title and URL
-    let ogTitleTag = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    if (ogTitleTag) ogTitleTag.setAttribute('content', title);
+    upsertMeta('property', 'og:title', title);
+    upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:image', ogImage);
 
-    let twitterTitleTag = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
-    if (twitterTitleTag) twitterTitleTag.setAttribute('content', title);
-
-    let ogUrlTag = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrlTag) ogUrlTag.setAttribute('content', canonicalUrl);
-  }, [title, description, canonicalPath]);
+    upsertMeta('name', 'twitter:title', title);
+    upsertMeta('name', 'twitter:url', canonicalUrl);
+    upsertMeta('name', 'twitter:image', ogImage);
+  }, [title, description, canonicalPath, robots, ogImage]);
 }

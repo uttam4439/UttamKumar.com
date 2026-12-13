@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -17,8 +17,15 @@ import { isValidHttpUrl } from '../utils/jobValidation';
 import { submitOpportunity, type SubmissionResponse } from '../services/submissionService';
 import { SelectDropdown } from '../components/SelectDropdown';
 import { usePageSeo } from '../hooks/usePageSeo';
+import seoRoutes from '../data/seoRoutes.json';
 
 type SubmissionType = 'submit' | 'report' | 'feedback';
+
+interface ContactLocationState {
+  type?: SubmissionType;
+  companyName?: string;
+  officialUrl?: string;
+}
 
 interface FormData {
   fullName: string;
@@ -40,6 +47,7 @@ const INITIAL_FORM: FormData = {
 
 export function Contact() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -47,19 +55,31 @@ export function Contact() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<SubmissionResponse | null>(null);
 
+  const hasQueryParams = Boolean(location.search);
+
   usePageSeo({
-    title: 'Submit an Opportunity & Contact — Opportunity Finder',
-    description:
-      'Submit official company career pages, suggest new employers for verification, or report broken links.',
+    title: seoRoutes.contact.title,
+    description: seoRoutes.contact.description,
     canonicalPath: '/contact',
+    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
   });
 
   useEffect(() => {
-    const typeParam = searchParams.get('type');
-    if (typeParam === 'submit' || typeParam === 'report' || typeParam === 'feedback') {
-      setFormData((prev) => ({ ...prev, type: typeParam as SubmissionType }));
-    }
-  }, [searchParams]);
+    const state = (location.state as ContactLocationState | null) ?? null;
+    const typeParam = searchParams.get('type') ?? state?.type;
+    const companyParam = searchParams.get('company') ?? state?.companyName;
+    const urlParam = searchParams.get('url') ?? state?.officialUrl;
+
+    setFormData((prev) => ({
+      ...prev,
+      type:
+        typeParam === 'submit' || typeParam === 'report' || typeParam === 'feedback'
+          ? typeParam
+          : prev.type,
+      companyName: companyParam ?? prev.companyName,
+      officialUrl: urlParam ?? prev.officialUrl,
+    }));
+  }, [searchParams, location.state]);
 
   const validate = (): boolean => {
     const errs: Partial<Record<keyof FormData, string>> = {};

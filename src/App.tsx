@@ -1,15 +1,29 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { About } from './pages/About';
-import { Categories } from './pages/Categories';
-import { Companies } from './pages/Companies';
-import { CompanyDetails } from './pages/CompanyDetails';
-import { Contact } from './pages/Contact';
 import { Home } from './pages/Home';
-import { JobDetails } from './pages/JobDetails';
-import { Jobs } from './pages/Jobs';
-import { NotFound } from './pages/NotFound';
+
+const Companies = lazy(() => import('./pages/Companies').then((m) => ({ default: m.Companies })));
+const CompanyDetails = lazy(() => import('./pages/CompanyDetails'));
+const Categories = lazy(() => import('./pages/Categories').then((m) => ({ default: m.Categories })));
+const CategoryLanding = lazy(() => import('./pages/CategoryLanding'));
+const Jobs = lazy(() => import('./pages/Jobs').then((m) => ({ default: m.Jobs })));
+const JobDetails = lazy(() => import('./pages/JobDetails').then((m) => ({ default: m.JobDetails })));
+const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
+const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#85877D]"
+      aria-live="polite"
+    >
+      Loading directory view...
+    </div>
+  );
+}
 
 export function App() {
   return (
@@ -25,17 +39,20 @@ export function App() {
         <Navbar />
 
         <main id="main-content" className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/jobs/:id" element={<JobDetails />} />
-            <Route path="/companies" element={<Companies />} />
-            <Route path="/companies/:id" element={<CompanyDetails />} />
-            <Route path="/categories" element={<Categories />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/jobs" element={<Jobs />} />
+              <Route path="/jobs/:id" element={<JobDetails />} />
+              <Route path="/companies" element={<Companies />} />
+              <Route path="/companies/:id" element={<CompanyDetails />} />
+              <Route path="/categories" element={<Categories />} />
+              <Route path="/categories/:slug" element={<CategoryLanding />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
 
         <Footer />

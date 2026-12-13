@@ -23,7 +23,7 @@ export function PopularCompanies() {
               Popular Companies to Explore
             </h2>
             <p className="mt-2.5 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[54ch] leading-relaxed text-pretty">
-              Explore leading technology companies and enterprise employers hiring across India and globally.
+              Explore leading technology companies and enterprise employers with verified official career portals across India and globally.
             </p>
           </div>
 

@@ -28,6 +28,7 @@ function githubPagesSpaFallbackPlugin(): Plugin {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, follow" />
     <title>Redirecting — Opportunity Finder</title>
     <script>
       (function () {
@@ -63,4 +64,23 @@ if (!rawBase || rawBase === '/') {
 export default defineConfig({
   base: rawBase,
   plugins: [react(), tailwindcss(), githubPagesSpaFallbackPlugin()],
+  build: {
+    chunkSizeWarningLimit: 650,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
+              return 'vendor-react';
+            }
+          }
+          if (id.includes('src/data/companies.json')) {
+            return 'companies-data';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

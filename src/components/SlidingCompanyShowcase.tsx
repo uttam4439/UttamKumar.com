@@ -163,7 +163,7 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
                   className="group w-[232px] min-[375px]:w-[250px] sm:w-[272px] shrink-0 flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C7FF43] hover:bg-[#20231D]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
+                    <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" priority />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1.5">
                         <h4 className="font-display text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">

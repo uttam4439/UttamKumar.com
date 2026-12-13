@@ -5,13 +5,13 @@ import { PopularCompanies } from '../components/PopularCompanies';
 import { RecentlyAddedCompanies } from '../components/RecentlyAddedCompanies';
 import { BrandStatement } from '../components/BrandStatement';
 import { ALL_COMPANIES } from '../data/companiesRepository';
+import seoRoutes from '../data/seoRoutes.json';
 import { usePageSeo } from '../hooks/usePageSeo';
 
 export function Home() {
   usePageSeo({
-    title: 'Opportunity Finder — Pay ₹ 0 To Get A Job | I Find Opportunities. You Just Apply.',
-    description:
-      'Discover 150+ verified enterprise and startup employer career portals. Apply directly with zero application fees and no intermediaries.',
+    title: seoRoutes.home.title,
+    description: seoRoutes.home.description,
     canonicalPath: '/',
   });
 
@@ -29,7 +29,7 @@ export function Home() {
             </span>
             <span className="text-[#85877D]/60 hidden sm:inline" aria-hidden="true">/</span>
             <span className="text-[#B1B3A9]">
-              {ALL_COMPANIES.length} Verified Employers Indexed across Tech, Product, IT &amp; Finance
+              {ALL_COMPANIES.length} Verified Corporate Career Portals Indexed across Tech, Product, IT &amp; Finance
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t border-[#2B2E27]/60 md:border-t-0">

@@ -1,0 +1,32 @@
+{
+  "home": {
+    "path": "/",
+    "title": "Opportunity Finder — 0 ₹ To Get A Job | Verified Company Career Portals",
+    "description": "Discover 740+ verified company career portals across India and globally. Explore software, mobile, startup, design, finance, and internship portals with zero application fees."
+  },
+  "companies": {
+    "path": "/companies",
+    "title": "Verified Company Career Directory (India & Global) — Opportunity Finder",
+    "description": "Search and filter 740+ verified enterprise, startup, software, finance, and design employers. Access direct official company career portals with zero middlemen."
+  },
+  "categories": {
+    "path": "/categories",
+    "title": "Career Categories & Verified Employer Hubs — Opportunity Finder",
+    "description": "Browse curated career categories including software companies, startups, mobile app development, animation, UI/UX design, finance, internships, and remote opportunities."
+  },
+  "jobs": {
+    "path": "/jobs",
+    "title": "Sample Opportunities & Direct Portal Guide — Opportunity Finder",
+    "description": "Browse illustrative opportunity cards and filter examples alongside verified corporate career portals with direct official employer application links."
+  },
+  "about": {
+    "path": "/about",
+    "title": "About Opportunity Finder — Open Career Discovery & Zero-Fee Charter",
+    "description": "Learn how Opportunity Finder operates as an independent discovery directory linking candidates straight to official company career pages without middleman fees or resume harvesting."
+  },
+  "contact": {
+    "path": "/contact",
+    "title": "Submit an Official Career Page & Contact — Opportunity Finder",
+    "description": "Submit an official company career portal for verification, report broken or outdated employer links, or share feedback with Opportunity Finder."
+  }
+}

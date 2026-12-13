@@ -73,7 +73,8 @@ export function Navbar() {
             </button>
 
             <Link
-              to="/contact?type=submit"
+              to="/contact"
+              state={{ type: 'submit' }}
               className="hidden items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-2 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 whitespace-nowrap sm:inline-flex"
             >
               <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -127,7 +128,8 @@ export function Navbar() {
 
               <div className="pt-3 mt-2 border-t border-[#2B2E27] sm:hidden">
                 <Link
-                  to="/contact?type=submit"
+                  to="/contact"
+                  state={{ type: 'submit' }}
                   onClick={() => setMobileOpen(false)}
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-3 font-mono text-xs font-bold text-[#111310] whitespace-nowrap active:scale-95"
                 >
@@ -145,7 +147,8 @@ export function Navbar() {
         <div className="sm:hidden border-b border-[#2B2E27] bg-[#151713]">
           <div className="mx-auto max-w-7xl px-4 py-2.5">
             <Link
-              to="/contact?type=submit"
+              to="/contact"
+              state={{ type: 'submit' }}
               onClick={() => setMobileOpen(false)}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-2.5 font-mono text-xs font-bold text-[#111310] shadow-sm whitespace-nowrap active:scale-[0.99] transition-transform"
             >
