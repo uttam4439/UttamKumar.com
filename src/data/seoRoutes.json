@@ -28,5 +28,10 @@
     "path": "/contact",
     "title": "Submit an Official Career Page & Contact — Opportunity Finder",
     "description": "Submit an official company career portal for verification, report broken or outdated employer links, or share feedback with Opportunity Finder."
+  },
+  "careerGuard": {
+    "path": "/career-guard",
+    "title": "CareerGuard — Job Scam Detection & Official URL Verification | Opportunity Finder",
+    "description": "Check suspicious job offers, internships, upfront fee demands, and recruitment links with CareerGuard by Opportunity Finder. Privacy-first assessment and domain check."
   }
 }

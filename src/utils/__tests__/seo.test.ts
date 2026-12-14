@@ -56,6 +56,7 @@ describe('Technical SEO & Search Console Audit', () => {
       `${BASE_URL}/`,
       `${BASE_URL}/companies`,
       `${BASE_URL}/categories`,
+      `${BASE_URL}/career-guard`,
       `${BASE_URL}/jobs`,
       `${BASE_URL}/about`,
       `${BASE_URL}/contact`,
@@ -87,7 +88,7 @@ describe('Technical SEO & Search Console Audit', () => {
     }
 
     const locMatches = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
-    expect(locMatches.length).toBe(6 + publishedCategories.length + ALL_COMPANIES.length);
+    expect(locMatches.length).toBe(7 + publishedCategories.length + ALL_COMPANIES.length);
   });
 
   it('avoids crawlable query-parameter contact links in navigation components', () => {

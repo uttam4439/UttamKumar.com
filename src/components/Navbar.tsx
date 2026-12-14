@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu, PlusCircle, Search, X } from 'lucide-react';
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Companies', to: '/companies' },
+  { label: 'CareerGuard', to: '/career-guard' },
   { label: 'About Us', to: '/about' },
 ];
 
@@ -28,24 +29,24 @@ export function Navbar() {
               OF
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors truncate">
+              <span className="font-display text-sm lg:text-base font-bold tracking-tight text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors whitespace-nowrap">
                 Opportunity Finder
               </span>
-              <span className="editorial-tag text-[9px] text-[#85877D] hidden lg:block normal-case tracking-normal">
+              <span className="editorial-tag text-[9px] text-[#85877D] hidden xl:block normal-case tracking-normal">
                 I find opportunities. You just apply.
               </span>
             </div>
           </Link>
 
           {/* Center Navigation Links */}
-          <nav className="hidden items-center gap-5 lg:gap-7 md:flex" aria-label="Primary Navigation">
+          <nav className="hidden items-center gap-4 lg:gap-7 md:flex shrink-0" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.label}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `text-xs font-medium tracking-wide transition-colors ${
+                  `text-xs font-medium tracking-wide transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#C7FF43] font-bold border-b-2 border-[#C7FF43] pb-1'
                       : 'text-[#B1B3A9] hover:text-[#F1F0E9] pb-1'
@@ -75,7 +76,7 @@ export function Navbar() {
             <Link
               to="/contact"
               state={{ type: 'submit' }}
-              className="hidden items-center gap-1.5 rounded-sm bg-[#C7FF43] px-3.5 py-2 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 whitespace-nowrap sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-sm bg-[#C7FF43] px-2.5 lg:px-3.5 py-2 font-mono text-[11px] lg:text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 whitespace-nowrap sm:inline-flex"
             >
               <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Submit an Opportunity</span>

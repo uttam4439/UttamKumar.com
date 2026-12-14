@@ -179,3 +179,62 @@ CREATE POLICY "Only admins can view and manage submissions"
     TO authenticated
     USING (auth.jwt() ->> 'role' = 'service_role' OR auth.jwt() ->> 'email' LIKE '%@uttamkumar.com')
     WITH CHECK (auth.jwt() ->> 'role' = 'service_role' OR auth.jwt() ->> 'email' LIKE '%@uttamkumar.com');
+
+-- ------------------------------------------------------------------------------
+-- 6. CAREERGUARD SECURITY ASSESSMENT TABLES (See migrations/20261214_career_guard.sql)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.career_guard_assessments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    opportunity_type TEXT NOT NULL,
+    company_name TEXT,
+    source TEXT,
+    questionnaire_answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+    submitted_url TEXT NOT NULL,
+    normalized_domain TEXT,
+    risk_level TEXT NOT NULL CHECK (
+        risk_level IN (
+            'Lower Risk – Verified Source',
+            'Caution – Needs Verification',
+            'High Risk – Suspicious Activity'
+        )
+    ),
+    assessment_status TEXT NOT NULL DEFAULT 'completed' CHECK (
+        assessment_status IN ('completed', 'partial_verification', 'failed_url')
+    ),
+    expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.career_guard_scan_results (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    assessment_id UUID NOT NULL REFERENCES public.career_guard_assessments(id) ON DELETE CASCADE,
+    domain_check JSONB NOT NULL DEFAULT '{}'::jsonb,
+    reputation_check JSONB NOT NULL DEFAULT '{}'::jsonb,
+    redirect_check JSONB NOT NULL DEFAULT '{}'::jsonb,
+    official_domain_match JSONB NOT NULL DEFAULT '{}'::jsonb,
+    technical_findings JSONB NOT NULL DEFAULT '[]'::jsonb,
+    scanned_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.career_guard_reports (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    assessment_id UUID REFERENCES public.career_guard_assessments(id) ON DELETE SET NULL,
+    report_category TEXT NOT NULL CHECK (
+        report_category IN (
+            'phishing_impersonation',
+            'upfront_payment_demand',
+            'credential_harvesting',
+            'broken_or_suspicious_redirect',
+            'other'
+        )
+    ),
+    description TEXT NOT NULL CHECK (char_length(description) <= 1500),
+    evidence_reference TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'reviewed', 'confirmed', 'dismissed')),
+    expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '90 days'),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.career_guard_assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.career_guard_scan_results ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.career_guard_reports ENABLE ROW LEVEL SECURITY;

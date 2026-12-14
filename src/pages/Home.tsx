@@ -3,6 +3,7 @@ import { HowItWorks } from '../components/HowItWorks';
 import { TrustTransparency } from '../components/TrustTransparency';
 import { PopularCompanies } from '../components/PopularCompanies';
 import { RecentlyAddedCompanies } from '../components/RecentlyAddedCompanies';
+import { CareerGuardSection } from '../components/CareerGuardSection';
 import { BrandStatement } from '../components/BrandStatement';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import seoRoutes from '../data/seoRoutes.json';
@@ -51,6 +52,9 @@ export function Home() {
 
       {/* 6. Recently Added: "FRESH ON THE RADAR." */}
       <RecentlyAddedCompanies />
+
+      {/* 6b. CareerGuard Scam Detection & URL Verification */}
+      <CareerGuardSection />
 
       {/* 7. Brand Manifesto: "I FIND OPPORTUNITIES. YOU JUST APPLY." */}
       <BrandStatement />

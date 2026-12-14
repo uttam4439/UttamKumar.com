@@ -41,6 +41,7 @@ const staticPages = [
   { path: '', priority: '1.0', changefreq: 'daily', lastmod: TODAY },
   { path: '/companies', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/categories', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
+  { path: '/career-guard', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
   { path: '/jobs', priority: '0.7', changefreq: 'weekly', lastmod: TODAY },
   { path: '/about', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },
   { path: '/contact', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },

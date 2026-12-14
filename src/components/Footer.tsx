@@ -81,6 +81,11 @@ export function Footer() {
                   Remote Companies
                 </Link>
               </li>
+              <li>
+                <Link to="/career-guard" className="inline-block py-1.5 sm:py-0.5 text-[#C7FF43] hover:underline transition-colors">
+                  CareerGuard Scam Check
+                </Link>
+              </li>
             </ul>
           </div>
 

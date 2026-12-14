@@ -111,6 +111,20 @@ const routes = [
       description: seoRoutes.contact.description,
     },
   },
+  {
+    route: '/career-guard',
+    title: seoRoutes.careerGuard.title,
+    description: seoRoutes.careerGuard.description,
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'CareerGuard by Opportunity Finder',
+      applicationCategory: 'SecurityApplication',
+      operatingSystem: 'All',
+      url: `${BASE_URL}/career-guard`,
+      description: seoRoutes.careerGuard.description,
+    },
+  },
 ];
 
 // Add published non-thin Category SEO hub pages

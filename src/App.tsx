@@ -12,6 +12,7 @@ const Jobs = lazy(() => import('./pages/Jobs').then((m) => ({ default: m.Jobs })
 const JobDetails = lazy(() => import('./pages/JobDetails').then((m) => ({ default: m.JobDetails })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+const CareerGuard = lazy(() => import('./pages/CareerGuard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function RouteLoadingFallback() {
@@ -50,6 +51,7 @@ export function App() {
               <Route path="/categories/:slug" element={<CategoryLanding />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/career-guard" element={<CareerGuard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
