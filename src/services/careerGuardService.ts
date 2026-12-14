@@ -7,43 +7,70 @@ import type {
 } from '../types/careerGuard';
 import { buildCareerGuardAssessment } from '../utils/careerGuardEngine';
 import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
-import { getSupabaseStatus } from './supabaseClient';
+import {
+  getCachedQuery,
+  getSupabaseStatus,
+  invalidateQueryCache,
+  invokeEdgeFunction,
+  setCachedQuery,
+} from './supabaseClient';
 
-function resolveCareerGuardVerifyEndpoint(): string | null {
-  if (typeof import.meta !== 'undefined' && import.meta.env?.VITEST && !import.meta.env.VITE_TEST_LIVE_NETWORK) {
-    return null;
-  }
+const inFlightVerifications = new Map<string, Promise<CareerGuardAssessmentReport>>();
+export const CAREER_GUARD_DRAFT_KEY = 'of_careerguard_draft';
+export const CAREER_GUARD_RECEIPT_KEY = 'of_careerguard_last_receipt';
 
-  const customEndpoint = (import.meta.env?.VITE_CAREER_GUARD_API_URL || '').trim();
-  if (customEndpoint && customEndpoint.startsWith('http')) {
-    return customEndpoint;
-  }
-
-  const sb = getSupabaseStatus();
-  if (sb.isConfigured && sb.url) {
-    return `${sb.url.replace(/\/+$/, '')}/functions/v1/career-guard-verify`;
-  }
-
-  return null;
+export interface SavedAssessmentReceipt {
+  assessmentId: string;
+  accessToken: string;
+  savedAt: string;
 }
 
-function resolveCareerGuardReportEndpoint(): string | null {
-  if (typeof import.meta !== 'undefined' && import.meta.env?.VITEST && !import.meta.env.VITE_TEST_LIVE_NETWORK) {
+export function saveAssessmentReceipt(assessmentId: string, accessToken: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const receipt: SavedAssessmentReceipt = {
+      assessmentId,
+      accessToken,
+      savedAt: new Date().toISOString(),
+    };
+    window.sessionStorage.setItem(CAREER_GUARD_RECEIPT_KEY, JSON.stringify(receipt));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getLastAssessmentReceipt(): SavedAssessmentReceipt | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(CAREER_GUARD_RECEIPT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedAssessmentReceipt>;
+    if (parsed.assessmentId && parsed.accessToken) {
+      return parsed as SavedAssessmentReceipt;
+    }
+    return null;
+  } catch {
     return null;
   }
+}
 
-  const sb = getSupabaseStatus();
-  if (sb.isConfigured && sb.url) {
-    return `${sb.url.replace(/\/+$/, '')}/functions/v1/career-guard-report`;
+export function clearCareerGuardClientState(): void {
+  invalidateQueryCache();
+  inFlightVerifications.clear();
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(CAREER_GUARD_DRAFT_KEY);
+    window.sessionStorage.removeItem(CAREER_GUARD_RECEIPT_KEY);
+    window.localStorage.removeItem('of_pending_submissions');
+  } catch {
+    // ignore
   }
-
-  return null;
 }
 
 /**
  * Strips free-text notes before sending structured telemetry to the backend so no accidental user PII leaves the browser.
  */
-function sanitizeAnswersForTelemetry(answers: CareerGuardAnswers) {
+export function sanitizeAnswersForTelemetry(answers: CareerGuardAnswers) {
   return {
     opportunityType: answers.opportunityType || null,
     discoverySource: answers.discoverySource || null,
@@ -67,10 +94,6 @@ export async function runCareerGuardVerification(
   answers: CareerGuardAnswers,
   options?: { fetchImpl?: typeof fetch; timeoutMs?: number }
 ): Promise<CareerGuardAssessmentReport> {
-  const fetchFn = options?.fetchImpl ?? fetch;
-  const timeoutMs = options?.timeoutMs ?? 6500;
-
-  // Validate URL strictly client-side first (never send malformed or private/localhost URLs)
   const syntaxCheck = validateExternalUrlSyntax(answers.submittedUrl);
   const preliminaryReport = buildCareerGuardAssessment(answers, ALL_COMPANIES, null);
 
@@ -78,58 +101,89 @@ export async function runCareerGuardVerification(
     return preliminaryReport;
   }
 
-  const endpoint = resolveCareerGuardVerifyEndpoint();
-  if (!endpoint) {
-    // Transparently return report with server checks marked unavailable
-    return preliminaryReport;
+  const sanitized = sanitizeAnswersForTelemetry(answers);
+  const requestSignature = JSON.stringify({
+    url: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
+    officialUrl: answers.officialWebsiteUrl?.trim() || '',
+    companyName: answers.companyName?.trim() || '',
+    sanitized,
+  });
+
+  // Deduplicate identical concurrent submission clicks (skipped if custom fetchImpl injected in tests)
+  if (!options?.fetchImpl && inFlightVerifications.has(requestSignature)) {
+    return inFlightVerifications.get(requestSignature)!;
   }
 
-  const anonKey = (import.meta.env?.VITE_SUPABASE_ANON_KEY || '').trim();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  let serverResponse: ServerVerificationResponse | null = null;
-  try {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    if (anonKey) {
-      headers.apikey = anonKey;
-      headers.Authorization = `Bearer ${anonKey}`;
+  const executeVerification = async (): Promise<CareerGuardAssessmentReport> => {
+    const sb = getSupabaseStatus();
+    if (!sb.isConfigured && !options?.fetchImpl) {
+      return preliminaryReport;
     }
 
-    const res = await fetchFn(endpoint, {
-      method: 'POST',
-      headers,
-      signal: controller.signal,
-      body: JSON.stringify({
-        submittedUrl: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
-        officialUrl: answers.officialWebsiteUrl?.trim() || '',
-        companyName: answers.companyName?.trim() || '',
-        opportunityType: answers.opportunityType || '',
-        source: answers.discoverySource || '',
-        clientRiskLevel: preliminaryReport.classification,
-        sanitizedAnswers: sanitizeAnswersForTelemetry(answers),
-      }),
-    });
+    const requestBody = {
+      submittedUrl: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
+      officialUrl: answers.officialWebsiteUrl?.trim() || '',
+      companyName: answers.companyName?.trim() || '',
+      opportunityType: answers.opportunityType || '',
+      source: answers.discoverySource || '',
+      clientRiskLevel: preliminaryReport.classification,
+      sanitizedAnswers: sanitized,
+    };
 
-    clearTimeout(timer);
-    if (res.ok) {
-      const json = (await res.json()) as ServerVerificationResponse;
-      if (json && json.serverVerified) {
-        serverResponse = json;
+    let serverResponse: ServerVerificationResponse | null = null;
+    let persistenceError: string | undefined;
+
+    if (options?.fetchImpl && !sb.isConfigured) {
+      // Test harness path with custom mock fetch
+      try {
+        const res = await options.fetchImpl('https://example.invalid/functions/v1/career-guard-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as ServerVerificationResponse;
+          if (json && json.serverVerified) serverResponse = json;
+        } else {
+          persistenceError = `Verification endpoint returned HTTP ${res.status}.`;
+        }
+      } catch (err) {
+        persistenceError = err instanceof Error ? err.message : 'Verification request failed.';
+      }
+    } else {
+      const { data, error } = await invokeEdgeFunction<ServerVerificationResponse>(
+        'career-guard-verify',
+        requestBody,
+        options
+      );
+      if (data && data.serverVerified) {
+        serverResponse = data;
+        if (data.assessmentId && data.accessToken) {
+          saveAssessmentReceipt(data.assessmentId, data.accessToken);
+        }
+        invalidateQueryCache('cg:');
+      } else if (error) {
+        persistenceError = error.message;
       }
     }
-  } catch {
-    clearTimeout(timer);
-    serverResponse = null;
+
+    return buildCareerGuardAssessment(answers, ALL_COMPANIES, serverResponse, persistenceError);
+  };
+
+  if (options?.fetchImpl) {
+    return executeVerification();
   }
 
-  return buildCareerGuardAssessment(answers, ALL_COMPANIES, serverResponse);
+  const promise = executeVerification().finally(() => {
+    inFlightVerifications.delete(requestSignature);
+  });
+  inFlightVerifications.set(requestSignature, promise);
+  return promise;
 }
 
 export interface CareerGuardReportSubmission {
   assessmentId?: string | null;
+  accessToken?: string | null;
   reportCategory: ReportCategory;
   description: string;
   evidenceReference?: string;
@@ -137,54 +191,132 @@ export interface CareerGuardReportSubmission {
 
 export async function submitCareerGuardReport(
   payload: CareerGuardReportSubmission
-): Promise<{ success: boolean; persisted: 'supabase' | 'local_queued'; reportId?: string; message: string }> {
+): Promise<{
+  success: boolean;
+  persisted: 'supabase' | 'local_queued' | 'failed';
+  reportId?: string;
+  message: string;
+}> {
   const cleanDescription = payload.description.trim().slice(0, 1500);
   if (!cleanDescription) {
     return {
       success: false,
-      persisted: 'local_queued',
+      persisted: 'failed',
       message: 'Please provide a brief description before submitting a report.',
     };
   }
 
-  const endpoint = resolveCareerGuardReportEndpoint();
-  const anonKey = (import.meta.env?.VITE_SUPABASE_ANON_KEY || '').trim();
-
-  if (endpoint && anonKey) {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
-        },
-        body: JSON.stringify({
-          assessmentId: payload.assessmentId ?? null,
-          reportCategory: payload.reportCategory,
-          description: cleanDescription,
-          evidenceReference: payload.evidenceReference?.trim().slice(0, 400) || null,
-        }),
-      });
-
-      if (res.ok) {
-        const json = await res.json();
-        return {
-          success: true,
-          persisted: 'supabase',
-          reportId: json.reportId,
-          message: 'Report submitted safely for directory review.',
-        };
-      }
-    } catch {
-      // Fall back cleanly below
-    }
+  const sb = getSupabaseStatus();
+  if (!sb.isConfigured) {
+    return {
+      success: false,
+      persisted: 'failed',
+      message: 'Supabase backend is not configured in this environment, so your report was not saved.',
+    };
   }
 
+  const { data, error } = await invokeEdgeFunction<{
+    success: boolean;
+    reportId: string;
+    status: string;
+    createdAt: string;
+  }>('career-guard-report', {
+    assessmentId: payload.assessmentId ?? null,
+    accessToken: payload.accessToken ?? null,
+    reportCategory: payload.reportCategory,
+    description: cleanDescription,
+    evidenceReference: payload.evidenceReference?.trim().slice(0, 400) || null,
+  });
+
+  if (error || !data?.success) {
+    return {
+      success: false,
+      persisted: 'failed',
+      message: error?.message || 'Failed to save report to Supabase. Please retry.',
+    };
+  }
+
+  invalidateQueryCache('cg:');
   return {
     success: true,
-    persisted: 'local_queued',
-    message:
-      'Report saved locally for your reference. You can also submit broken links directly via Contact without sharing sensitive data.',
+    persisted: 'supabase',
+    reportId: data.reportId,
+    message: `Report saved safely to Supabase (ID: ${data.reportId.slice(0, 8)}…).`,
   };
+}
+
+export interface CareerGuardHealthResult {
+  connected: boolean;
+  checkedAt?: string;
+  tables?: {
+    career_guard_assessments: number;
+    career_guard_scan_results: number;
+    career_guard_reports: number;
+  };
+  error?: string;
+}
+
+export async function fetchCareerGuardHealth(): Promise<CareerGuardHealthResult> {
+  const { data, error } = await invokeEdgeFunction<CareerGuardHealthResult>('career-guard-assessment', {
+    action: 'health',
+  });
+  if (error || !data) {
+    return {
+      connected: false,
+      error: error?.message || 'Unable to reach CareerGuard backend health endpoint.',
+    };
+  }
+  return data;
+}
+
+export interface RetrievedAssessmentPayload {
+  assessment: Record<string, unknown>;
+  scanResults: Array<Record<string, unknown>>;
+}
+
+export async function retrieveCareerGuardAssessment(
+  assessmentId: string,
+  accessToken: string
+): Promise<{ data: RetrievedAssessmentPayload | null; error: string | null }> {
+  const cacheKey = `cg:assessment:${assessmentId}`;
+  const cached = getCachedQuery<RetrievedAssessmentPayload>(cacheKey);
+  if (cached) {
+    return { data: cached, error: null };
+  }
+
+  const { data, error } = await invokeEdgeFunction<RetrievedAssessmentPayload>('career-guard-assessment', {
+    action: 'get',
+    assessmentId,
+    accessToken,
+  });
+
+  if (error || !data) {
+    return { data: null, error: error?.message || 'Failed to retrieve saved assessment.' };
+  }
+
+  setCachedQuery(cacheKey, data);
+  return { data, error: null };
+}
+
+export async function updateCareerGuardAssessment(
+  assessmentId: string,
+  accessToken: string,
+  patch: { companyName?: string; sanitizedAnswers?: Record<string, unknown> }
+): Promise<{ success: boolean; assessment?: Record<string, unknown>; error?: string }> {
+  const { data, error } = await invokeEdgeFunction<{
+    success: boolean;
+    assessment: Record<string, unknown>;
+  }>('career-guard-assessment', {
+    action: 'update',
+    assessmentId,
+    accessToken,
+    ...patch,
+  });
+
+  if (error || !data?.success) {
+    return { success: false, error: error?.message || 'Failed to update assessment.' };
+  }
+
+  invalidateQueryCache('cg:');
+  return { success: true, assessment: data.assessment };
 }

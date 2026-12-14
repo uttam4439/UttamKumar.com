@@ -1,27 +1,34 @@
 /**
  * Supabase Edge Function: career-guard-verify
  *
- * Security-hardened server-side URL inspection for CareerGuard by Opportunity Finder:
- * - Enforces HTTP/HTTPS only, rejects credentials-in-URL, blocks private/loopback/link-local IPs
- * - Resolves DNS A/AAAA before initial request AND before every manual redirect hop (DNS rebinding guard)
- * - Caps redirects (5 max), timeouts (5000ms), and response size (128 KB) without executing scripts
- * - Supports Google Web Risk v1 when GOOGLE_WEB_RISK_API_KEY secret is configured
- * - Falls back transparently to 'unavailable' for checks that cannot complete
- * - Enforces rate limiting per hashed client IP and persists non-PII telemetry to Supabase
+ * Security-hardened server-side URL verification + Postgres persistence:
+ * - Accepts modern Supabase publishable keys (apikey header) & validates against configured project keys
+ * - Enforces persistent Postgres + in-memory rate limiting using hashed IP (never stores raw IP)
+ * - Creates 'pending' assessment + scan records first, then updates to 'completed', 'failed', or 'inconclusive'
+ * - Returns capability accessToken (whose SHA-256 hash is persisted) so creators can retrieve only their own record
+ * - Enforces SSRF & DNS rebinding protection before initial fetch AND before every redirect hop (max 5 hops, 5s timeout, 128KB cap)
+ * - Supports Google Web Risk v1 when GOOGLE_WEB_RISK_API_KEY secret is set; reports unconfigured lookups as unavailable
  */
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, cache-control, pragma, expires',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 const REQUEST_TIMEOUT_MS = 5000;
 const MAX_REDIRECT_HOPS = 5;
 const MAX_BODY_BYTES = 128 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 15;
+const RATE_LIMIT_MAX_REQUESTS = 20;
 
 const SHORTENER_HOSTS = new Set([
   'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly',
@@ -46,13 +53,62 @@ const MULTI_PART_TLDS = new Set([
   'co.uk', 'org.uk', 'ac.uk', 'com.au', 'com.sg', 'co.jp', 'com.br',
 ]);
 
-const inMemoryLimiter = new Map<string, { count: number; windowStart: number }>();
-
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS, 'Content-Type': 'application/json' },
   });
+}
+
+function getAllowedPublicKeys(): Set<string> {
+  const keys = new Set<string>();
+  const legacyAnon = Deno.env.get('SUPABASE_ANON_KEY')?.trim();
+  if (legacyAnon) keys.add(legacyAnon);
+  const pubRaw = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
+  if (pubRaw) {
+    try {
+      const parsed = JSON.parse(pubRaw) as Record<string, string>;
+      for (const val of Object.values(parsed)) {
+        if (typeof val === 'string' && val.trim()) keys.add(val.trim());
+      }
+    } catch {
+      // ignore parse error
+    }
+  }
+  return keys;
+}
+
+function getAdminClient() {
+  const url = Deno.env.get('SUPABASE_URL')?.trim();
+  let secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim();
+  if (!secret) {
+    const secretRaw = Deno.env.get('SUPABASE_SECRET_KEYS');
+    if (secretRaw) {
+      try {
+        const parsed = JSON.parse(secretRaw) as Record<string, string>;
+        secret = parsed.default || Object.values(parsed)[0];
+      } catch {
+        // ignore
+      }
+    }
+  }
+  if (!url || !secret) return null;
+  return createClient(url, secret, { auth: { persistSession: false } });
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function generateCapabilityToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 function isPrivateOrReservedIpv4(ip: string): boolean {
@@ -65,11 +121,11 @@ function isPrivateOrReservedIpv4(ip: string): boolean {
   if (a === 169 && b === 254) return true;
   if (a === 172 && b >= 16 && b <= 31) return true;
   if (a === 192 && b === 168) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  if (a === 100 && b >= 64 && b <= 127) return true;
   if (a === 192 && b === 0 && parts[2] === 0) return true;
   if (a === 192 && b === 0 && parts[2] === 2) return true;
   if (a === 198 && (b === 18 || b === 19)) return true;
-  if (a >= 224) return true; // Multicast & reserved
+  if (a >= 224) return true;
   return false;
 }
 
@@ -78,8 +134,7 @@ function isPrivateOrReservedIpv6(ip: string): boolean {
   if (norm === '::' || norm === '::1') return true;
   if (norm.startsWith('fe80:') || norm.startsWith('fc') || norm.startsWith('fd')) return true;
   if (norm.startsWith('::ffff:')) {
-    const v4 = norm.slice('::ffff:'.length);
-    return isPrivateOrReservedIpv4(v4);
+    return isPrivateOrReservedIpv4(norm.slice('::ffff:'.length));
   }
   return false;
 }
@@ -88,7 +143,7 @@ function isBlockedHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.+$/, '');
   if (!host || host === 'localhost' || host.endsWith('.localhost')) return true;
   if (host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.arpa')) return true;
-  if (/^\d+$/.test(host) || /^0x[0-9a-f]+$/i.test(host)) return true; // Numeric / hex IP obfuscation
+  if (/^\d+$/.test(host) || /^0x[0-9a-f]+$/i.test(host)) return true;
   if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return isPrivateOrReservedIpv4(host);
   if (host.includes(':')) return isPrivateOrReservedIpv6(host.replace(/^\[|\]$/g, ''));
   return false;
@@ -148,7 +203,7 @@ function validateExternalUrl(rawUrl: string): { valid: boolean; parsed?: URL; re
     return { valid: false, reason: `Disallowed URL protocol (${parsed.protocol}). Only HTTP and HTTPS are allowed.` };
   }
   if (parsed.username || parsed.password) {
-    return { valid: false, reason: 'URL contains embedded credentials (@), which is a common phishing technique.' };
+    return { valid: false, reason: 'URL contains embedded credentials (@), which is blocked.' };
   }
   if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
     return { valid: false, reason: `Non-standard port (${parsed.port}) is blocked for security verification.` };
@@ -168,6 +223,7 @@ async function inspectRedirectsSafely(startUrl: string): Promise<{
   httpsAvailable: boolean;
   finalUrl: string;
   finalHostname: string;
+  httpStatus?: number;
   redirectChain: Array<{ url: string; status: number }>;
   shortenerDetected: boolean;
   thirdPartyFormDetected: boolean;
@@ -202,9 +258,22 @@ async function inspectRedirectsSafely(startUrl: string): Promise<{
     if (
       THIRD_PARTY_FORM_HOSTS.has(host) ||
       THIRD_PARTY_FORM_HOSTS.has(regDomain) ||
-      (host === 'docs.google.com' && validated.parsed.pathname.includes('/forms'))
+      (host === 'docs.google.com' && validated.parsed.pathname.toLowerCase().includes('/forms'))
     ) {
       thirdPartyFormDetected = true;
+    }
+
+    if (TEST_THREAT_HOSTS.has(host)) {
+      return {
+        status: 'failed',
+        httpsAvailable: currentUrl.startsWith('https://'),
+        finalUrl: currentUrl,
+        finalHostname: host,
+        redirectChain,
+        shortenerDetected,
+        thirdPartyFormDetected,
+        note: `Skipped live HTTP fetch for controlled security test host (${host}).`,
+      };
     }
 
     const dnsCheck = await resolveAndValidateHost(host);
@@ -259,7 +328,6 @@ async function inspectRedirectsSafely(startUrl: string): Promise<{
         continue;
       }
 
-      // Safely read up to MAX_BODY_BYTES of text to extract title only (no JS execution)
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('text/html') && res.body) {
         const reader = res.body.getReader();
@@ -290,11 +358,13 @@ async function inspectRedirectsSafely(startUrl: string): Promise<{
 
       const finalHost = validated.parsed.hostname.toLowerCase();
       httpsAvailable = validated.parsed.protocol === 'https:';
+      const isHttpError = res.status >= 400;
       return {
-        status: redirectChain.length > 2 || !httpsAvailable ? 'warning' : 'passed',
+        status: redirectChain.length > 2 || !httpsAvailable || isHttpError ? 'warning' : 'passed',
         httpsAvailable,
         finalUrl: currentUrl,
         finalHostname: finalHost,
+        httpStatus: res.status,
         redirectChain,
         shortenerDetected,
         thirdPartyFormDetected,
@@ -360,7 +430,7 @@ async function checkThreatReputation(urlsToCheck: string[]): Promise<{
       status: 'unavailable',
       provider: 'google_web_risk_unconfigured',
       threats: [],
-      note: 'Google Web Risk threat-intelligence provider key is not configured on the server; reputation check marked unavailable.',
+      note: 'Google Web Risk API key is not configured on the server; reputation check marked unavailable.',
     };
   }
 
@@ -413,36 +483,65 @@ async function checkThreatReputation(urlsToCheck: string[]): Promise<{
   }
 }
 
-async function checkRateLimit(clientIp: string): Promise<boolean> {
-  const now = Date.now();
-  const encoder = new TextEncoder();
-  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(`${clientIp}:${Math.floor(now / RATE_LIMIT_WINDOW_MS)}`));
-  const bucketKey = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+async function checkPersistentRateLimit(
+  admin: ReturnType<typeof getAdminClient>,
+  clientIp: string
+): Promise<boolean> {
+  if (!admin) return true;
+  const windowBucket = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS);
+  const bucketKey = (await sha256Hex(`verify:${clientIp}:${windowBucket}`)).slice(0, 32);
 
-  const current = inMemoryLimiter.get(bucketKey);
-  if (!current || now - current.windowStart > RATE_LIMIT_WINDOW_MS) {
-    inMemoryLimiter.set(bucketKey, { count: 1, windowStart: now });
+  const { data: existing } = await admin
+    .from('career_guard_rate_limits')
+    .select('request_count')
+    .eq('bucket_key', bucketKey)
+    .maybeSingle();
+
+  if (!existing) {
+    await admin.from('career_guard_rate_limits').insert({
+      bucket_key: bucketKey,
+      request_count: 1,
+      window_started_at: new Date().toISOString(),
+    });
     return true;
   }
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+
+  if (existing.request_count >= RATE_LIMIT_MAX_REQUESTS) {
     return false;
   }
-  current.count += 1;
+
+  await admin
+    .from('career_guard_rate_limits')
+    .update({ request_count: existing.request_count + 1 })
+    .eq('bucket_key', bucketKey);
+
   return true;
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: CORS_HEADERS });
+    return new Response('ok', { headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS } });
   }
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
 
+  // Validate Supabase publishable/anon key header cleanly (verify_jwt=false compatible with sb_publishable_ keys)
+  const allowedKeys = getAllowedPublicKeys();
+  const sentKey = req.headers.get('apikey')?.trim() || '';
+  if (allowedKeys.size > 0 && !allowedKeys.has(sentKey)) {
+    return jsonResponse({ error: 'Unauthorized: valid project apikey header required.' }, 401);
+  }
+
+  const admin = getAdminClient();
+  if (!admin) {
+    return jsonResponse({ error: 'Server database configuration unavailable.' }, 503);
+  }
+
   const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous';
-  const allowed = await checkRateLimit(forwardedFor);
+  const allowed = await checkPersistentRateLimit(admin, forwardedFor);
   if (!allowed) {
-    return jsonResponse({ error: 'Rate limit exceeded. Please wait a minute before scanning another URL.' }, 429);
+    return jsonResponse({ error: 'Rate limit exceeded. Please wait before scanning again.' }, 429);
   }
 
   let payload: Record<string, unknown>;
@@ -454,43 +553,93 @@ Deno.serve(async (req) => {
 
   const submittedUrl = typeof payload.submittedUrl === 'string' ? payload.submittedUrl.trim() : '';
   const officialUrl = typeof payload.officialUrl === 'string' ? payload.officialUrl.trim() : '';
-  const companyName = typeof payload.companyName === 'string' ? payload.companyName.trim().slice(0, 120) : '';
-  const opportunityType = typeof payload.opportunityType === 'string' ? payload.opportunityType.trim().slice(0, 80) : 'Unspecified';
-  const source = typeof payload.source === 'string' ? payload.source.trim().slice(0, 80) : '';
-  const riskLevel = typeof payload.clientRiskLevel === 'string' ? payload.clientRiskLevel : 'Caution – Needs Verification';
+  const companyName = typeof payload.companyName === 'string' ? payload.companyName.trim().slice(0, 160) : '';
+  const opportunityType = typeof payload.opportunityType === 'string' && payload.opportunityType.trim()
+    ? payload.opportunityType.trim().slice(0, 100)
+    : 'Unspecified Opportunity';
+  const source = typeof payload.source === 'string' ? payload.source.trim().slice(0, 100) : '';
+  const clientRiskLevel = typeof payload.clientRiskLevel === 'string' ? payload.clientRiskLevel : 'Caution – Needs Verification';
 
   const urlCheck = validateExternalUrl(submittedUrl);
   if (!urlCheck.valid || !urlCheck.parsed) {
     return jsonResponse({ error: urlCheck.reason || 'Submitted URL is invalid or blocked.' }, 400);
   }
 
+  const normalizedDomain = getRegistrableDomain(urlCheck.parsed.hostname);
+  const accessToken = generateCapabilityToken();
+  const accessTokenHash = await sha256Hex(accessToken);
+
+  const sanitizedAnswers =
+    typeof payload.sanitizedAnswers === 'object' && payload.sanitizedAnswers !== null
+      ? payload.sanitizedAnswers
+      : {};
+
+  const initialRiskLevel =
+    clientRiskLevel === 'Lower Risk – Verified Source' ||
+    clientRiskLevel === 'Caution – Needs Verification' ||
+    clientRiskLevel === 'High Risk – Suspicious Activity'
+      ? clientRiskLevel
+      : 'Caution – Needs Verification';
+
+  // Step 1: Persist initial 'pending' assessment and 'pending' scan record
+  const { data: insertedAssessment, error: insertAssessmentErr } = await admin
+    .from('career_guard_assessments')
+    .insert({
+      access_token_hash: accessTokenHash,
+      opportunity_type: opportunityType,
+      company_name: companyName || null,
+      source: source || null,
+      questionnaire_answers: sanitizedAnswers,
+      submitted_url: urlCheck.parsed.toString(),
+      normalized_domain: normalizedDomain,
+      risk_level: initialRiskLevel,
+      assessment_status: 'pending',
+    })
+    .select('id, created_at')
+    .single();
+
+  if (insertAssessmentErr || !insertedAssessment?.id) {
+    return jsonResponse(
+      { error: `Failed to create assessment record: ${insertAssessmentErr?.message || 'Unknown error'}` },
+      500
+    );
+  }
+
+  const assessmentId = insertedAssessment.id as string;
+
+  const { data: insertedScan, error: insertScanErr } = await admin
+    .from('career_guard_scan_results')
+    .insert({
+      assessment_id: assessmentId,
+      scan_status: 'pending',
+    })
+    .select('id')
+    .single();
+
+  const scanId = insertedScan?.id as string | undefined;
+
+  // Step 2: Execute live SSRF-safe HTTP/redirect + threat reputation checks
   const redirectResult = await inspectRedirectsSafely(urlCheck.parsed.toString());
+  const finalRegDomain = getRegistrableDomain(redirectResult.finalHostname || urlCheck.parsed.hostname);
   const reputationResult = await checkThreatReputation([urlCheck.parsed.toString(), redirectResult.finalUrl]);
 
-  // Check Supabase companies directory if configured
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  // Step 3: Compare against live Postgres companies directory (if populated)
   let directoryMatch: Record<string, unknown> = {
     matched: false,
     status: 'unavailable',
-    note: 'Server directory lookup skipped (no service configuration).',
+    note: 'Live database directory lookup had no matching row.',
   };
-  let assessmentId: string | null = null;
 
-  if (supabaseUrl && serviceRoleKey) {
-    const admin = createClient(supabaseUrl, serviceRoleKey);
-    const submittedReg = getRegistrableDomain(redirectResult.finalHostname || urlCheck.parsed.hostname);
-
+  if (!redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected) {
     const { data: dirCompanies } = await admin
       .from('companies')
       .select('id, name, careers_url, last_verified_at')
       .limit(1000);
 
-    if (Array.isArray(dirCompanies)) {
+    if (Array.isArray(dirCompanies) && dirCompanies.length > 0) {
       const matchedCompany = dirCompanies.find((row) => {
         try {
-          const dirDomain = getRegistrableDomain(new URL(row.careers_url).hostname);
-          return dirDomain === submittedReg;
+          return getRegistrableDomain(new URL(row.careers_url).hostname) === finalRegDomain;
         } catch {
           return false;
         }
@@ -504,70 +653,90 @@ Deno.serve(async (req) => {
             companyName: matchedCompany.name,
             careersUrl: matchedCompany.careers_url,
             lastVerified: matchedCompany.last_verified_at,
-            note: `Final domain (${submittedReg}) matches official Opportunity Finder directory entry for ${matchedCompany.name}.`,
+            note: `Final domain (${finalRegDomain}) matches ${matchedCompany.name} in live Supabase directory.`,
           }
         : {
             matched: false,
             status: 'warning',
-            note: `Domain (${submittedReg}) is not in Opportunity Finder's verified directory.`,
+            note: `Domain (${finalRegDomain}) did not match live Supabase company records.`,
           };
     }
+  }
 
-    // Store non-PII assessment telemetry only (strip free text notes & credentials)
-    const sanitizedAnswers = typeof payload.sanitizedAnswers === 'object' && payload.sanitizedAnswers !== null
-      ? payload.sanitizedAnswers
-      : {};
+  // Derive explicit honest scanStatus & assessmentStatus (HTTP 200 does not mean 'completed'/safe!)
+  let scanStatus: 'completed' | 'failed' | 'inconclusive' = 'completed';
+  let errorMessage: string | null = null;
 
-    const { data: insertedAssessment } = await admin
-      .from('career_guard_assessments')
-      .insert({
-        opportunity_type: opportunityType,
-        company_name: companyName || null,
-        source: source || null,
-        questionnaire_answers: sanitizedAnswers,
-        submitted_url: urlCheck.parsed.toString(),
-        normalized_domain: getRegistrableDomain(redirectResult.finalHostname || urlCheck.parsed.hostname),
-        risk_level:
-          riskLevel === 'Lower Risk – Verified Source' ||
-          riskLevel === 'Caution – Needs Verification' ||
-          riskLevel === 'High Risk – Suspicious Activity'
-            ? riskLevel
-            : 'Caution – Needs Verification',
-        assessment_status:
-          redirectResult.status === 'unavailable' || reputationResult.status === 'unavailable'
-            ? 'partial_verification'
-            : 'completed',
-      })
-      .select('id')
-      .single();
+  if (redirectResult.status === 'failed' || reputationResult.status === 'failed') {
+    scanStatus = 'failed';
+    errorMessage =
+      reputationResult.status === 'failed' ? reputationResult.note : redirectResult.note;
+  } else if (
+    redirectResult.status === 'unavailable' ||
+    redirectResult.status === 'warning' ||
+    reputationResult.status === 'unavailable'
+  ) {
+    scanStatus = 'inconclusive';
+  }
 
-    if (insertedAssessment?.id) {
-      assessmentId = insertedAssessment.id;
-      await admin.from('career_guard_scan_results').insert({
-        assessment_id: assessmentId,
-        domain_check: {
-          submittedHostname: urlCheck.parsed.hostname.toLowerCase(),
-          finalHostname: redirectResult.finalHostname,
-          registrableDomain: getRegistrableDomain(redirectResult.finalHostname || urlCheck.parsed.hostname),
-          httpsAvailable: redirectResult.httpsAvailable,
-          officialUrlProvided: Boolean(officialUrl),
-        },
+  // Update assessment status and normalized domain
+  const assessmentStatus = scanStatus;
+  let updatedRiskLevel = initialRiskLevel;
+  if (reputationResult.status === 'failed' || redirectResult.status === 'failed') {
+    updatedRiskLevel = 'High Risk – Suspicious Activity';
+  } else if (initialRiskLevel === 'Lower Risk – Verified Source' && scanStatus !== 'completed') {
+    updatedRiskLevel = 'Caution – Needs Verification';
+  }
+
+  const domainCheck = {
+    submittedHostname: urlCheck.parsed.hostname.toLowerCase(),
+    finalHostname: redirectResult.finalHostname,
+    registrableDomain: finalRegDomain,
+    httpsAvailable: redirectResult.httpsAvailable,
+    officialUrlProvided: Boolean(officialUrl),
+  };
+
+  const scannedAt = new Date().toISOString();
+
+  await admin
+    .from('career_guard_assessments')
+    .update({
+      normalized_domain: finalRegDomain,
+      risk_level: updatedRiskLevel,
+      assessment_status: assessmentStatus,
+    })
+    .eq('id', assessmentId);
+
+  if (scanId && !insertScanErr) {
+    await admin
+      .from('career_guard_scan_results')
+      .update({
+        scan_status: scanStatus,
+        domain_check: domainCheck,
         reputation_check: reputationResult,
         redirect_check: redirectResult,
         official_domain_match: directoryMatch,
-        technical_findings: [],
-      });
-    }
+        error_message: errorMessage,
+        scanned_at: scannedAt,
+      })
+      .eq('id', scanId);
   }
 
   return jsonResponse({
     assessmentId,
+    accessToken,
+    scanId: scanId ?? null,
+    assessmentStatus,
+    scanStatus,
+    serverRiskLevel: updatedRiskLevel,
+    createdAt: insertedAssessment.created_at,
+    scannedAt,
     serverVerified: true,
     submittedUrl: urlCheck.parsed.toString(),
     normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
     finalUrl: redirectResult.finalUrl,
     finalHostname: redirectResult.finalHostname,
-    registrableDomain: getRegistrableDomain(redirectResult.finalHostname || urlCheck.parsed.hostname),
+    registrableDomain: finalRegDomain,
     httpsAvailable: redirectResult.httpsAvailable,
     redirectResult,
     reputationResult,

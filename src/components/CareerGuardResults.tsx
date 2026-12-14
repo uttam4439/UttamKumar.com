@@ -62,7 +62,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
   const [reportCategory, setReportCategory] = useState<ReportCategory>('phishing_impersonation');
   const [reportNote, setReportNote] = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
-  const [reportStatus, setReportStatus] = useState<string | null>(null);
+  const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const tone =
     report.classification === 'Lower Risk – Verified Source'
@@ -98,14 +98,16 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
     e.preventDefault();
     if (reportSubmitting) return;
     setReportSubmitting(true);
+    setReportFeedback(null);
     const res = await submitCareerGuardReport({
       assessmentId: report.assessmentId,
+      accessToken: report.accessToken,
       reportCategory,
       description: reportNote,
       evidenceReference: report.registrableDomain || report.submittedUrl,
     });
     setReportSubmitting(false);
-    setReportStatus(res.message);
+    setReportFeedback({ ok: res.success, text: res.message });
     if (res.success) {
       setReportNote('');
     }
@@ -131,6 +133,9 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                 <span className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[10px] font-bold ${tone.badge}`}>
                   {tone.label}
                 </span>
+                <span className="inline-flex items-center rounded-sm border border-[#2B2E27] bg-[#111310] px-2 py-0.5 font-mono text-[10px] text-[#B1B3A9]">
+                  Scan Status: {report.scanStatus}
+                </span>
               </div>
               <h1 className={`mt-1.5 font-display text-xl sm:text-3xl font-black tracking-tight ${tone.text}`}>
                 {report.classification}
@@ -142,6 +147,11 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   ? 'Strong indicators of phishing, impersonation, upfront fees, or credential requests were found. Avoid sharing sensitive data or making any payment.'
                   : 'Available signals are incomplete, unverified, or rely on a third-party form or unavailable live check. Confirm the posting directly on the company’s official website.'}
               </p>
+              {report.persistenceError && (
+                <p role="alert" className="mt-2.5 rounded-sm border border-[#FF8A47]/40 bg-[#111310] px-3 py-2 font-mono text-[11px] text-[#FF8A47]">
+                  Backend verification notice: {report.persistenceError}
+                </p>
+              )}
             </div>
           </div>
 
@@ -448,8 +458,13 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             >
               {reportSubmitting ? 'Submitting...' : 'Submit Report'}
             </button>
-            {reportStatus && (
-              <span className="font-mono text-xs text-[#C7FF43]">{reportStatus}</span>
+            {reportFeedback && (
+              <span
+                role={reportFeedback.ok ? 'status' : 'alert'}
+                className={`font-mono text-xs ${reportFeedback.ok ? 'text-[#C7FF43]' : 'text-red-400'}`}
+              >
+                {reportFeedback.text}
+              </span>
             )}
           </div>
         </form>

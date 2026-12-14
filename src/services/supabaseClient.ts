@@ -1,36 +1,107 @@
 /**
- * Supabase PostgREST Client Architecture
- * 
- * Provides a lightweight, zero-dependency, resilient PostgREST client
- * that communicates with Supabase when environment credentials exist,
- * and handles timeouts / offline scenarios gracefully.
+ * Supabase PostgREST & Edge Functions Client
+ *
+ * - Supports modern `sb_publishable_...` keys (apikey header only) and legacy JWT anon keys
+ * - Respects Vitest offline isolation unless VITE_TEST_LIVE_NETWORK is explicitly enabled
+ * - Disables browser & in-memory query caching in DEV so DB edits surface immediately
  */
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
 const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const IS_DEV = Boolean(import.meta.env?.DEV);
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const queryCache = new Map<string, CacheEntry<unknown>>();
+const DEFAULT_PROD_CACHE_TTL_MS = 60_000;
+
+export function getQueryCacheTtlMs(): number {
+  return IS_DEV ? 0 : DEFAULT_PROD_CACHE_TTL_MS;
+}
+
+export function getCachedQuery<T>(key: string): T | null {
+  const ttl = getQueryCacheTtlMs();
+  if (ttl <= 0) return null;
+  const entry = queryCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    queryCache.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+
+export function setCachedQuery<T>(key: string, value: T, customTtlMs?: number): void {
+  const ttl = customTtlMs ?? getQueryCacheTtlMs();
+  if (ttl <= 0) return;
+  queryCache.set(key, { value, expiresAt: Date.now() + ttl });
+}
+
+export function invalidateQueryCache(prefix?: string): void {
+  if (!prefix) {
+    queryCache.clear();
+    return;
+  }
+  for (const key of queryCache.keys()) {
+    if (key.startsWith(prefix)) {
+      queryCache.delete(key);
+    }
+  }
+}
 
 export interface SupabaseConfigStatus {
   isConfigured: boolean;
   url?: string;
+  keyType?: 'publishable' | 'legacy_jwt';
+}
+
+export function isJwtKey(key: string): boolean {
+  return key.split('.').length === 3 && key.startsWith('eyJ');
 }
 
 export function getSupabaseStatus(): SupabaseConfigStatus {
+  // Keep unit tests deterministic offline unless live network testing is explicitly enabled
+  if (
+    typeof import.meta !== 'undefined' &&
+    import.meta.env?.VITEST &&
+    !import.meta.env.VITE_TEST_LIVE_NETWORK
+  ) {
+    return { isConfigured: false };
+  }
+
   const isConfigured = Boolean(
     SUPABASE_URL &&
-    SUPABASE_ANON_KEY &&
-    SUPABASE_URL.startsWith('http') &&
-    SUPABASE_ANON_KEY.length > 20
+      SUPABASE_ANON_KEY &&
+      SUPABASE_URL.startsWith('http') &&
+      SUPABASE_ANON_KEY.length > 20
   );
 
   return {
     isConfigured,
-    url: isConfigured ? SUPABASE_URL : undefined,
+    url: isConfigured ? SUPABASE_URL.replace(/\/+$/, '') : undefined,
+    keyType: isConfigured ? (isJwtKey(SUPABASE_ANON_KEY) ? 'legacy_jwt' : 'publishable') : undefined,
   };
 }
 
+function buildSupabaseHeaders(extra?: HeadersInit): Headers {
+  const headers = new Headers(extra || {});
+  headers.set('apikey', SUPABASE_ANON_KEY);
+  // Modern sb_publishable_... keys must NOT be sent on Authorization: Bearer (fails JWT check).
+  // Only include Bearer token when using a real JWT anon key.
+  if (isJwtKey(SUPABASE_ANON_KEY) && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${SUPABASE_ANON_KEY}`);
+  }
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  return headers;
+}
+
 /**
- * Executes a resilient PostgREST query against the Supabase instance.
- * Automatically injects required API key and auth headers with a 5-second timeout.
+ * Executes a resilient PostgREST query against Supabase with a 6-second timeout.
  */
 export async function postgrestFetch<T>(
   path: string,
@@ -38,7 +109,7 @@ export async function postgrestFetch<T>(
 ): Promise<{ data: T | null; error: Error | null }> {
   const status = getSupabaseStatus();
 
-  if (!status.isConfigured) {
+  if (!status.isConfigured || !status.url) {
     return {
       data: null,
       error: new Error('Supabase credentials are not configured or invalid.'),
@@ -46,20 +117,25 @@ export async function postgrestFetch<T>(
   }
 
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const url = `${SUPABASE_URL}/rest/v1${cleanPath}`;
+  const isRead = !options.method || options.method.toUpperCase() === 'GET';
+  const cacheKey = `pg:${cleanPath}`;
 
+  if (isRead) {
+    const cached = getCachedQuery<T>(cacheKey);
+    if (cached !== null) {
+      return { data: cached, error: null };
+    }
+  }
+
+  const url = `${status.url}/rest/v1${cleanPath}`;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 6000);
 
   try {
-    const headers = new Headers(options.headers || {});
-    headers.set('apikey', SUPABASE_ANON_KEY);
-    headers.set('Authorization', `Bearer ${SUPABASE_ANON_KEY}`);
-    headers.set('Content-Type', 'application/json');
-
     const response = await fetch(url, {
       ...options,
-      headers,
+      headers: buildSupabaseHeaders(options.headers),
+      cache: IS_DEV ? 'no-store' : options.cache,
       signal: controller.signal,
     });
 
@@ -74,11 +150,85 @@ export async function postgrestFetch<T>(
     }
 
     const json = (await response.json()) as T;
+    if (isRead) {
+      setCachedQuery(cacheKey, json);
+    } else {
+      invalidateQueryCache('pg:');
+    }
     return { data: json, error: null };
   } catch (err) {
     clearTimeout(timeoutId);
     return {
       data: null,
+      error: err instanceof Error ? err : new Error('Network request failed'),
+    };
+  }
+}
+
+/**
+ * Invokes a Supabase Edge Function cleanly with publishable-key support, timeout, and dev no-store caching.
+ */
+export async function invokeEdgeFunction<T>(
+  functionName: string,
+  body: unknown,
+  options?: { fetchImpl?: typeof fetch; timeoutMs?: number }
+): Promise<{ data: T | null; statusCode: number; error: Error | null }> {
+  const status = getSupabaseStatus();
+  const fetchFn = options?.fetchImpl ?? fetch;
+  const timeoutMs = options?.timeoutMs ?? 7500;
+
+  if (!status.isConfigured || !status.url) {
+    return {
+      data: null,
+      statusCode: 0,
+      error: new Error('Supabase URL or publishable key is not configured.'),
+    };
+  }
+
+  const endpoint = `${status.url}/functions/v1/${functionName.replace(/^\/+/, '')}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchFn(endpoint, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(),
+      cache: IS_DEV ? 'no-store' : 'default',
+      signal: controller.signal,
+      body: JSON.stringify(body),
+    });
+
+    clearTimeout(timer);
+
+    const text = await response.text();
+    let parsed: Record<string, unknown> | null = null;
+    try {
+      parsed = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!response.ok) {
+      const errMsg =
+        (parsed && typeof parsed.error === 'string' && parsed.error) ||
+        `Edge Function "${functionName}" failed with HTTP ${response.status}`;
+      return {
+        data: null,
+        statusCode: response.status,
+        error: new Error(errMsg),
+      };
+    }
+
+    return {
+      data: parsed as T,
+      statusCode: response.status,
+      error: null,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    return {
+      data: null,
+      statusCode: 0,
       error: err instanceof Error ? err : new Error('Network request failed'),
     };
   }

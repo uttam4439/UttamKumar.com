@@ -2,6 +2,8 @@ export type YesNoUnsure = 'Yes' | 'No' | 'Not sure';
 
 export type CheckStatus = 'passed' | 'warning' | 'failed' | 'unavailable';
 
+export type AssessmentStatus = 'pending' | 'completed' | 'failed' | 'inconclusive';
+
 export type RiskClassification =
   | 'Lower Risk – Verified Source'
   | 'Caution – Needs Verification'
@@ -99,6 +101,13 @@ export interface UrlAnalysisSummary {
 
 export interface ServerVerificationResponse {
   assessmentId?: string | null;
+  accessToken?: string | null;
+  scanId?: string | null;
+  assessmentStatus?: AssessmentStatus;
+  scanStatus?: AssessmentStatus;
+  serverRiskLevel?: RiskClassification;
+  createdAt?: string;
+  scannedAt?: string;
   serverVerified: boolean;
   submittedUrl: string;
   normalizedHostname: string;
@@ -143,7 +152,13 @@ export interface VerificationTierSummary {
 
 export interface CareerGuardAssessmentReport {
   assessmentId?: string | null;
+  accessToken?: string | null;
+  scanId?: string | null;
+  assessmentStatus: AssessmentStatus;
+  scanStatus: AssessmentStatus;
   assessedAt: string;
+  scannedAt?: string;
+  persistenceError?: string;
   classification: RiskClassification;
   companyName: string;
   opportunityType: string;

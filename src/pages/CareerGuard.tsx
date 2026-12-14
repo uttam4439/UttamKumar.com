@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -29,6 +29,10 @@ import { runCareerGuardVerification } from '../services/careerGuardService';
 import type { CareerGuardAnswers, CareerGuardAssessmentReport } from '../types/careerGuard';
 import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
 import { CareerGuardResults } from '../components/CareerGuardResults';
+
+const CareerGuardDevPanel = import.meta.env.DEV
+  ? lazy(() => import('../components/CareerGuardDevPanel'))
+  : null;
 
 type ViewStage = 'intro' | 'questionnaire' | 'results';
 
@@ -803,6 +807,26 @@ export function CareerGuard() {
         <div className="mt-8">
           <CareerGuardResults report={report} onStartNew={handleStartFresh} />
         </div>
+      )}
+
+      {/* DEV-ONLY TESTING MODE (Statically eliminated from production builds) */}
+      {import.meta.env.DEV && CareerGuardDevPanel && (
+        <Suspense fallback={null}>
+          <CareerGuardDevPanel
+            currentReport={report}
+            onLoadReport={(loadedReport, loadedAnswers) => {
+              setAnswers(loadedAnswers);
+              setReport(loadedReport);
+              setStage('results');
+            }}
+            onCleared={() => {
+              setAnswers(INITIAL_ANSWERS);
+              setReport(null);
+              setCurrentStepId('q1');
+              setStage('intro');
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

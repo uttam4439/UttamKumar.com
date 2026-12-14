@@ -64,6 +64,13 @@ if (!rawBase || rawBase === '/') {
 export default defineConfig({
   base: rawBase,
   plugins: [react(), tailwindcss(), githubPagesSpaFallbackPlugin()],
+  server: {
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      Pragma: 'no-cache',
+      Expires: '0',
+    },
+  },
   build: {
     chunkSizeWarningLimit: 650,
     rollupOptions: {

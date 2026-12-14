@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_COMPANIES } from '../../data/companiesRepository';
 import { CAREER_GUARD_QUESTIONS, getVisibleQuestions } from '../../data/careerGuardQuestions';
-import { runCareerGuardVerification } from '../../services/careerGuardService';
+import { runCareerGuardVerification, submitCareerGuardReport } from '../../services/careerGuardService';
 import type { CareerGuardAnswers, ServerVerificationResponse } from '../../types/careerGuard';
 import { buildCareerGuardAssessment } from '../careerGuardEngine';
 import { analyzeOpportunityUrl, validateExternalUrlSyntax } from '../careerGuardUrl';
@@ -310,7 +310,19 @@ describe('CareerGuard Risk Assessment Engine & Edge Cases', () => {
     };
     const report = await runCareerGuardVerification(baseCleanAnswers(), { fetchImpl: failingFetch });
     expect(report.serverVerified).toBe(false);
+    expect(report.assessmentStatus).toBe('inconclusive');
+    expect(report.scanStatus).toBe('inconclusive');
+    expect(report.persistenceError).toContain('Network timeout');
     expect(report.unavailableChecks.length).toBeGreaterThanOrEqual(2);
     expect(report.classification).toBe('Caution – Needs Verification');
+  });
+
+  it('never fakes database success when reporting is called without configured backend', async () => {
+    const res = await submitCareerGuardReport({
+      reportCategory: 'upfront_payment_demand',
+      description: 'Requested ₹1500 registration deposit.',
+    });
+    expect(res.success).toBe(false);
+    expect(res.persisted).toBe('failed');
   });
 });

@@ -224,7 +224,8 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
 export function buildCareerGuardAssessment(
   answers: CareerGuardAnswers,
   directoryCompanies: Company[],
-  serverResult?: ServerVerificationResponse | null
+  serverResult?: ServerVerificationResponse | null,
+  persistenceError?: string
 ): CareerGuardAssessmentReport {
   const companyLabel = answers.companyName?.trim() || 'Unspecified Organization';
   const opportunityType = answers.opportunityType?.trim() || 'Unspecified Opportunity';
@@ -529,10 +530,27 @@ export function buildCareerGuardAssessment(
     );
   }
 
+  let assessmentStatus = serverResult?.assessmentStatus;
+  let scanStatus = serverResult?.scanStatus;
+
+  if (!serverResult || !serverResult.serverVerified) {
+    scanStatus = urlAnalysis.valid ? 'inconclusive' : 'failed';
+    assessmentStatus = urlAnalysis.valid ? 'inconclusive' : 'failed';
+  }
+
   return {
     assessmentId: serverResult?.assessmentId ?? null,
-    assessedAt: new Date().toISOString().slice(0, 10),
-    classification,
+    accessToken: serverResult?.accessToken ?? null,
+    scanId: serverResult?.scanId ?? null,
+    assessmentStatus: assessmentStatus ?? 'inconclusive',
+    scanStatus: scanStatus ?? 'inconclusive',
+    assessedAt: serverResult?.createdAt?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+    scannedAt: serverResult?.scannedAt,
+    persistenceError,
+    classification:
+      serverResult?.serverRiskLevel && classification === 'Lower Risk – Verified Source' && serverResult.scanStatus !== 'completed'
+        ? serverResult.serverRiskLevel
+        : classification,
     companyName: companyLabel,
     opportunityType,
     submittedUrl: urlAnalysis.valid ? urlAnalysis.submittedUrl : answers.submittedUrl.trim(),
