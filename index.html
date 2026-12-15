@@ -53,7 +53,7 @@
       }
     </script>
 
-    <meta name="theme-color" content="#111310" />
+    <meta name="theme-color" content="#E5E8CE" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,21 +61,6 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script>
-      // Prevent flash and make dark mode the primary aesthetic
-      (function () {
-        try {
-          var stored = localStorage.getItem('of-theme');
-          if (stored === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
     <script>
       // Restore clean URL after GitHub Pages 404.html SPA redirect
       (function (l) {

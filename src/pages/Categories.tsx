@@ -13,12 +13,11 @@ import {
   GraduationCap,
   Kanban,
   Landmark,
-  Layout,
+  Layers,
   Megaphone,
   Server,
   Shield,
   Smartphone,
-  Sparkles,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -76,13 +75,13 @@ const CATEGORY_META: Record<
     highlights: ['Node.js', 'Python', 'PostgreSQL', 'Microservices', 'GraphQL'],
   },
   'Frontend Development': {
-    icon: Layout,
+    icon: Layers,
     motto: 'Crafting Seamless Interfaces',
     description: 'Design system implementation, client-side state architecture, modern JavaScript/TypeScript, and UX fluidity.',
     highlights: ['React', 'Vue', 'TypeScript', 'Design Systems', 'Performance'],
   },
   'UI/UX Design': {
-    icon: Sparkles,
+    icon: Layers,
     motto: 'Designing with Intention',
     description: 'User experience research, wireframing, high-fidelity prototypes, and cohesive component design systems.',
     highlights: ['Figma', 'Design Systems', 'WCAG A11y', 'User Research'],
@@ -184,27 +183,27 @@ export function Categories() {
   const publishedHubs = getPublishedCategoryPages(ALL_COMPANIES);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
       {/* Editorial Header */}
-      <div className="border-b border-[#2B2E27] pb-8">
-        <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+      <div className="border-b border-[#C9D0B6] pb-8">
+        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
           Curated Employer Hubs &amp; Career Disciplines
         </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F1F0E9]">
+        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#344B38]">
           Career Categories
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-[#B1B3A9] max-w-2xl">
+        <p className="mt-2 text-xs sm:text-sm text-[#585E53] max-w-2xl">
           Browse verified company career portals organized by specialized engineering, design, startup, finance, internship, and remote-friendly sectors.
         </p>
       </div>
 
       {/* Dedicated Curated Category Hubs (Crawlable SEO Pages) */}
-      <section className="mt-8 border-b border-[#2B2E27] pb-10">
+      <section className="mt-8 border-b border-[#C9D0B6] pb-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
-          <h2 className="font-display text-lg sm:text-xl font-bold text-[#F1F0E9]">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-[#344B38]">
             Featured Discovery Hubs ({publishedHubs.length})
           </h2>
-          <span className="font-mono text-xs text-[#85877D]">
+          <span className="font-mono text-xs text-[#585E53]">
             Direct verified portals • Zero intermediaries
           </span>
         </div>
@@ -214,20 +213,20 @@ export function Categories() {
             <Link
               key={hub.slug}
               to={`/categories/${hub.slug}`}
-              className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 transition-all hover:border-[#C7FF43]/70 hover:-translate-y-0.5"
+              className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 hover:border-[#789575]"
             >
               <div>
-                <span className="font-mono text-[10px] font-bold text-[#C7FF43] block">
+                <span className="font-mono text-[10px] font-bold text-[#567254] block">
                   {hub.companyCount} Verified Portals
                 </span>
-                <h3 className="mt-1.5 font-display text-base font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
+                <h3 className="mt-1.5 font-display text-base font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
                   {hub.name}
                 </h3>
-                <p className="mt-1 text-xs text-[#B1B3A9] line-clamp-2 leading-relaxed">
+                <p className="mt-1 text-xs text-[#585E53] line-clamp-2 leading-relaxed">
                   {hub.tagline}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#2B2E27] pt-3 font-mono text-[11px] font-bold text-[#F1F0E9] group-hover:text-[#C7FF43]">
+              <div className="mt-4 flex items-center justify-between border-t border-[#DDE2CB] pt-3 font-mono text-[11px] font-bold text-[#344B38] group-hover:text-[#567254]">
                 <span>Explore Portals</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </div>
@@ -238,7 +237,7 @@ export function Categories() {
 
       {/* All 20 Functional Career Disciplines */}
       <section className="mt-8 sm:mt-10">
-        <h2 className="font-display text-lg sm:text-xl font-bold text-[#F1F0E9] mb-5">
+        <h2 className="font-display text-lg sm:text-xl font-bold text-[#344B38] mb-5">
           All Functional Disciplines ({CAREER_CATEGORIES.length})
         </h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -255,27 +254,27 @@ export function Categories() {
               <Link
                 key={category}
                 to={targetTo}
-                className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#85877D] hover:shadow-xl"
+                className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 hover:border-[#789575]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#111310] border border-[#2B2E27] text-[#C7FF43]">
-                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#E5E8CE] border border-[#A9B99B] text-[#344B38]">
+                      <Icon className="h-5 w-5 shrink-0 text-[#567254]" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#C7FF43]">
+                    <span className="font-mono text-xs font-bold text-[#567254]">
                       {count} {count === 1 ? 'Company' : 'Companies'}
                     </span>
                   </div>
 
-                  <span className="font-mono text-[10px] text-[#85877D] block mt-5">
+                  <span className="font-mono text-[10px] text-[#777D72] block mt-5">
                     {meta.motto}
                   </span>
 
-                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
+                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
                     {category}
                   </h3>
 
-                  <p className="mt-2 text-xs leading-relaxed text-[#B1B3A9]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#585E53]">
                     {meta.description}
                   </p>
 
@@ -283,7 +282,7 @@ export function Categories() {
                     {meta.highlights.map((h) => (
                       <span
                         key={h}
-                        className="rounded-sm border border-[#2B2E27] bg-[#111310] px-2 py-0.5 font-mono text-[10px] text-[#85877D]"
+                        className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] text-[#344B38]"
                       >
                         {h}
                       </span>
@@ -291,7 +290,7 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#2B2E27] pt-4 font-mono text-xs font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
+                <div className="mt-6 flex items-center justify-between border-t border-[#DDE2CB] pt-4 font-mono text-xs font-bold text-[#344B38] group-hover:text-[#567254] transition-colors">
                   <span>View Directory</span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>

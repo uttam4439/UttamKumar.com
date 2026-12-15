@@ -1,9 +1,9 @@
-import { CheckCircle2, Info, Lock, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { CheckCircle2, Globe, Info, Lock, ShieldCheck, UserCheck } from 'lucide-react';
 
 export function TrustTransparency() {
   const pillars = [
     {
-      icon: Sparkles,
+      icon: Globe,
       tag: '01. Open Access',
       title: 'Free To Explore',
       description:
@@ -40,28 +40,28 @@ export function TrustTransparency() {
   ];
 
   return (
-    <section className="border-b border-[#2B2E27] bg-[#111310] py-16 lg:py-24 text-[#F1F0E9]">
+    <section className="border-b border-[#C9D0B6] bg-[#E5E8CE] py-10 sm:py-16 lg:py-24 text-[#292D29]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
-        <div className="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between gap-6 pb-12 border-b border-[#2B2E27]">
+        <div className="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6 pb-8 sm:pb-12 border-b border-[#C9D0B6]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+              <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
                 Trust and Transparency
               </span>
             </div>
-            <h2 className="mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-black uppercase tracking-tight leading-[1.08] text-[#F1F0E9] text-balance">
+            <h2 className="mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-bold uppercase tracking-tight leading-[1.08] text-[#344B38] text-balance">
               The Zero Rupee Standard
             </h2>
-            <p className="mt-2.5 text-[13.5px] sm:text-base text-[#B1B3A9] max-w-[52ch] leading-relaxed text-pretty">
+            <p className="mt-2.5 text-[13.5px] sm:text-base text-[#585E53] max-w-[52ch] leading-relaxed text-pretty">
               Our pledge to job seekers, students, and professionals navigating their career search.
             </p>
           </div>
 
-          <div className="font-mono text-xs text-[#85877D] lg:text-right">
+          <div className="font-mono text-xs text-[#585E53] lg:text-right">
             <span>Privacy First Architecture</span>
-            <span className="block text-[#C7FF43] font-bold">Free Career Discovery</span>
+            <span className="block text-[#344B38] font-bold">Free Career Discovery</span>
           </div>
         </div>
 
@@ -72,21 +72,21 @@ export function TrustTransparency() {
             return (
               <div
                 key={item.title}
-                className="flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 lg:p-4 xl:p-5 transition-colors hover:border-[#C7FF43]/50"
+                className="flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 lg:p-4 xl:p-5 transition-all hover:border-[#789575] shadow-xs"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[#85877D]">
-                    <span className="font-mono text-[10px] text-[#C7FF43] font-semibold">{item.tag}</span>
-                    <Icon className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
+                  <div className="flex items-center justify-between text-[#567254]">
+                    <span className="font-mono text-[10px] text-[#567254] font-semibold">{item.tag}</span>
+                    <Icon className="h-4 w-4 shrink-0 text-[#789575]" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 font-display text-base font-bold tracking-tight text-[#F1F0E9]">
+                  <h3 className="mt-4 font-display text-base font-bold tracking-tight text-[#344B38]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[13px] sm:text-xs leading-relaxed text-[#B1B3A9] text-pretty">
+                  <p className="mt-2 text-[13px] sm:text-xs leading-relaxed text-[#585E53] text-pretty">
                     {item.description}
                   </p>
                 </div>
-                <div className="mt-6 pt-3 border-t border-[#2B2E27] font-mono text-[10px] text-[#85877D]">
+                <div className="mt-6 pt-3 border-t border-[#DDE2CB] font-mono text-[10px] text-[#777D72]">
                   Our Commitment
                 </div>
               </div>
@@ -95,17 +95,17 @@ export function TrustTransparency() {
         </div>
 
         {/* Explicit Disclosure & Disclaimer Box */}
-        <div className="mt-10 rounded-sm border border-[#2B2E27] bg-[#151713] p-5 sm:p-7">
+        <div className="mt-10 rounded-md border border-[#A9B99B] bg-[#F7F7EF] p-5 sm:p-7 shadow-xs">
           <div className="flex items-start gap-3.5 sm:gap-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[#C7FF43]/10 text-[#C7FF43]">
-              <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[#E5E8CE] border border-[#C9D0B6] text-[#344B38]">
+              <Info className="h-5 w-5 shrink-0 text-[#567254]" aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-xs font-bold text-[#C7FF43] block">
+              <span className="font-mono text-xs font-bold text-[#344B38] block">
                 Important Transparency Notice: The Free Access Guarantee
               </span>
-              <p className="mt-2 text-[13px] sm:text-sm leading-relaxed text-[#B1B3A9] text-pretty">
-                The <strong className="text-[#F1F0E9]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> message communicates <strong className="text-[#F1F0E9]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#F1F0E9]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
+              <p className="mt-2 text-[13px] sm:text-sm leading-relaxed text-[#292D29] text-pretty">
+                The <strong className="text-[#344B38]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> message communicates <strong className="text-[#344B38]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#344B38]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
               </p>
             </div>
           </div>

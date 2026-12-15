@@ -18,7 +18,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 function RouteLoadingFallback() {
   return (
     <div
-      className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#85877D]"
+      className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#585E53]"
       aria-live="polite"
     >
       Loading directory view...
@@ -29,10 +29,10 @@ function RouteLoadingFallback() {
 export function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <div className="flex min-h-screen flex-col bg-[#111310] text-[#F1F0E9]">
+      <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#C7FF43] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#111310] shadow-xl"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#344B38] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#F7F7EF] shadow-lg"
         >
           Skip to main content
         </a>

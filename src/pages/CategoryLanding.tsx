@@ -85,29 +85,29 @@ export function CategoryLanding() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#F1F0E9]">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#85877D]">
-        <Link to="/" className="hover:text-[#C7FF43] transition-colors">
+      <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#585E53]">
+        <Link to="/" className="hover:text-[#344B38] transition-colors">
           Home
         </Link>
         <span aria-hidden="true">/</span>
-        <Link to="/categories" className="hover:text-[#C7FF43] transition-colors">
+        <Link to="/categories" className="hover:text-[#344B38] transition-colors">
           Categories
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-[#F1F0E9] font-semibold">{categoryData.name}</span>
+        <span className="text-[#344B38] font-semibold">{categoryData.name}</span>
       </nav>
 
       {/* Editorial Header */}
-      <header className="border-b border-[#2B2E27] pb-8">
-        <span className="editorial-tag text-[#C7FF43] normal-case tracking-normal font-semibold">
+      <header className="border-b border-[#C9D0B6] pb-8">
+        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
           {categoryData.tagline}
         </span>
-        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.12] text-balance">
+        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-bold tracking-tight text-[#344B38] leading-[1.12] text-balance">
           {categoryData.h1}
         </h1>
-        <p className="mt-3 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[68ch] leading-relaxed text-pretty">
+        <p className="mt-3 text-[13.5px] sm:text-sm text-[#585E53] max-w-[68ch] leading-relaxed text-pretty">
           {categoryData.intro}
         </p>
 
@@ -116,7 +116,7 @@ export function CategoryLanding() {
           {categoryData.highlights.map((item) => (
             <span
               key={item}
-              className="rounded-sm border border-[#2B2E27] bg-[#181A16] px-2.5 py-1 font-mono text-[11px] text-[#B1B3A9]"
+              className="rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-2.5 py-1 font-mono text-[11px] text-[#344B38]"
             >
               {item}
             </span>
@@ -125,27 +125,27 @@ export function CategoryLanding() {
 
         {/* Category Snapshot Metrics */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-4">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#85877D] block">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 shadow-xs">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#585E53] block">
               Verified Career Portals
             </span>
-            <p className="mt-1 font-display text-xl font-bold text-[#C7FF43]">
+            <p className="mt-1 font-display text-xl font-bold text-[#344B38]">
               {sortedCompanies.length} Employers
             </p>
           </div>
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-4">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#85877D] block">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 shadow-xs">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#585E53] block">
               India Presence
             </span>
-            <p className="mt-1 font-display text-xl font-bold text-[#F1F0E9]">
+            <p className="mt-1 font-display text-xl font-bold text-[#344B38]">
               {indiaCount} Portals
             </p>
           </div>
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-4">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#85877D] block">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 shadow-xs">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#585E53] block">
               Remote-Friendly Options
             </span>
-            <p className="mt-1 font-display text-xl font-bold text-[#70C8FF]">
+            <p className="mt-1 font-display text-xl font-bold text-[#567254]">
               {remoteCount} Portals
             </p>
           </div>
@@ -153,22 +153,22 @@ export function CategoryLanding() {
       </header>
 
       {/* Guidance & Directory Transparency Callout */}
-      <section className="mt-6 rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="mt-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-start gap-3 min-w-0">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-[#C7FF43] mt-0.5" aria-hidden="true" />
-          <div className="min-w-0 text-xs text-[#B1B3A9] leading-relaxed">
-            <strong className="font-mono text-[#F1F0E9] block">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-[#567254] mt-0.5" aria-hidden="true" />
+          <div className="min-w-0 text-xs text-[#292D29] leading-relaxed">
+            <strong className="font-mono text-[#344B38] block">
               Direct Application Tip &amp; Directory Charter
             </strong>
             <p className="mt-1">{categoryData.applicationTip}</p>
-            <p className="mt-1 text-[11px] text-[#85877D]">
+            <p className="mt-1 text-[11px] text-[#585E53]">
               Opportunity Finder is an independent discovery index, not a recruitment agency. Verify live role openings directly on each official corporate portal.
             </p>
           </div>
         </div>
         <Link
           to={`/companies${categoryData.directoryQuery}`}
-          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2 font-mono text-xs font-bold text-[#C7FF43] hover:border-[#C7FF43] transition-colors whitespace-nowrap"
+          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#E5E8CE] px-4 py-2 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors whitespace-nowrap"
         >
           <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Advanced Filters</span>
@@ -178,27 +178,27 @@ export function CategoryLanding() {
       {/* Verified Employers Grid */}
       <section className="mt-8" aria-labelledby="category-directory-heading">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <h2 id="category-directory-heading" className="font-display text-lg sm:text-xl font-bold text-[#F1F0E9]">
+          <h2 id="category-directory-heading" className="font-display text-lg sm:text-xl font-bold text-[#344B38]">
             Verified {categoryData.name} Career Portals ({sortedCompanies.length})
           </h2>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#85877D]">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#C7FF43]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#585E53]">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#567254]" aria-hidden="true" />
             <span>Tap any card for official URL &amp; verification date</span>
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3">
           {sortedCompanies.slice(0, visibleCount).map((company) => (
             <CompanyCard key={company.id} company={company} variant="compact" />
           ))}
         </div>
 
         {sortedCompanies.length > visibleCount && (
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#2B2E27] pt-6">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#C9D0B6] pt-6">
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-6 py-2.5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+              className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
             >
               <span>
                 Load {Math.min(PAGE_BATCH_SIZE, sortedCompanies.length - visibleCount)} More
@@ -208,7 +208,7 @@ export function CategoryLanding() {
             <button
               type="button"
               onClick={() => setVisibleCount(sortedCompanies.length)}
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] px-5 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] hover:bg-[#20231D] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
             >
               Show All ({sortedCompanies.length})
             </button>
@@ -218,19 +218,19 @@ export function CategoryLanding() {
 
       {/* Related Category Hubs */}
       {relatedCategories.length > 0 && (
-        <section className="mt-12 border-t border-[#2B2E27] pt-8">
+        <section className="mt-12 border-t border-[#C9D0B6] pt-8">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
-              <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+              <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
                 Explore Related Fields
               </span>
-              <h2 className="mt-1 font-display text-lg sm:text-xl font-bold text-[#F1F0E9]">
+              <h2 className="mt-1 font-display text-lg sm:text-xl font-bold text-[#344B38]">
                 More Career Categories
               </h2>
             </div>
             <Link
               to="/categories"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#C7FF43] hover:underline"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>All Categories</span>
@@ -242,20 +242,20 @@ export function CategoryLanding() {
               <Link
                 key={rel.slug}
                 to={`/categories/${rel.slug}`}
-                className="group flex flex-col justify-between rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 transition-all hover:border-[#C7FF43]/70 hover:-translate-y-0.5"
+                className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 hover:border-[#789575]"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] text-[#C7FF43]">
+                  <div className="flex items-center justify-between font-mono text-[10px] text-[#567254]">
                     <span className="inline-flex items-center gap-1">
                       <Globe className="h-3 w-3" aria-hidden="true" />
                       <span>{rel.companyCount} Portals</span>
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#85877D] group-hover:text-[#C7FF43]" aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#777D72] group-hover:text-[#344B38]" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-2 font-display text-base font-bold text-[#F1F0E9] group-hover:text-[#C7FF43] transition-colors">
+                  <h3 className="mt-2 font-display text-base font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
                     {rel.name}
                   </h3>
-                  <p className="mt-1 text-xs text-[#B1B3A9] line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-xs text-[#585E53] line-clamp-2 leading-relaxed">
                     {rel.tagline}
                   </p>
                 </div>

@@ -35,7 +35,7 @@ export const SelectDropdown = React.forwardRef<HTMLSelectElement, SelectDropdown
       <div className={`relative flex items-center min-w-0 ${wrapperClassName}`}>
         {LeftIcon && (
           <LeftIcon
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#85877D]"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#585E53]"
             aria-hidden="true"
           />
         )}
@@ -48,15 +48,15 @@ export const SelectDropdown = React.forwardRef<HTMLSelectElement, SelectDropdown
             backgroundImage: 'none',
             ...style,
           }}
-          className={`min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full truncate appearance-none rounded-sm border border-[#2B2E27] bg-[#111310] ${
+          className={`min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full truncate appearance-none rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] ${
             LeftIcon ? 'pl-10' : 'pl-3.5'
-          } pr-10 font-mono text-xs leading-normal py-2 text-[#F1F0E9] transition-colors focus:border-[#C7FF43] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
+          } pr-10 font-mono text-xs leading-normal py-2 text-[#292D29] transition-colors hover:border-[#A9B99B] focus:border-[#344B38] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
           {...props}
         >
           {children}
         </select>
         <ChevronDown
-          className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#85877D] transition-colors ${chevronClassName}`}
+          className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#585E53] transition-colors ${chevronClassName}`}
           aria-hidden="true"
         />
       </div>

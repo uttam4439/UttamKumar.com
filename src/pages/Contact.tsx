@@ -162,16 +162,16 @@ export function Contact() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#F1F0E9]">
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
       {/* Header */}
-      <div className="border-b border-[#2B2E27] pb-8">
-        <span className="editorial-tag text-[#85877D] normal-case tracking-normal font-semibold">
+      <div className="border-b border-[#C9D0B6] pb-8">
+        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
           Community &amp; Directory Verification
         </span>
-        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.2vw,2.5rem)] font-black tracking-tight text-[#F1F0E9] leading-[1.15] text-balance">
+        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.2vw,2.5rem)] font-bold tracking-tight text-[#344B38] leading-[1.15] text-balance">
           Submit an Opportunity or Feedback
         </h1>
-        <p className="mt-2 text-[13.5px] sm:text-sm text-[#B1B3A9] max-w-[58ch] leading-relaxed text-pretty">
+        <p className="mt-2 text-[13.5px] sm:text-sm text-[#585E53] max-w-[58ch] leading-relaxed text-pretty">
           Help us maintain a clean, verified directory of official company career pages. Every submission is manually audited before publication.
         </p>
       </div>
@@ -180,52 +180,52 @@ export function Contact() {
         {/* Left Form / Success View (8 cols) */}
         <div className="lg:col-span-8 min-w-0">
           {isSubmitted ? (
-            <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-6 sm:p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#C7FF43] text-[#111310]">
+            <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-6 sm:p-8 shadow-xs">
+              <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-[#344B38] text-[#F7F7EF]">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <span className="editorial-tag text-[#C7FF43] block mt-5 normal-case tracking-normal font-semibold">
+              <span className="editorial-tag text-[#567254] block mt-5 normal-case tracking-normal font-semibold">
                 Submission Received
               </span>
-              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#F1F0E9]">
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#344B38]">
                 Thank You for Your Submission
               </h2>
-              <p className="mt-3 text-xs sm:text-sm text-[#B1B3A9] leading-relaxed">
+              <p className="mt-3 text-xs sm:text-sm text-[#585E53] leading-relaxed">
                 We have received your {formData.type === 'submit' ? 'opportunity submission' : formData.type === 'report' ? 'correction report' : 'feedback'}. Our team will review the official careers page and verify company credentials before updating the directory.
               </p>
 
-              <div className="mt-6 rounded-sm border border-[#2B2E27] bg-[#111310] p-4 text-xs font-mono text-[#85877D]">
+              <div className="mt-6 rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-4 text-xs font-mono text-[#585E53]">
                 {submissionResult?.submissionId && (
                   <p className="mb-2">
-                    <strong className="text-[#F1F0E9]">Submission ID:</strong>{' '}
-                    <span className="text-[#C7FF43] font-bold">{submissionResult.submissionId}</span>
+                    <strong className="text-[#344B38]">Submission ID:</strong>{' '}
+                    <span className="text-[#2F6B3F] font-bold">{submissionResult.submissionId}</span>
                   </p>
                 )}
                 {submissionResult?.persisted === 'google_sheets' && (
-                  <p className="mb-2 text-[11px] text-[#C7FF43] flex items-center gap-1.5 font-bold">
-                    <Check className="h-3.5 w-3.5 text-[#C7FF43] shrink-0" />
+                  <p className="mb-2 text-[11px] text-[#2F6B3F] flex items-center gap-1.5 font-bold">
+                    <Check className="h-3.5 w-3.5 text-[#2F6B3F] shrink-0" />
                     <span>Synchronized with Google Spreadsheet (Pending Verification)</span>
                   </p>
                 )}
-                <p><strong className="text-[#F1F0E9]">Subject:</strong> {formData.companyName}</p>
+                <p><strong className="text-[#344B38]">Subject:</strong> {formData.companyName}</p>
                 {formData.officialUrl && (
-                  <p className="mt-1 truncate"><strong className="text-[#F1F0E9]">URL:</strong> {formData.officialUrl}</p>
+                  <p className="mt-1 truncate"><strong className="text-[#344B38]">URL:</strong> {formData.officialUrl}</p>
                 )}
-                <p className="mt-1"><strong className="text-[#F1F0E9]">Contact:</strong> {formData.email}</p>
+                <p className="mt-1"><strong className="text-[#344B38]">Contact:</strong> {formData.email}</p>
               </div>
 
               <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#2B2E27] bg-[#111310] px-4 py-2.5 font-mono text-xs font-bold text-[#F1F0E9] hover:border-[#85877D] transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-4 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Submit Another</span>
                 </button>
                 <Link
                   to="/companies"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#111310] hover:scale-[1.02] transition-transform"
+                  className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold uppercase"
                 >
                   <span>Explore Directory</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -236,23 +236,23 @@ export function Contact() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5 sm:p-7 shadow-lg"
+              className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 shadow-xs"
             >
-              <h2 className="font-display text-lg font-bold text-[#F1F0E9] border-b border-[#2B2E27] pb-4">
+              <h2 className="font-display text-lg font-bold text-[#344B38] border-b border-[#DDE2CB] pb-4">
                 Submission Details
               </h2>
 
               <div className="mt-5 space-y-4">
                 {/* Submission Type */}
                 <div>
-                  <label htmlFor="submissionType" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
-                    Type of Submission <span className="text-[#C7FF43]">*</span>
+                  <label htmlFor="submissionType" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                    Type of Submission <span className="text-[#567254]">*</span>
                   </label>
                   <SelectDropdown
                     id="submissionType"
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as SubmissionType })}
-                    selectClassName="h-11"
+                    selectClassName="h-11 bg-[#EEF1DF]/60"
                   >
                     <option value="submit">Submit Official Career Page / Opportunity</option>
                     <option value="report">Report Expired Listing / Broken Link</option>
@@ -263,8 +263,8 @@ export function Contact() {
                 {/* Full Name & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="fullName" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
-                      Your Name <span className="text-[#85877D] text-[10px]">(Optional)</span>
+                    <label htmlFor="fullName" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                      Your Name <span className="text-[#585E53] text-[10px]">(Optional)</span>
                     </label>
                     <input
                       id="fullName"
@@ -272,13 +272,13 @@ export function Contact() {
                       placeholder="e.g. Rahul Sharma"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="h-11 w-full rounded-sm border border-[#2B2E27] bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none"
+                      className="h-11 w-full rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 px-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
-                      Email Address <span className="text-[#C7FF43]">*</span>
+                    <label htmlFor="email" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                      Email Address <span className="text-[#567254]">*</span>
                     </label>
                     <input
                       id="email"
@@ -291,11 +291,11 @@ export function Contact() {
                         if (serverError) setServerError(null);
                       }}
                       className={`h-11 w-full rounded-sm border ${
-                        errors.email ? 'border-red-500' : 'border-[#2B2E27]'
-                      } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                        errors.email ? 'border-[#99342C]' : 'border-[#C9D0B6]'
+                      } bg-[#EEF1DF]/60 px-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
                     />
                     {errors.email && (
-                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#99342C]">
                         <AlertCircle className="h-3 w-3 shrink-0" />
                         <span>{errors.email}</span>
                       </p>
@@ -305,9 +305,9 @@ export function Contact() {
 
                 {/* Company Name or Subject */}
                 <div>
-                  <label htmlFor="companyName" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                  <label htmlFor="companyName" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
                     {formData.type === 'feedback' ? 'Subject / Topic' : 'Company Name'}{' '}
-                    <span className="text-[#C7FF43]">*</span>
+                    <span className="text-[#567254]">*</span>
                   </label>
                   <input
                     id="companyName"
@@ -320,11 +320,11 @@ export function Contact() {
                       if (serverError) setServerError(null);
                     }}
                     className={`h-11 w-full rounded-sm border ${
-                      errors.companyName ? 'border-red-500' : 'border-[#2B2E27]'
-                    } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                      errors.companyName ? 'border-[#99342C]' : 'border-[#C9D0B6]'
+                    } bg-[#EEF1DF]/60 px-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
                   />
                   {errors.companyName && (
-                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#99342C]">
                       <AlertCircle className="h-3 w-3 shrink-0" />
                       <span>{errors.companyName}</span>
                     </p>
@@ -334,8 +334,8 @@ export function Contact() {
                 {/* Official Career URL */}
                 {formData.type !== 'feedback' && (
                   <div>
-                    <label htmlFor="officialUrl" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
-                      Official Career Portal / Vacancy URL <span className="text-[#C7FF43]">*</span>
+                    <label htmlFor="officialUrl" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                      Official Career Portal / Vacancy URL <span className="text-[#567254]">*</span>
                     </label>
                     <input
                       id="officialUrl"
@@ -348,11 +348,11 @@ export function Contact() {
                         if (serverError) setServerError(null);
                       }}
                       className={`h-11 w-full rounded-sm border ${
-                        errors.officialUrl ? 'border-red-500' : 'border-[#2B2E27]'
-                      } bg-[#111310] px-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                        errors.officialUrl ? 'border-[#99342C]' : 'border-[#C9D0B6]'
+                      } bg-[#EEF1DF]/60 px-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
                     />
                     {errors.officialUrl && (
-                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                      <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#99342C]">
                         <AlertCircle className="h-3 w-3 shrink-0" />
                         <span>{errors.officialUrl}</span>
                       </p>
@@ -362,13 +362,13 @@ export function Contact() {
 
                 {/* Message */}
                 <div>
-                  <label htmlFor="message" className="block font-mono text-xs font-bold text-[#F1F0E9] uppercase mb-1.5">
+                  <label htmlFor="message" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
                     {formData.type === 'submit'
                       ? 'Specialty, Famous For, or Category Details'
                       : formData.type === 'report'
                       ? 'Description of Issue / Broken Link'
                       : 'Your Message'}{' '}
-                    <span className="text-[#C7FF43]">*</span>
+                    <span className="text-[#567254]">*</span>
                   </label>
                   <textarea
                     id="message"
@@ -381,11 +381,11 @@ export function Contact() {
                       if (serverError) setServerError(null);
                     }}
                     className={`w-full rounded-sm border ${
-                      errors.message ? 'border-red-500' : 'border-[#2B2E27]'
-                    } bg-[#111310] p-3 font-mono text-xs text-[#F1F0E9] placeholder-[#85877D] focus:border-[#C7FF43] focus:outline-none`}
+                      errors.message ? 'border-[#99342C]' : 'border-[#C9D0B6]'
+                    } bg-[#EEF1DF]/60 p-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
                   />
                   {errors.message && (
-                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-red-400">
+                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#99342C]">
                       <AlertCircle className="h-3 w-3 shrink-0" />
                       <span>{errors.message}</span>
                     </p>
@@ -393,23 +393,23 @@ export function Contact() {
                 </div>
               </div>
 
-              {/* Server Error Alert (Preserves Form Data) */}
+              {/* Server Error Alert */}
               {serverError && (
-                <div className="mt-5 rounded-sm border border-red-500/40 bg-red-950/20 p-3.5 text-xs font-mono text-red-300 flex items-start gap-2.5">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" />
+                <div className="mt-5 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] p-3.5 text-xs font-mono text-[#99342C] flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#99342C] mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-bold text-red-200">Submission Notice</p>
-                    <p className="mt-0.5 text-red-300/90 leading-relaxed">{serverError}</p>
+                    <p className="font-bold">Submission Notice</p>
+                    <p className="mt-0.5 leading-relaxed">{serverError}</p>
                   </div>
                 </div>
               )}
 
               {/* Submit CTA */}
-              <div className="mt-6 border-t border-[#2B2E27] pt-4">
+              <div className="mt-6 border-t border-[#DDE2CB] pt-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#C7FF43] px-4 py-3 font-mono text-xs font-bold text-[#111310] transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="btn-sage-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm px-4 py-3 font-mono text-xs font-bold disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
@@ -423,7 +423,7 @@ export function Contact() {
                     </>
                   )}
                 </button>
-                <p className="mt-2 text-center font-mono text-[10px] text-[#85877D]">
+                <p className="mt-2 text-center font-mono text-[10px] text-[#585E53]">
                   All submissions are manually verified before public directory inclusion.
                 </p>
               </div>
@@ -434,44 +434,44 @@ export function Contact() {
         {/* Right Info & Direct Channels (4 cols) */}
         <aside className="lg:col-span-4 space-y-6">
           {/* Curation Principles Card */}
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 shadow-xs">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Our Verification Policy</h3>
+              <ShieldCheck className="h-4 w-4 text-[#567254]" />
+              <h3 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">Our Verification Policy</h3>
             </div>
-            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+            <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               Opportunity Finder only publishes direct links to authentic corporate careers portals. We never list third-party agency intermediaries, application fee gates, or unofficial forms.
             </p>
-            <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#85877D]">
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-[#344B38]">
               <li className="flex items-center gap-2">
-                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <Check className="h-3 w-3 text-[#567254] shrink-0" />
                 <span>Zero candidate resume harvesting</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <Check className="h-3 w-3 text-[#567254] shrink-0" />
                 <span>Direct apply on official domains</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-3 w-3 text-[#C7FF43] shrink-0" />
+                <Check className="h-3 w-3 text-[#567254] shrink-0" />
                 <span>Always ₹0 to get a job</span>
               </li>
             </ul>
           </div>
 
           {/* GitHub Issues Alternative */}
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 shadow-xs">
             <div className="flex items-center gap-2">
-              <Github className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Open Source Community</h3>
+              <Github className="h-4 w-4 text-[#567254]" />
+              <h3 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">Open Source Community</h3>
             </div>
-            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+            <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               Prefer contributing via open-source? Open a pull request or file an issue directly in our GitHub repository to suggest companies or report broken links.
             </p>
             <a
               href="https://github.com/uttam4439/UttamKumar.com/issues"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#C7FF43] hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] hover:underline"
             >
               <span>Visit GitHub Repository</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -479,15 +479,15 @@ export function Contact() {
           </div>
 
           {/* Direct Contact */}
-          <div className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-5">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 shadow-xs">
             <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-[#C7FF43]" />
-              <h3 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">Direct Inquiries</h3>
+              <Mail className="h-4 w-4 text-[#567254]" />
+              <h3 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">Direct Inquiries</h3>
             </div>
-            <p className="mt-2 text-xs text-[#B1B3A9] leading-relaxed">
+            <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               For platform inquiries, partnership suggestions, or creator collaborations:
             </p>
-            <div className="mt-3 font-mono text-xs text-[#C7FF43]">
+            <div className="mt-3 font-mono text-xs font-semibold text-[#344B38]">
               <a href="mailto:rajuttam4439@gmail.com" className="hover:underline">
                 rajuttam4439@gmail.com
               </a>

@@ -5,28 +5,28 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[#2B2E27] bg-[#111310] pt-16 pb-12 text-[#F1F0E9]">
+    <footer className="border-t border-[#C9D0B6] bg-[#F7F7EF] pt-14 pb-10 text-[#292D29]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
+
         {/* Top Masthead */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10 border-b border-[#2B2E27] pb-12">
-          
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10 border-b border-[#DDE2CB] pb-12">
+
           {/* Brand Info (5 cols) */}
           <div className="sm:col-span-2 md:col-span-5">
             <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[#C7FF43] font-mono text-xs font-black text-[#111310]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[#344B38] font-mono text-xs font-bold text-[#F7F7EF]">
                 OF
               </span>
-              <span className="font-display text-base font-bold tracking-tight text-[#F1F0E9]">
+              <span className="font-display text-base font-bold tracking-tight text-[#344B38]">
                 Opportunity Finder
               </span>
             </Link>
 
-            <p className="mt-4 font-display text-xl sm:text-2xl font-bold text-[#F1F0E9] leading-tight">
+            <p className="mt-4 font-display text-xl sm:text-2xl font-bold text-[#344B38] leading-tight">
               &ldquo;I find opportunities. You just apply.&rdquo;
             </p>
 
-            <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#B1B3A9]">
+            <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#585E53]">
               The curated directory of authentic company career-page links. Discover companies. Explore career paths. Apply directly on official employer portals.
             </p>
 
@@ -36,7 +36,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub Repository"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#C7FF43] hover:text-[#C7FF43] transition-colors"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] hover:border-[#789575] hover:bg-[#E5E8CE] transition-colors"
               >
                 <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
@@ -45,7 +45,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube Channel (@Uttams_life)"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2B2E27] bg-[#181A16] text-[#B1B3A9] hover:border-[#FF0000] hover:text-[#FF0000] transition-colors"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] hover:border-[#99342C] hover:text-[#99342C] transition-colors"
               >
                 <Youtube className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
@@ -57,32 +57,32 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
               Discovery
             </h2>
-            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
               <li>
-                <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Company Directory
                 </Link>
               </li>
               <li>
-                <Link to="/categories" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/categories" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Career Categories
                 </Link>
               </li>
               <li>
-                <Link to="/categories/internships" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/categories/internships" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Internships
                 </Link>
               </li>
               <li>
-                <Link to="/categories/remote-opportunities" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/categories/remote-opportunities" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Remote Companies
                 </Link>
               </li>
               <li>
-                <Link to="/career-guard" className="inline-block py-1.5 sm:py-0.5 text-[#C7FF43] hover:underline transition-colors">
+                <Link to="/career-guard" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
                   CareerGuard Scam Check
                 </Link>
               </li>
@@ -91,27 +91,27 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
               Project &amp; Community
             </h2>
-            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
               <li>
-                <Link to="/about" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/about" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   About Us &amp; Manifesto
                 </Link>
               </li>
               <li>
-                <Link to="/contact" state={{ type: 'submit' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" state={{ type: 'submit' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Submit an Opportunity
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Contact &amp; Feedback
                 </Link>
               </li>
               <li>
-                <Link to="/contact" state={{ type: 'report' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors">
+                <Link to="/contact" state={{ type: 'report' }} className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Report Broken Link
                 </Link>
               </li>
@@ -120,7 +120,7 @@ export function Footer() {
                   href="https://github.com/uttam4439/UttamKumar.com/issues"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>GitHub Issues</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -131,16 +131,16 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#85877D] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
               Curator
             </h2>
-            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#B1B3A9]">
+            <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
               <li>
                 <a
                   href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#FF0000] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>YouTube: @Uttams_life</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -151,14 +151,14 @@ export function Footer() {
                   href="https://github.com/uttam4439/UttamKumar.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#C7FF43] transition-colors"
+                  className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>GitHub Repository</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </li>
               <li>
-                <span className="inline-block py-1 font-mono text-[10px] text-[#85877D]">
+                <span className="inline-block py-1 font-mono text-[10px] text-[#777D72]">
                   Curated by Uttam Kumar
                 </span>
               </li>
@@ -168,7 +168,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs font-mono text-[#85877D] text-center sm:text-left">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs font-mono text-[#585E53] text-center sm:text-left">
           <p>© {currentYear} Opportunity Finder. All rights reserved.</p>
           <p className="break-words text-balance">Official Career Directory • Zero Resumes Collected • Always Free</p>
         </div>

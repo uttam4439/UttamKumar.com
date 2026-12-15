@@ -41,11 +41,11 @@ export function SearchBar({
       aria-label="Search job opportunities"
       className="w-full"
     >
-      <div className="group relative flex flex-col gap-2 rounded-sm border border-[#2B2E27] bg-[#181A16] p-2 shadow-xl transition-all duration-200 focus-within:border-[#C7FF43] md:flex-row md:items-center">
+      <div className="group relative flex flex-col gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] p-2 shadow-sm transition-colors focus-within:border-[#344B38] md:flex-row md:items-center">
         {/* Main Search Input */}
         <div className="relative flex flex-1 items-center min-w-0">
           <Search
-            className="pointer-events-none absolute left-3.5 h-4 w-4 shrink-0 text-[#85877D]"
+            className="pointer-events-none absolute left-3.5 h-4 w-4 shrink-0 text-[#777D72]"
             aria-hidden="true"
           />
           <label htmlFor={inputId} className="sr-only">
@@ -57,14 +57,14 @@ export function SearchBar({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className={`h-11 w-full bg-transparent pl-10 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#F1F0E9] placeholder:text-[#85877D] focus:outline-none text-ellipsis`}
+            className={`h-11 w-full bg-transparent pl-10 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#292D29] placeholder:text-[#777D72] focus:outline-none text-ellipsis`}
           />
           {value && (
             <button
               type="button"
               onClick={() => onChange('')}
               aria-label="Clear search query"
-              className="absolute right-2.5 rounded-sm p-1 text-[#85877D] transition-colors hover:text-[#F1F0E9]"
+              className="absolute right-2.5 rounded-sm p-1 text-[#777D72] transition-colors hover:text-[#344B38] cursor-pointer"
             >
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -73,14 +73,14 @@ export function SearchBar({
 
         {/* Optional Location Select */}
         {showLocationSelect && onLocationChange && (
-          <div className="border-t border-[#2B2E27] pt-2 md:border-l md:border-t-0 md:pl-3 md:pt-0">
+          <div className="border-t border-[#DDE2CB] pt-2 md:border-l md:border-t-0 md:pl-3 md:pt-0">
             <SelectDropdown
               leftIcon={MapPin}
               value={location}
               onChange={(e) => onLocationChange(e.target.value)}
               aria-label="Filter by location"
               wrapperClassName="w-full md:w-44"
-              selectClassName="text-[#B1B3A9]"
+              selectClassName="bg-[#EEF1DF]/60 text-[#292D29]"
             >
               {locationOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -95,7 +95,7 @@ export function SearchBar({
         {showSubmitButton && (
           <button
             type="submit"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm bg-[#C7FF43] px-5 font-mono text-xs font-bold text-[#111310] transition-transform hover:scale-[1.02] active:scale-95 shrink-0"
+            className="btn-sage-primary inline-flex h-10 items-center justify-center gap-1.5 rounded-sm px-5 font-mono text-xs font-bold shrink-0"
           >
             <span>{submitLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -35,7 +35,7 @@ function SelectGroup({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block font-mono text-[11px] font-semibold text-[#85877D]"
+        className="mb-2 block font-mono text-[11px] font-semibold text-[#585E53]"
       >
         {label}
       </label>
@@ -49,7 +49,7 @@ function SelectGroup({
           {defaultLabel ?? `All ${label === 'Category' ? 'Categories' : `${label}s`}`}
         </option>
         {options.map((option) => (
-          <option key={option} value={option} className="bg-[#181A16] text-[#F1F0E9]">
+          <option key={option} value={option} className="bg-[#F7F7EF] text-[#292D29]">
             {option}
           </option>
         ))}
@@ -87,16 +87,16 @@ export function FilterPanel({
   return (
     <aside
       aria-label="Job Filters"
-      className="rounded-sm border border-[#2B2E27] bg-[#181A16] p-4 sm:p-5 shadow-sm"
+      className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs"
     >
-      <div className="flex items-center justify-between border-b border-[#2B2E27] pb-4">
+      <div className="flex items-center justify-between border-b border-[#DDE2CB] pb-4">
         <div className="flex items-center gap-2.5">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#C7FF43]" aria-hidden="true" />
-          <h2 className="editorial-tag text-[#F1F0E9] normal-case tracking-normal font-semibold">
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
+          <h2 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">
             Filter Jobs
           </h2>
           {activeFilterCount > 0 && (
-            <span className="rounded-sm bg-[#C7FF43] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111310]">
+            <span className="rounded-sm bg-[#344B38] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F7F7EF]">
               {activeFilterCount}
             </span>
           )}
@@ -106,7 +106,7 @@ export function FilterPanel({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold text-[#C7FF43] hover:underline cursor-pointer shrink-0"
+            className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold text-[#344B38] hover:underline cursor-pointer shrink-0"
           >
             <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Reset</span>
@@ -173,13 +173,13 @@ export function FilterPanel({
         />
 
         {/* Expired Jobs Toggle */}
-        <div className="pt-2 border-t border-[#2B2E27]">
-          <label className="flex min-h-[40px] items-center gap-2.5 text-xs font-mono text-[#B1B3A9] cursor-pointer">
+        <div className="pt-2 border-t border-[#DDE2CB]">
+          <label className="flex min-h-[40px] items-center gap-2.5 text-xs font-mono text-[#344B38] cursor-pointer">
             <input
               type="checkbox"
               checked={filters.includeExpired}
               onChange={(e) => onChange({ ...filters, includeExpired: e.target.checked })}
-              className="h-4 w-4 rounded-sm border-[#2B2E27] bg-[#111310] text-[#C7FF43] focus:ring-[#C7FF43]"
+              className="h-4 w-4 rounded-sm border-[#A9B99B] accent-[#344B38]"
             />
             <span>Include expired opportunities</span>
           </label>

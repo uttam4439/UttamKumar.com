@@ -149,14 +149,14 @@ export default function CareerGuardDevPanel({
   };
 
   return (
-    <aside className="mt-10 rounded-sm border border-dashed border-[#C7FF43]/40 bg-[#151713] p-4 sm:p-5 text-[#F1F0E9]">
+    <aside className="mt-10 rounded-md border border-dashed border-[#A9B99B] bg-[#F7F7EF] p-4 sm:p-5 text-[#292D29]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Bug className="h-4 w-4 text-[#C7FF43] shrink-0" aria-hidden="true" />
-          <span className="font-mono text-xs font-bold text-[#C7FF43]">
+          <Bug className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
+          <span className="font-mono text-xs font-bold text-[#344B38]">
             Development Testing Mode (DEV Build Only)
           </span>
-          <span className="font-mono text-[10px] text-[#85877D]">
+          <span className="font-mono text-[10px] text-[#585E53]">
             Query Cache TTL: {getQueryCacheTtlMs()}ms
           </span>
         </div>
@@ -164,32 +164,32 @@ export default function CareerGuardDevPanel({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-1.5 font-mono text-[11px] font-bold text-[#F1F0E9] hover:border-[#C7FF43] cursor-pointer"
+          className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-[11px] font-bold text-[#344B38] hover:border-[#789575] cursor-pointer"
         >
           {open ? 'Hide Diagnostics' : 'Open Diagnostics'}
         </button>
       </div>
 
       {open && (
-        <div className="mt-4 space-y-4 border-t border-[#2B2E27] pt-4 text-xs font-mono">
+        <div className="mt-4 space-y-4 border-t border-[#DDE2CB] pt-4 text-xs font-mono">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3">
-              <span className="text-[10px] text-[#85877D] block">Supabase Client Config</span>
-              <span className={sbStatus.isConfigured ? 'text-[#C7FF43] font-bold' : 'text-red-400 font-bold'}>
+            <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-3">
+              <span className="text-[10px] text-[#585E53] block">Supabase Client Config</span>
+              <span className={sbStatus.isConfigured ? 'text-[#2F6B3F] font-bold' : 'text-[#99342C] font-bold'}>
                 {sbStatus.isConfigured ? `Connected (${sbStatus.keyType})` : 'Not Configured'}
               </span>
             </div>
 
-            <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3">
-              <span className="text-[10px] text-[#85877D] block">Latest Assessment ID</span>
-              <span className="text-[#F1F0E9] break-all">
+            <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-3">
+              <span className="text-[10px] text-[#585E53] block">Latest Assessment ID</span>
+              <span className="text-[#344B38] break-all">
                 {receipt?.assessmentId || 'None in current session'}
               </span>
             </div>
 
-            <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3">
-              <span className="text-[10px] text-[#85877D] block">Last Status</span>
-              <span className="text-[#B1B3A9]">{statusMsg || currentReport?.assessmentStatus || 'Ready'}</span>
+            <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-3">
+              <span className="text-[10px] text-[#585E53] block">Last Status</span>
+              <span className="text-[#585E53]">{statusMsg || currentReport?.assessmentStatus || 'Ready'}</span>
             </div>
           </div>
 
@@ -198,9 +198,9 @@ export default function CareerGuardDevPanel({
               type="button"
               disabled={busy}
               onClick={handleHealthCheck}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-2 text-[11px] font-bold text-[#F1F0E9] hover:border-[#C7FF43] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-2 text-[11px] font-bold text-[#344B38] hover:border-[#789575] disabled:opacity-50 cursor-pointer"
             >
-              <Database className="h-3.5 w-3.5 text-[#C7FF43]" aria-hidden="true" />
+              <Database className="h-3.5 w-3.5 text-[#567254]" aria-hidden="true" />
               <span>Check Supabase DB Health</span>
             </button>
 
@@ -208,9 +208,9 @@ export default function CareerGuardDevPanel({
               type="button"
               disabled={busy || !receipt}
               onClick={handleRetrieveSaved}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-2 text-[11px] font-bold text-[#F1F0E9] hover:border-[#C7FF43] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-2 text-[11px] font-bold text-[#344B38] hover:border-[#789575] disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#70C8FF]" aria-hidden="true" />
+              <RefreshCw className="h-3.5 w-3.5 text-[#2F5F6D]" aria-hidden="true" />
               <span>Retrieve Saved Record from DB</span>
             </button>
 
@@ -218,7 +218,7 @@ export default function CareerGuardDevPanel({
               type="button"
               disabled={busy}
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[#2B2E27] bg-[#181A16] px-3 py-2 text-[11px] font-bold text-red-300 hover:border-red-400 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] px-3 py-2 text-[11px] font-bold text-[#99342C] hover:border-[#99342C] disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Local Test State</span>
@@ -226,44 +226,44 @@ export default function CareerGuardDevPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] text-[#85877D]">Controlled Presets:</span>
+            <span className="text-[11px] text-[#585E53]">Controlled Presets:</span>
             {CONTROLLED_PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
                 disabled={busy}
                 onClick={() => handleRunPreset(preset)}
-                className="inline-flex items-center gap-1 rounded-sm border border-[#2B2E27] bg-[#111310] px-2.5 py-1.5 text-[11px] text-[#B1B3A9] hover:border-[#C7FF43] hover:text-[#F1F0E9] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-1.5 text-[11px] text-[#344B38] hover:border-[#789575] disabled:opacity-50 cursor-pointer"
               >
-                <Play className="h-3 w-3 text-[#C7FF43]" aria-hidden="true" />
+                <Play className="h-3 w-3 text-[#567254]" aria-hidden="true" />
                 <span>{preset.label}</span>
               </button>
             ))}
           </div>
 
           {lastError && (
-            <div className="rounded-sm border border-red-500/40 bg-red-500/10 p-3 text-[11px] text-red-300 flex items-start gap-2">
-              <XCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" aria-hidden="true" />
+            <div className="rounded-sm border border-[#E2A29C] bg-[#FCEAE8] p-3 text-[11px] text-[#99342C] flex items-start gap-2">
+              <XCircle className="h-4 w-4 shrink-0 text-[#99342C] mt-0.5" aria-hidden="true" />
               <span>API / DB Error: {lastError}</span>
             </div>
           )}
 
           {health && (
-            <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3 text-[11px]">
-              <div className="flex items-center gap-1.5 text-[#C7FF43] font-bold mb-1">
+            <div className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-3 text-[11px]">
+              <div className="flex items-center gap-1.5 text-[#2F6B3F] font-bold mb-1">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Supabase Database Health ({health.checkedAt})</span>
               </div>
-              <pre className="overflow-x-auto text-[#B1B3A9]">{JSON.stringify(health, null, 2)}</pre>
+              <pre className="overflow-x-auto text-[#292D29]">{JSON.stringify(health, null, 2)}</pre>
             </div>
           )}
 
           {retrieved && (
-            <div className="rounded-sm border border-[#2B2E27] bg-[#111310] p-3 text-[11px]">
-              <span className="text-[#70C8FF] font-bold block mb-1">
+            <div className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-3 text-[11px]">
+              <span className="text-[#2F5F6D] font-bold block mb-1">
                 Live Database Record (career_guard_assessments + scan_results)
               </span>
-              <pre className="max-h-64 overflow-auto text-[#B1B3A9]">{JSON.stringify(retrieved, null, 2)}</pre>
+              <pre className="max-h-64 overflow-auto text-[#292D29]">{JSON.stringify(retrieved, null, 2)}</pre>
             </div>
           )}
         </div>
