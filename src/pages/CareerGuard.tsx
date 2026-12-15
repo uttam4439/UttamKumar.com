@@ -251,42 +251,39 @@ export function CareerGuard() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 text-[#292D29]">
-      {/* Top Page Header (Compact bar on questionnaire/results; minimal identity on intro) */}
-      <div className="border-b border-[#C9D0B6] pb-4 sm:pb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] text-[#344B38]">
+      {/* Compact Header during active Questionnaire / Results */}
+      {stage !== 'intro' && (
+        <div className="border-b border-[#C9D0B6] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
-          </span>
-          <div>
-            <span className="editorial-tag text-[#567254] block normal-case tracking-normal font-semibold">
-              CareerGuard by Opportunity Finder
-            </span>
-            <span className="font-mono text-[11px] text-[#585E53]">
-              Recruitment Safety &amp; Official URL Verification
+            <span className="font-mono text-xs font-bold text-[#344B38]">
+              CareerGuard · Guided Job Scam &amp; Link Check
             </span>
           </div>
-        </div>
 
-        {stage !== 'intro' && (
           <span className="font-mono text-[11px] text-[#585E53]">
             Free to use. No account required.
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* 1. INTRODUCTION SCREEN — Big, Bold & Centered */}
+      {/* 1. INTRODUCTION SCREEN — Direct, Big & Centered */}
       {stage === 'intro' && (
-        <div className="mt-8 sm:mt-12 lg:mt-14 space-y-10 sm:space-y-14">
+        <div className="pt-2 sm:pt-4 space-y-10 sm:space-y-14">
           {/* Centered Hero Intro */}
           <div className="mx-auto max-w-4xl text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3.5 py-1 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1 shadow-xs">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
-              <span className="font-mono text-[10.5px] sm:text-[11px] font-semibold text-[#344B38]">
-                Guided Job Scam &amp; Link Check
+              <span className="font-mono text-[11px] font-semibold text-[#567254]">
+                CareerGuard
               </span>
             </div>
 
-            <h1 className="mt-5 sm:mt-6 font-display text-[clamp(2.35rem,8vw,5.25rem)] font-bold tracking-[-0.03em] text-[#344B38] leading-[1.03] text-balance">
+            <p className="mt-4 sm:mt-5 font-display text-lg sm:text-2xl md:text-[28px] font-bold tracking-tight text-[#567254] leading-snug">
+              Guided Job Scam &amp; Link Check
+            </p>
+
+            <h1 className="mt-2 sm:mt-3 font-display text-[clamp(2.35rem,8vw,5.25rem)] font-bold tracking-[-0.03em] text-[#344B38] leading-[1.03] text-balance">
               Check Before You Trust.
             </h1>
 
