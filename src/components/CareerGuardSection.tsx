@@ -7,9 +7,14 @@ export function CareerGuardSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-[#DDE2CB] pb-5 sm:pb-6 gap-4">
           <div>
-            <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
-              Candidate Safety Tool • CareerGuard
-            </span>
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
+                Candidate Safety Tool • CareerGuard
+              </span>
+              <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+                Beta
+              </span>
+            </div>
             <h2 className="mt-2 sm:mt-3 font-display text-[clamp(1.65rem,4.8vw,3rem)] font-bold uppercase tracking-tight leading-[1.08] text-[#344B38] text-balance">
               Check Before You Trust.
             </h2>
@@ -76,7 +81,7 @@ export function CareerGuardSection() {
 
         <p className="mt-5 flex items-center gap-2 font-mono text-[11px] text-[#585E53]">
           <CheckCircle2 className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
-          <span>Free to use. No account required. Risk assessments only—not guaranteed fraud detection.</span>
+          <span>Free to use. No account required. Beta release — risk assessments only, not guaranteed fraud detection.</span>
         </p>
       </div>
     </section>

@@ -13,6 +13,7 @@ import {
   Table,
   X,
 } from 'lucide-react';
+import { FEATURE_FLAGS } from '../config/features';
 import { AiSearchResultsPanel } from '../components/AiSearchResultsPanel';
 import { CompanyCard } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
@@ -133,7 +134,21 @@ export function Companies() {
   const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
 
   const searchMode: 'keyword' | 'ai' =
-    searchParams.get('mode') === 'ai' || searchParams.get('ai') === '1' ? 'ai' : 'keyword';
+    FEATURE_FLAGS.AI_SEARCH &&
+    (searchParams.get('mode') === 'ai' || searchParams.get('ai') === '1')
+      ? 'ai'
+      : 'keyword';
+
+  // Ensure legacy or manual ?mode=ai / ?ai=1 URLs resolve cleanly to standard keyword mode when AI Search is hidden
+  useEffect(() => {
+    if (FEATURE_FLAGS.AI_SEARCH) return;
+    if (searchParams.has('mode') || searchParams.has('ai')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('mode');
+      next.delete('ai');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [aiDraftQuery, setAiDraftQuery] = useState<string>(() => searchParams.get('q') ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -224,12 +239,13 @@ export function Companies() {
     if (nextFilters.workMode !== 'All') params.set('workMode', nextFilters.workMode);
     if (nextFilters.industry !== 'All') params.set('industry', nextFilters.industry);
     if (nextSort !== 'featured') params.set('sort', nextSort);
-    if (nextMode === 'ai') params.set('mode', 'ai');
+    if (FEATURE_FLAGS.AI_SEARCH && nextMode === 'ai') params.set('mode', 'ai');
     setSearchParams(params, { replace: true });
   };
 
   const runAiSearch = useCallback(
     async (queryToRun: string, explicitFilters = filters) => {
+      if (!FEATURE_FLAGS.AI_SEARCH) return;
       const clean = queryToRun.trim();
       const hasAnyExplicit =
         explicitFilters.category !== 'All' ||
@@ -312,6 +328,7 @@ export function Companies() {
 
   const handleAiSubmit = (e?: React.FormEvent, overrideQuery?: string) => {
     if (e) e.preventDefault();
+    if (!FEATURE_FLAGS.AI_SEARCH) return;
     const targetQuery = overrideQuery !== undefined ? overrideQuery : aiDraftQuery;
     setAiDraftQuery(targetQuery);
     updateUrlParams({ ...filters, query: targetQuery }, sortBy, 'ai');
@@ -320,7 +337,7 @@ export function Companies() {
 
   const handleModeSwitch = (nextMode: 'keyword' | 'ai') => {
     setAiError(null);
-    if (nextMode === 'ai') {
+    if (nextMode === 'ai' && FEATURE_FLAGS.AI_SEARCH) {
       const carryQuery = (aiDraftQuery || filters.query).trim();
       setAiDraftQuery(carryQuery);
       updateUrlParams({ ...filters, query: carryQuery }, sortBy, 'ai');
@@ -466,44 +483,46 @@ export function Companies() {
         {/* Unified Compact Search, Quick Filters & Collapsible Advanced Tray */}
         <div className="mt-2.5 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-2 sm:p-2.5 shadow-xs space-y-2">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-            {/* Search Input + Inline Mode Switcher */}
+            {/* Search Input + Optional Mode Switcher */}
             <div className="flex flex-1 min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-              <div
-                role="tablist"
-                aria-label="Search Mode"
-                className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto h-10 shrink-0 items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-0.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={searchMode === 'keyword'}
-                  onClick={() => handleModeSwitch('keyword')}
-                  className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
-                    searchMode === 'keyword'
-                      ? 'bg-[#344B38] text-[#F7F7EF]'
-                      : 'text-[#585E53] hover:text-[#344B38]'
-                  }`}
+              {FEATURE_FLAGS.AI_SEARCH && (
+                <div
+                  role="tablist"
+                  aria-label="Search Mode"
+                  className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto h-10 shrink-0 items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-0.5"
                 >
-                  <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Keyword</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={searchMode === 'ai'}
-                  onClick={() => handleModeSwitch('ai')}
-                  className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
-                    searchMode === 'ai'
-                      ? 'bg-[#344B38] text-[#F7F7EF]'
-                      : 'text-[#585E53] hover:text-[#344B38]'
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${searchMode === 'ai' ? 'bg-[#E5E8CE]' : 'bg-[#789575]'}`} aria-hidden="true" />
-                  <span>AI Search</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={searchMode === 'keyword'}
+                    onClick={() => handleModeSwitch('keyword')}
+                    className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                      searchMode === 'keyword'
+                        ? 'bg-[#344B38] text-[#F7F7EF]'
+                        : 'text-[#585E53] hover:text-[#344B38]'
+                    }`}
+                  >
+                    <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Keyword</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={searchMode === 'ai'}
+                    onClick={() => handleModeSwitch('ai')}
+                    className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                      searchMode === 'ai'
+                        ? 'bg-[#344B38] text-[#F7F7EF]'
+                        : 'text-[#585E53] hover:text-[#344B38]'
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${searchMode === 'ai' ? 'bg-[#E5E8CE]' : 'bg-[#789575]'}`} aria-hidden="true" />
+                    <span>AI Search</span>
+                  </button>
+                </div>
+              )}
 
-              {searchMode === 'ai' ? (
+              {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' ? (
                 <form onSubmit={(e) => handleAiSubmit(e)} className="flex-1 min-w-0 flex gap-1.5">
                   <div className="relative flex-1 min-w-0">
                     <Search
@@ -647,7 +666,7 @@ export function Companies() {
             </div>
           </div>
 
-          {searchMode === 'ai' ? (
+          {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' ? (
             <div className="space-y-1.5 pt-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#585E53] mr-0.5">
@@ -692,7 +711,7 @@ export function Companies() {
                 </div>
               )}
             </div>
-          ) : filters.query.trim().split(/\s+/).length >= 3 ? (
+          ) : FEATURE_FLAGS.AI_SEARCH && filters.query.trim().split(/\s+/).length >= 3 ? (
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#585E53]">
               <span>Searching natural language?</span>
               <button
@@ -846,7 +865,7 @@ export function Companies() {
       <div className="mt-3.5">
         <h2 className="sr-only">Verified Company Career Portals Directory</h2>
 
-        {searchMode === 'ai' && (aiLoading || aiError || aiResponse) ? (
+        {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' && (aiLoading || aiError || aiResponse) ? (
           <AiSearchResultsPanel
             loading={aiLoading}
             error={aiError}

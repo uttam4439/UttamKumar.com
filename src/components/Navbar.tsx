@@ -2,10 +2,18 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Menu, PlusCircle, Search, X } from 'lucide-react';
 
-const NAV_ITEMS = [
+import { FEATURE_FLAGS } from '../config/features';
+
+interface NavItemConfig {
+  label: string;
+  to: string;
+  beta?: boolean;
+}
+
+const NAV_ITEMS: NavItemConfig[] = [
   { label: 'Home', to: '/' },
   { label: 'Companies', to: '/companies' },
-  { label: 'CareerGuard', to: '/career-guard' },
+  { label: 'CareerGuard', to: '/career-guard', beta: FEATURE_FLAGS.CAREER_GUARD_BETA },
   { label: 'About Us', to: '/about' },
 ];
 
@@ -41,14 +49,19 @@ export function Navbar() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `text-xs font-medium tracking-wide transition-colors whitespace-nowrap ${
+                  `inline-flex items-center gap-1.5 text-xs font-medium tracking-wide transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#344B38] font-bold border-b-2 border-[#789575] pb-1'
                       : 'text-[#585E53] hover:text-[#344B38] pb-1'
                   }`
                 }
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.beta && (
+                  <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+                    Beta
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -117,7 +130,14 @@ export function Navbar() {
                     }`
                   }
                 >
-                  <span>{item.label}</span>
+                  <span className="inline-flex items-center gap-2">
+                    <span>{item.label}</span>
+                    {item.beta && (
+                      <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+                        Beta
+                      </span>
+                    )}
+                  </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#777D72]" />
                 </NavLink>
               ))}

@@ -82,8 +82,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/career-guard" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
-                  CareerGuard Scam Check
+                <Link to="/career-guard" className="inline-flex items-center gap-1.5 py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
+                  <span>CareerGuard Scam Check</span>
+                  <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+                    Beta
+                  </span>
                 </Link>
               </li>
             </ul>

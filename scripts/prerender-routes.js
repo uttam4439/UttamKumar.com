@@ -118,7 +118,7 @@ const routes = [
     schema: {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'CareerGuard by Opportunity Finder',
+      name: 'CareerGuard (Beta) by Opportunity Finder',
       applicationCategory: 'SecurityApplication',
       operatingSystem: 'All',
       url: `${BASE_URL}/career-guard`,

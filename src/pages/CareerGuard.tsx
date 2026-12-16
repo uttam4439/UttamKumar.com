@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -31,10 +31,6 @@ import { runCareerGuardVerification } from '../services/careerGuardService';
 import type { CareerGuardAnswers, CareerGuardAssessmentReport } from '../types/careerGuard';
 import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
 import { CareerGuardResults } from '../components/CareerGuardResults';
-
-const CareerGuardDevPanel = import.meta.env.DEV
-  ? lazy(() => import('../components/CareerGuardDevPanel'))
-  : null;
 
 type ViewStage = 'intro' | 'questionnaire' | 'results';
 
@@ -270,6 +266,9 @@ export function CareerGuard() {
             <span className="font-mono text-xs font-bold text-[#344B38] truncate">
               CareerGuard · Guided Job Scam &amp; Link Check
             </span>
+            <span className="shrink-0 rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+              Beta
+            </span>
           </div>
 
           <span className="font-mono text-[11px] text-[#585E53] shrink-0">
@@ -283,10 +282,13 @@ export function CareerGuard() {
         <div className="pt-2 sm:pt-4 space-y-10 sm:space-y-14">
           {/* Centered Hero Intro */}
           <div className="mx-auto max-w-4xl text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1 shadow-xs">
+            <div className="inline-flex items-center gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1 shadow-xs">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
               <span className="font-mono text-[11px] font-semibold text-[#567254]">
                 CareerGuard
+              </span>
+              <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+                Beta
               </span>
             </div>
 
@@ -324,7 +326,7 @@ export function CareerGuard() {
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#344B38]">
                 How the Security Check Works
               </span>
-              <span className="font-mono text-[11px] text-[#585E53]">Quick Check</span>
+              <span className="font-mono text-[11px] text-[#585E53]">Quick Check · Beta</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-3">
@@ -390,9 +392,9 @@ export function CareerGuard() {
                 <Info className="h-4 w-4 text-[#2F5F6D] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs text-[#585E53] leading-relaxed">
                   <strong className="font-mono text-[#344B38] block mb-1">
-                    Risk Assessment Disclaimer
+                    Risk Assessment Disclaimer (Beta)
                   </strong>
-                  CareerGuard provides transparent risk assessments based on your inputs and available technical signals, not guaranteed fraud detection.
+                  CareerGuard is currently in Beta and provides transparent risk assessments based on your inputs and available technical signals, not guaranteed fraud detection.
                 </div>
               </div>
             </div>
@@ -912,8 +914,8 @@ export function CareerGuard() {
                 <div className="border-t border-[#DDE2CB] pt-2.5 flex items-center justify-between gap-2 font-mono text-[11px]">
                   <span className="text-[#585E53]">
                     {currentPromptNumber > 1
-                      ? `Stage ${activeStageNumber} of ${CAREER_GUARD_STAGES.length}`
-                      : 'Draft session'}
+                      ? `Stage ${activeStageNumber} of ${CAREER_GUARD_STAGES.length} · Beta`
+                      : 'Draft session · Beta'}
                   </span>
                   <button
                     type="button"
@@ -934,28 +936,6 @@ export function CareerGuard() {
       {stage === 'results' && report && (
         <div className="mx-auto max-w-5xl mt-6 sm:mt-8">
           <CareerGuardResults report={report} onStartNew={handleStartFresh} />
-        </div>
-      )}
-
-      {/* DEV-ONLY TESTING MODE (Statically eliminated from production builds) */}
-      {import.meta.env.DEV && CareerGuardDevPanel && (
-        <div className="mx-auto max-w-5xl">
-          <Suspense fallback={null}>
-            <CareerGuardDevPanel
-              currentReport={report}
-              onLoadReport={(loadedReport, loadedAnswers) => {
-                setAnswers(loadedAnswers);
-                setReport(loadedReport);
-                setStage('results');
-              }}
-              onCleared={() => {
-                setAnswers(INITIAL_ANSWERS);
-                setReport(null);
-                setCurrentStepId('q1');
-                setStage('intro');
-              }}
-            />
-          </Suspense>
         </div>
       )}
     </div>

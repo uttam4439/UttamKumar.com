@@ -368,6 +368,9 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#344B38]">
+                  CareerGuard Beta
+                </span>
                 <span className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 font-mono text-[11px] font-bold ${verdict.badge}`}>
                   Risk Level: {verdict.riskLevel}
                 </span>
@@ -754,7 +757,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
         </div>
 
         <p className="font-mono text-[11px] text-[#585E53]">
-          CareerGuard reports risk assessments, not guaranteed fraud detection.
+          CareerGuard (Beta) reports risk assessments, not guaranteed fraud detection.
         </p>
       </div>
 
