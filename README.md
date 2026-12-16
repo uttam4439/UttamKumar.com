@@ -107,7 +107,7 @@ Companies can belong to multiple relevant categories:
 # Install dependencies using committed lockfile
 npm ci
 
-# Start local development server (defaults to /UttamKumar.com/ or override VITE_BASE_PATH=/)
+# Start local development server (serves from root / by default)
 npm run dev
 
 # Run unit tests
@@ -133,7 +133,7 @@ cp .env.example .env
 
 | Variable | Description | Default / Fallback |
 |---|---|---|
-| `VITE_BASE_PATH` | Base path for GitHub Pages or custom domain | `/UttamKumar.com/` (Project Pages) or `/` (Root domain) |
+| `VITE_BASE_PATH` | Base path for custom root domain or subpath hosting | `/` (Custom domain) or `/UttamKumar.com/` |
 | `VITE_GOOGLE_SCRIPT_URL` | Deployed Google Apps Script Web App URL for Google Sheets | Offline fallback to `localStorage` |
 | `VITE_SUPABASE_URL` | Supabase project URL (optional PostgreSQL backend) | Offline fallback |
 | `VITE_SUPABASE_ANON_KEY` | Supabase public anonymous API key | Offline fallback |
@@ -166,14 +166,14 @@ The workflow triggers automatically on push to `main` and supports manual trigge
 1. Checks out repository and sets up Node.js 22.
 2. Installs clean dependencies via `npm ci`.
 3. Runs test suite (`npm test`) and TypeScript checks (`npm run typecheck`).
-4. Automatically calculates base path with `actions/configure-pages` (`/UttamKumar.com/` or `/` for custom domains).
-5. Compiles production bundle with Vite and generates `dist/404.html` for client-side routing fallback.
+4. Uses root base path (`/`) for the custom domain `https://opportunityfinder.tech`.
+5. Compiles production bundle with Vite, copies `public/CNAME`, and generates `dist/404.html` for client-side routing fallback.
 6. Deploys to GitHub Pages via `actions/deploy-pages`.
 
 ### 3. Verification & Troubleshooting
-- **Verify Live Site**: Visit `https://uttam4439.github.io/UttamKumar.com/`. Verify route navigation to `/companies`, `/about`, and `/contact`.
+- **Verify Live Site**: Visit `https://opportunityfinder.tech/`. Verify route navigation to `/companies`, `/about`, and `/contact`.
 - **404 on Direct Link / Refresh**: Ensure `dist/404.html` is generated (handled automatically by `githubPagesSpaFallbackPlugin` in `vite.config.ts`).
-- **Asset Loading Failures**: Verify `VITE_BASE_PATH` is set to `/UttamKumar.com/` (or `/` if using a custom CNAME domain).
+- **Asset Loading Failures**: Verify `VITE_BASE_PATH` is `/` (`base: '/'` in `vite.config.ts`) and `public/CNAME` contains `opportunityfinder.tech`.
 - **Workflow Permissions Error**: Ensure **Settings → Actions → General → Workflow permissions** is set to "Read and write permissions" or default with ID token enabled.
 
 ---

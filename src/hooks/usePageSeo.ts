@@ -8,7 +8,7 @@ export interface PageSeoOptions {
   ogImage?: string;
 }
 
-const SITE_ORIGIN = 'https://uttam4439.github.io/UttamKumar.com';
+const SITE_ORIGIN = 'https://opportunityfinder.tech';
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
 function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string): void {

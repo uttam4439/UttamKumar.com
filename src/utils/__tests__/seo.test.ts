@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, '../../..');
 const publicDir = path.join(rootDir, 'public');
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 const robotsPath = path.join(publicDir, 'robots.txt');
-const BASE_URL = 'https://uttam4439.github.io/UttamKumar.com';
+const BASE_URL = 'https://opportunityfinder.tech';
 
 describe('Technical SEO & Search Console Audit', () => {
   it('generates public/robots.txt with correct directives and absolute sitemap reference', () => {
@@ -104,8 +104,8 @@ describe('Technical SEO & Search Console Audit', () => {
     const html = fs.readFileSync(indexPath, 'utf-8');
 
     expect(html).toContain('<meta name="google-site-verification" content="google51a53ff36ad48535" />');
-    expect(html).toContain('href="https://uttam4439.github.io/UttamKumar.com/sitemap.xml"');
-    expect(html).toContain('https://uttam4439.github.io/UttamKumar.com/og-image.png');
+    expect(html).toContain('href="https://opportunityfinder.tech/sitemap.xml"');
+    expect(html).toContain('https://opportunityfinder.tech/og-image.png');
     expect(html).toContain('"@type": "WebSite"');
     expect(html).not.toContain('150+');
   });
