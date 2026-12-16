@@ -471,14 +471,14 @@ export function Companies() {
               <div
                 role="tablist"
                 aria-label="Search Mode"
-                className="inline-flex h-10 shrink-0 items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-0.5 self-start sm:self-auto"
+                className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto h-10 shrink-0 items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-0.5"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={searchMode === 'keyword'}
                   onClick={() => handleModeSwitch('keyword')}
-                  className={`inline-flex h-8.5 items-center gap-1 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
                     searchMode === 'keyword'
                       ? 'bg-[#344B38] text-[#F7F7EF]'
                       : 'text-[#585E53] hover:text-[#344B38]'
@@ -492,7 +492,7 @@ export function Companies() {
                   role="tab"
                   aria-selected={searchMode === 'ai'}
                   onClick={() => handleModeSwitch('ai')}
-                  className={`inline-flex h-8.5 items-center gap-1 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
                     searchMode === 'ai'
                       ? 'bg-[#344B38] text-[#F7F7EF]'
                       : 'text-[#585E53] hover:text-[#344B38]'
@@ -568,13 +568,14 @@ export function Companies() {
             </div>
 
             {/* Common Compact Dropdowns + Collapsible Filters Toggle */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
+            <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-nowrap sm:items-center sm:gap-1.5 shrink-0">
               <SelectDropdown
                 value={filters.country ?? 'All'}
                 onChange={(e) => handleCountryChange(e.target.value)}
                 aria-label="Quick filter by country"
                 wrapperClassName="hidden sm:block sm:w-[132px]"
                 selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] text-[11px] font-semibold !pl-2.5 !pr-8"
+                chevronClassName="!right-2.5 h-3.5 w-3.5"
               >
                 <option value="All">All Countries</option>
                 {filterOptions.countries.map((country) => (
@@ -590,6 +591,7 @@ export function Companies() {
                 aria-label="Quick filter by work mode"
                 wrapperClassName="hidden xl:block xl:w-[130px]"
                 selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] text-[11px] font-semibold !pl-2.5 !pr-8"
+                chevronClassName="!right-2.5 h-3.5 w-3.5"
               >
                 <option value="All">All Modes</option>
                 {filterOptions.workModes.map((wm) => (
@@ -605,8 +607,9 @@ export function Companies() {
                   value={sortBy}
                   onChange={(e) => updateUrlParams(filters, e.target.value as CompanySortOption)}
                   aria-label="Sort companies"
-                  wrapperClassName="flex-1 min-[360px]:flex-initial sm:w-[172px] min-w-0"
-                  selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] font-bold text-[11px] !pl-9 !pr-10"
+                  wrapperClassName="w-full sm:w-[164px] min-w-0"
+                  selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] font-bold text-[11px] !pl-9 !pr-9"
+                  chevronClassName="!right-2.5 h-3.5 w-3.5"
                 >
                   <option value="featured">Featured</option>
                   <option value="latest">Latest</option>
@@ -620,6 +623,8 @@ export function Companies() {
                 aria-expanded={advancedFiltersOpen}
                 aria-controls="advanced-directory-filters"
                 className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border px-3 font-mono text-[11px] font-bold transition-colors ${
+                  searchMode === 'ai' ? 'col-span-2 sm:col-span-1 w-full sm:w-auto' : 'w-full sm:w-auto'
+                } ${
                   advancedFiltersOpen || activeChips.length > 0
                     ? 'border-[#344B38] bg-[#EEF1DF] text-[#344B38]'
                     : 'border-[#C9D0B6] bg-[#FAFBF5] text-[#344B38] hover:border-[#789575]'
@@ -716,7 +721,8 @@ export function Companies() {
                     id="filter-cat-select"
                     value={filters.category}
                     onChange={(e) => updateUrlParams({ ...filters, category: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px]"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px] !pl-2.5 !pr-8"
+                    chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Categories</option>
                     {CAREER_CATEGORIES.map((cat) => (
@@ -736,7 +742,8 @@ export function Companies() {
                     id="filter-ind-select"
                     value={filters.industry}
                     onChange={(e) => updateUrlParams({ ...filters, industry: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px]"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px] !pl-2.5 !pr-8"
+                    chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Sectors</option>
                     {filterOptions.industries.map((ind) => (
@@ -756,7 +763,8 @@ export function Companies() {
                     id="filter-country-select"
                     value={filters.country ?? 'All'}
                     onChange={(e) => handleCountryChange(e.target.value)}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px]"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px] !pl-2.5 !pr-8"
+                    chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Countries</option>
                     {filterOptions.countries.map((country) => (
@@ -777,7 +785,8 @@ export function Companies() {
                     value={filters.state ?? 'All'}
                     disabled={availableStates.length === 0}
                     onChange={(e) => handleStateChange(e.target.value)}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px]"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px] !pl-2.5 !pr-8"
+                    chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">
                       {availableStates.length === 0
@@ -803,7 +812,8 @@ export function Companies() {
                     id="filter-wm-select"
                     value={filters.workMode}
                     onChange={(e) => updateUrlParams({ ...filters, workMode: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px]"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-[11px] !pl-2.5 !pr-8"
+                    chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Work Modes</option>
                     {filterOptions.workModes.map((wm) => (

@@ -164,13 +164,16 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
         'Skipping skill interviews or issuing offer letters solely after collecting documents is a major warning sign.',
     });
   } else if (answers.recruitmentProcess === 'Selection through a Google Form') {
+    const formOnOfficial = answers.googleFormOnOfficialSite === 'Yes';
     const formOffOfficial =
       answers.googleFormOnOfficialSite === 'No' || answers.googleFormOnOfficialSite === "I don't know";
     findings.push({
       id: 'google_form_selection',
       category: 'unusual_process',
-      severity: 'medium',
-      title: formOffOfficial
+      severity: formOnOfficial ? 'info' : 'medium',
+      title: formOnOfficial
+        ? 'Application uses a Google Form reported on the official company website'
+        : formOffOfficial
         ? 'Selection conducted via Google Form not confirmed on the official company website'
         : 'Selection or onboarding handled through a Google Form',
       detail:
@@ -330,7 +333,8 @@ export function buildCareerGuardAssessment(
         detail: urlAnalysis.directoryMatch.note,
       });
     } else {
-      const isMismatchWithNamedCompany = Boolean(urlAnalysis.directoryMatch.companyId);
+      const isMismatchWithNamedCompany =
+        Boolean(urlAnalysis.directoryMatch.companyId) && !urlAnalysis.isThirdPartyForm;
       technicalChecks.push({
         id: 'directory_match',
         label: 'Opportunity Finder Directory Comparison',
@@ -374,7 +378,9 @@ export function buildCareerGuardAssessment(
       status: httpsActive ? 'passed' : 'warning',
       detail: httpsActive
         ? 'Uses HTTPS encryption (note: HTTPS alone only encrypts transport and does not prove an employer or offer is legitimate).'
-        : 'Uses unencrypted HTTP instead of HTTPS. Avoid submitting personal data on unencrypted pages.',
+        : urlAnalysis.scheme === 'http:'
+        ? 'Uses unencrypted HTTP instead of HTTPS. Avoid submitting personal data on unencrypted pages.'
+        : 'Submitted URL uses HTTPS syntax, but live TLS/HTTPS reachability could not be verified.',
     });
   }
 

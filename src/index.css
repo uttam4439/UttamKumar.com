@@ -48,6 +48,13 @@
   --space-large: 32px;
   --space-major: 40px;
   --space-separate: 48px;
+
+  /* Uniform Interactive Control & Surface Tokens */
+  --control-h-sm: 2.25rem;   /* 36px — header, tray selects, compact chips */
+  --control-h-md: 2.5rem;    /* 40px — desktop toolbars & standard buttons */
+  --control-h-lg: 2.75rem;   /* 44px — mobile touch targets & primary form inputs */
+  --radius-control: 4px;
+  --radius-surface: 6px;
 }
 
 @layer base {
@@ -94,6 +101,16 @@
   }
 
   select::-ms-expand {
+    display: none;
+  }
+
+  /* Prevent duplicate native search cancel 'x' alongside custom Clear buttons */
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
     display: none;
   }
 }

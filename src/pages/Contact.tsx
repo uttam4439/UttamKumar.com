@@ -162,9 +162,9 @@ export function Contact() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
       {/* Header */}
-      <div className="border-b border-[#C9D0B6] pb-8">
+      <div className="border-b border-[#C9D0B6] pb-6 sm:pb-8">
         <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
           Community &amp; Directory Verification
         </span>
@@ -252,11 +252,11 @@ export function Contact() {
                     id="submissionType"
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as SubmissionType })}
-                    selectClassName="h-11 bg-[#EEF1DF]/60"
+                    selectClassName="h-11 bg-[#EEF1DF]/60 !pr-10"
                   >
-                    <option value="submit">Submit Official Career Page / Opportunity</option>
+                    <option value="submit">Submit Career Page / Opportunity</option>
                     <option value="report">Report Expired Listing / Broken Link</option>
-                    <option value="feedback">General Feedback / Platform Question</option>
+                    <option value="feedback">General Feedback / Question</option>
                   </SelectDropdown>
                 </div>
 

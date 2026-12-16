@@ -57,14 +57,14 @@ export function SearchBar({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className={`h-11 w-full bg-transparent pl-10 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#292D29] placeholder:text-[#777D72] focus:outline-none text-ellipsis`}
+            className={`h-11 sm:h-10 w-full bg-transparent pl-9.5 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#292D29] placeholder:text-[#777D72] focus:outline-none text-ellipsis`}
           />
           {value && (
             <button
               type="button"
               onClick={() => onChange('')}
               aria-label="Clear search query"
-              className="absolute right-2.5 rounded-sm p-1 text-[#777D72] transition-colors hover:text-[#344B38] cursor-pointer"
+              className="absolute right-2 rounded-sm p-1.5 text-[#777D72] transition-colors hover:text-[#344B38] cursor-pointer"
             >
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -73,7 +73,7 @@ export function SearchBar({
 
         {/* Optional Location Select */}
         {showLocationSelect && onLocationChange && (
-          <div className="border-t border-[#DDE2CB] pt-2 md:border-l md:border-t-0 md:pl-3 md:pt-0">
+          <div className="border-t border-[#DDE2CB] pt-2 md:border-l md:border-t-0 md:pl-2.5 md:pt-0">
             <SelectDropdown
               leftIcon={MapPin}
               value={location}
@@ -95,7 +95,7 @@ export function SearchBar({
         {showSubmitButton && (
           <button
             type="submit"
-            className="btn-sage-primary inline-flex h-10 items-center justify-center gap-1.5 rounded-sm px-5 font-mono text-xs font-bold shrink-0"
+            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm px-5 font-mono text-xs font-bold shrink-0 whitespace-nowrap"
           >
             <span>{submitLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

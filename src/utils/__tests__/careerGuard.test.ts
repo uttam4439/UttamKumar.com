@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_COMPANIES } from '../../data/companiesRepository';
-import { CAREER_GUARD_QUESTIONS, getVisibleQuestions } from '../../data/careerGuardQuestions';
+import {
+  CAREER_GUARD_QUESTIONS,
+  CAREER_GUARD_STAGES,
+  getVisibleQuestions,
+} from '../../data/careerGuardQuestions';
 import { runCareerGuardVerification, submitCareerGuardReport } from '../../services/careerGuardService';
 import type { CareerGuardAnswers, ServerVerificationResponse } from '../../types/careerGuard';
 import { buildCareerGuardAssessment } from '../careerGuardEngine';
@@ -315,6 +319,54 @@ describe('CareerGuard Risk Assessment Engine & Edge Cases', () => {
     expect(report.persistenceError).toContain('Network timeout');
     expect(report.unavailableChecks.length).toBeGreaterThanOrEqual(2);
     expect(report.classification).toBe('Caution – Needs Verification');
+  });
+
+  it('organizes assessment into 4 adaptive sections and skips sensitive timing follow-up for resume-only', () => {
+    expect(CAREER_GUARD_STAGES.length).toBe(4);
+    expect(CAREER_GUARD_STAGES.map((s) => s.title)).toEqual([
+      'Company & Opportunity',
+      'Recruiter Verification',
+      'Hiring Process',
+      'Payment & Personal Data Safety',
+    ]);
+
+    const resumeOnlyIds = getVisibleQuestions({
+      submittedUrl: '',
+      contactChannel: 'LinkedIn',
+      requestedDocuments: ['Resume', 'Educational certificates'],
+      paymentRequested: 'No payment requested',
+    }).map((q) => q.id);
+
+    expect(resumeOnlyIds).not.toContain('q5');
+    expect(resumeOnlyIds).not.toContain('q14');
+    expect(resumeOnlyIds.length).toBe(10);
+
+    const sensitiveIds = getVisibleQuestions({
+      submittedUrl: '',
+      contactChannel: 'Personal Gmail or Outlook address',
+      requestedDocuments: ['Resume', 'Bank account details'],
+    }).map((q) => q.id);
+
+    expect(sensitiveIds).toContain('q5');
+    expect(sensitiveIds).toContain('q14');
+  });
+
+  it('does not automatically classify WhatsApp, remote work, or linked Google Forms alone as High Risk', () => {
+    const contextCheck = buildCareerGuardAssessment(
+      baseCleanAnswers({
+        opportunityType: 'Work from home',
+        discoverySource: 'WhatsApp',
+        contactChannel: 'WhatsApp',
+        emailDomainMatchesOfficial: undefined,
+        recruitmentProcess: 'Selection through a Google Form',
+        googleFormOnOfficialSite: 'Yes',
+        submittedUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdExample/viewform',
+      }),
+      ALL_COMPANIES,
+      null
+    );
+
+    expect(contextCheck.classification).toBe('Caution – Needs Verification');
   });
 
   it('never fakes database success when reporting is called without configured backend', async () => {

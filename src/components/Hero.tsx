@@ -347,7 +347,7 @@ export function Hero() {
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search companies, roles, or natural language queries"
                 placeholder={aiSearchMode ? "Ask AI, e.g. 'iOS companies in India' or 'Remote internships'..." : 'Search companies, roles, skills...'}
-                className={`h-11 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#292D29] placeholder:text-[#777D72] focus:outline-none font-medium text-ellipsis`}
+                className={`h-11 sm:h-10 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#292D29] placeholder:text-[#777D72] focus:outline-none font-medium text-ellipsis`}
               />
               {query && (
                 <button
@@ -362,54 +362,56 @@ export function Hero() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#DDE2CB] pt-2 sm:border-t-0 sm:border-l sm:pl-2.5 sm:pt-0 shrink-0">
-              <button
-                type="button"
-                onClick={() => setAiSearchMode((prev) => !prev)}
-                aria-pressed={aiSearchMode}
-                title="Toggle AI Hybrid Search vs Keyword Filter"
-                className={`inline-flex h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm border px-2.5 font-mono text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
-                  aiSearchMode
-                    ? 'border-[#789575] bg-[#E5E8CE] text-[#344B38]'
-                    : 'border-[#C9D0B6] bg-[#EEF1DF] text-[#585E53] hover:text-[#344B38]'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                    aiSearchMode ? 'bg-[#344B38]' : 'bg-[#777D72]'
+              <div className="grid grid-cols-[auto_1fr] sm:flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setAiSearchMode((prev) => !prev)}
+                  aria-pressed={aiSearchMode}
+                  title="Toggle AI Hybrid Search vs Keyword Filter"
+                  className={`inline-flex h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm border px-3 sm:px-2.5 font-mono text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
+                    aiSearchMode
+                      ? 'border-[#789575] bg-[#E5E8CE] text-[#344B38]'
+                      : 'border-[#C9D0B6] bg-[#EEF1DF] text-[#585E53] hover:text-[#344B38]'
                   }`}
-                  aria-hidden="true"
-                />
-                <span>AI</span>
-              </button>
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                      aiSearchMode ? 'bg-[#344B38]' : 'bg-[#777D72]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>AI</span>
+                </button>
 
-              <SelectDropdown
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                aria-label="Select country or state"
-                wrapperClassName="w-full sm:w-44 md:w-48"
-                selectClassName="bg-[#EEF1DF]/60 text-[#292D29]"
-              >
-                <option value="All">All Locations</option>
-                <option value="Remote">Remote Only</option>
-                {locationHierarchy.countries.length > 0 && (
-                  <optgroup label="Countries" className="bg-[#F7F7EF] text-[#585E53]">
-                    {locationHierarchy.countries.map((country) => (
-                      <option key={country} value={`country:${country}`} className="bg-[#F7F7EF] text-[#292D29]">
-                        {country}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {locationHierarchy.allStates.length > 0 && (
-                  <optgroup label="States / Regions" className="bg-[#F7F7EF] text-[#585E53]">
-                    {locationHierarchy.allStates.map((st) => (
-                      <option key={st} value={`state:${st}`} className="bg-[#F7F7EF] text-[#292D29]">
-                        {st}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </SelectDropdown>
+                <SelectDropdown
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  aria-label="Select country or state"
+                  wrapperClassName="w-full sm:w-44 md:w-48"
+                  selectClassName="bg-[#EEF1DF]/60 text-[#292D29]"
+                >
+                  <option value="All">All Locations</option>
+                  <option value="Remote">Remote Only</option>
+                  {locationHierarchy.countries.length > 0 && (
+                    <optgroup label="Countries" className="bg-[#F7F7EF] text-[#585E53]">
+                      {locationHierarchy.countries.map((country) => (
+                        <option key={country} value={`country:${country}`} className="bg-[#F7F7EF] text-[#292D29]">
+                          {country}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {locationHierarchy.allStates.length > 0 && (
+                    <optgroup label="States / Regions" className="bg-[#F7F7EF] text-[#585E53]">
+                      {locationHierarchy.allStates.map((st) => (
+                        <option key={st} value={`state:${st}`} className="bg-[#F7F7EF] text-[#292D29]">
+                          {st}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </SelectDropdown>
+              </div>
 
               <button
                 type="submit"

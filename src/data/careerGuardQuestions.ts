@@ -21,12 +21,10 @@ export interface CareerGuardStageMeta {
 }
 
 export const CAREER_GUARD_STAGES: CareerGuardStageMeta[] = [
-  { stepNumber: 1, shortLabel: 'Opportunity', title: 'Opportunity Details', icon: 'building' },
-  { stepNumber: 2, shortLabel: 'Recruiter', title: 'Recruiter Identity', icon: 'mail' },
+  { stepNumber: 1, shortLabel: 'Opportunity', title: 'Company & Opportunity', icon: 'building' },
+  { stepNumber: 2, shortLabel: 'Recruiter', title: 'Recruiter Verification', icon: 'mail' },
   { stepNumber: 3, shortLabel: 'Process', title: 'Hiring Process', icon: 'briefcase' },
-  { stepNumber: 4, shortLabel: 'Payments', title: 'Payment & Fees', icon: 'wallet' },
-  { stepNumber: 5, shortLabel: 'Data Safety', title: 'Information & Documents', icon: 'shield' },
-  { stepNumber: 6, shortLabel: 'Verify URL', title: 'Source Verification', icon: 'link' },
+  { stepNumber: 4, shortLabel: 'Safety & URL', title: 'Payment & Personal Data Safety', icon: 'shield' },
 ];
 
 export interface CareerGuardQuestion {
@@ -45,18 +43,41 @@ export interface CareerGuardQuestion {
   getWarning?: (answers: CareerGuardAnswers) => QuestionWarning | null;
 }
 
-const NON_EMAIL_CHANNELS = new Set(['WhatsApp', 'Telegram', 'Phone call', 'LinkedIn']);
+const EMAIL_CHANNELS = new Set([
+  'Official company email',
+  'Personal Gmail or Outlook address',
+]);
+
+const SENSITIVE_DOCUMENT_OPTIONS = new Set([
+  'Government identity document',
+  'Bank account details',
+  'OTP or UPI PIN',
+  'Password',
+  'Credit or debit card information',
+  'Other',
+]);
+
+export function shouldAskEmailDomainQuestion(answers: CareerGuardAnswers): boolean {
+  if (answers.contactChannel) {
+    return EMAIL_CHANNELS.has(answers.contactChannel);
+  }
+  return answers.discoverySource === 'Email';
+}
+
+export function shouldAskSensitiveInfoTiming(answers: CareerGuardAnswers): boolean {
+  const docs = answers.requestedDocuments ?? [];
+  return docs.some((doc) => SENSITIVE_DOCUMENT_OPTIONS.has(doc));
+}
 
 export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
-  // Stage 1: Opportunity Information
+  // Stage 1: Company & Opportunity
   {
     id: 'q1',
     stageNumber: 1,
-    sectionLabel: 'Opportunity Details',
+    sectionLabel: 'Company & Opportunity',
     sectionIcon: 'building',
     field: 'opportunityType',
-    prompt: 'What type of opportunity did you receive?',
-    helperText: 'Select the category that best matches the offer or message you received.',
+    prompt: 'What type of opportunity is this?',
     inputType: 'single',
     options: [
       'Full-time job',
@@ -72,35 +93,34 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'info',
             message:
-              'Legitimate educational programmes exist, while some schemes attach fake placement guarantees to paid courses. The next steps help separate them.',
+              'Legitimate educational programmes exist; we will check next whether any fee is tied to a fake job guarantee.',
           }
         : a.opportunityType === 'Work from home'
         ? {
             severity: 'info',
             message:
-              'Remote and work-from-home roles are commonly targeted by task-based or deposit scams—verify the employer source carefully.',
+              'Remote roles are legitimate when verified on the employer site, though task or deposit scams often use this format.',
           }
         : null,
   },
   {
     id: 'q2',
     stageNumber: 1,
-    sectionLabel: 'Opportunity Details',
+    sectionLabel: 'Company & Opportunity',
     sectionIcon: 'building',
     field: 'companyName',
     prompt: 'Which company or organization is offering it?',
-    helperText: 'Used to compare against verified corporate domains in Opportunity Finder.',
+    helperText: 'Matched against verified corporate domains in Opportunity Finder.',
     inputType: 'text',
     placeholder: 'e.g., Infosys, Razorpay, TCS',
   },
   {
     id: 'q3',
     stageNumber: 1,
-    sectionLabel: 'Opportunity Details',
+    sectionLabel: 'Company & Opportunity',
     sectionIcon: 'building',
     field: 'discoverySource',
     prompt: 'Where did you find this opportunity?',
-    helperText: 'Where you first saw the posting helps evaluate impersonation risk.',
     inputType: 'single',
     options: [
       'Official company website',
@@ -118,21 +138,20 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
       a.discoverySource === 'Telegram' ||
       a.discoverySource === 'Instagram or Facebook'
         ? {
-            severity: 'warning',
-            message: `Opportunities shared via ${a.discoverySource} carry higher impersonation risk and should be verified on the company's official website.`,
+            severity: 'info',
+            message: `Roles shared on ${a.discoverySource} are not automatically fraudulent, but always confirm the vacancy on the official company site.`,
           }
         : null,
   },
 
-  // Stage 2: Recruiter Identity
+  // Stage 2: Recruiter Verification
   {
     id: 'q4',
     stageNumber: 2,
-    sectionLabel: 'Recruiter Communication',
+    sectionLabel: 'Recruiter Verification',
     sectionIcon: 'mail',
     field: 'contactChannel',
     prompt: 'How did the recruiter contact you?',
-    helperText: 'Corporate hiring teams typically communicate through verified domain emails or official portals.',
     inputType: 'single',
     options: [
       'Official company email',
@@ -148,43 +167,42 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'warning',
             message:
-              'Corporate recruiters rarely hire exclusively from free @gmail.com or @outlook.com addresses. Verify sender identity carefully.',
+              'Corporate recruiters rarely hire using free @gmail.com or @outlook.com addresses. Verify sender identity independently.',
           }
         : a.contactChannel === 'WhatsApp' || a.contactChannel === 'Telegram'
         ? {
-            severity: 'warning',
-            message: `Messages on ${a.contactChannel} cannot be verified against a corporate domain without independent confirmation.`,
+            severity: 'info',
+            message: `Communication on ${a.contactChannel} alone does not prove fraud, but requires verifying the official employer portal.`,
           }
         : null,
   },
   {
     id: 'q5',
     stageNumber: 2,
-    sectionLabel: 'Recruiter Communication',
+    sectionLabel: 'Recruiter Verification',
     sectionIcon: 'mail',
     field: 'emailDomainMatchesOfficial',
     prompt: "Does the recruiter's email domain match the company's official website?",
-    helperText: 'For example, careers@company.com matches company.com, whereas company.hr@gmail.com does not.',
+    helperText: 'Example: careers@company.com matches company.com; company.hr@gmail.com does not.',
     inputType: 'single',
     options: ['Yes', 'No', "I don't know", 'I was not contacted through email'],
-    shouldAsk: (a) => !a.contactChannel || !NON_EMAIL_CHANNELS.has(a.contactChannel),
+    shouldAsk: shouldAskEmailDomainQuestion,
     getWarning: (a) =>
       a.emailDomainMatchesOfficial === 'No'
         ? {
             severity: 'critical',
             message:
-              'An email domain mismatch is a strong indicator of recruiter impersonation.',
+              'Recruiter email domain does not match the company website—a strong indicator of impersonation.',
           }
         : null,
   },
   {
     id: 'q6',
     stageNumber: 2,
-    sectionLabel: 'Company Verification',
+    sectionLabel: 'Recruiter Verification',
     sectionIcon: 'building',
     field: 'listedOnOfficialSite',
-    prompt: "Can you find the recruiter or job opening on the company's official website?",
-    helperText: 'Checking the employer careers page confirms whether a role is publicly listed.',
+    prompt: "Is this role or recruiter listed on the company's official website?",
     inputType: 'single',
     options: ['Yes', 'No', "I couldn't find it", "I haven't checked"],
     getWarning: (a) =>
@@ -192,7 +210,7 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'warning',
             message:
-              'If the opening is missing from the official site, confirm directly via the company’s listed corporate contact.',
+              "Confirm the vacancy directly through the company's verified careers page or official contact.",
           }
         : null,
   },
@@ -201,11 +219,10 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
   {
     id: 'q7',
     stageNumber: 3,
-    sectionLabel: 'Recruitment Process',
+    sectionLabel: 'Hiring Process',
     sectionIcon: 'briefcase',
     field: 'recruitmentProcess',
-    prompt: 'What recruitment process did they follow?',
-    helperText: 'Legitimate hiring evaluates candidates before issuing an official offer.',
+    prompt: 'What hiring process did they follow?',
     inputType: 'single',
     options: [
       'Multiple interview rounds',
@@ -222,24 +239,23 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'critical',
             message:
-              'Direct offers without interviews or solely after document collection are strong indicators of fraudulent recruitment.',
+              'Direct offers without skill evaluation or solely after document collection are strong scam indicators.',
           }
         : a.recruitmentProcess === 'Selection through a Google Form'
         ? {
-            severity: 'warning',
+            severity: 'info',
             message:
-              'Selection conducted solely via a Google Form without official domain confirmation requires verification.',
+              'Some organizations use Google Forms for campus intake, provided the form is linked directly from their official website.',
           }
         : null,
   },
   {
     id: 'q7b',
     stageNumber: 3,
-    sectionLabel: 'Third-Party Form Check',
+    sectionLabel: 'Hiring Process',
     sectionIcon: 'link',
     field: 'googleFormOnOfficialSite',
-    prompt: "Is the Google Form linked directly from the company's official website?",
-    helperText: 'Third-party forms can be created by anyone unless explicitly linked from a verified corporate page.',
+    prompt: "Is the Google Form linked from the company's official website?",
     inputType: 'single',
     options: ['Yes', 'No', "I don't know"],
     shouldAsk: (a) => a.recruitmentProcess === 'Selection through a Google Form',
@@ -248,18 +264,17 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'warning',
             message:
-              'A standalone Google Form not linked from the company website cannot verify employer authenticity.',
+              'A standalone Google Form not linked from an official company website cannot verify employer authenticity.',
           }
         : null,
   },
   {
     id: 'q8',
     stageNumber: 3,
-    sectionLabel: 'Recruitment Process',
+    sectionLabel: 'Hiring Process',
     sectionIcon: 'briefcase',
     field: 'promisedGuaranteedOrHighSalary',
-    prompt: 'Did they promise guaranteed selection or an unusually high salary without evaluating your skills?',
-    helperText: 'Genuine roles require assessment and offer compensation aligned with role scope.',
+    prompt: 'Did they promise guaranteed selection or unusually high pay without evaluating you?',
     inputType: 'single',
     options: ['Yes', 'No', 'Not sure'],
     getWarning: (a) =>
@@ -267,18 +282,17 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'critical',
             message:
-              'Promises of guaranteed selection or inflated pay without skill assessment are common scam tactics.',
+              'Guaranteed selection or inflated compensation without evaluation is a common recruitment scam pattern.',
           }
         : null,
   },
   {
     id: 'q9',
     stageNumber: 3,
-    sectionLabel: 'Recruitment Process',
+    sectionLabel: 'Hiring Process',
     sectionIcon: 'briefcase',
     field: 'pressuredImmediateAcceptance',
     prompt: 'Are they pressuring you to accept the offer immediately?',
-    helperText: 'Urgent countdown deadlines are often used to prevent candidates from verifying an offer.',
     inputType: 'single',
     options: ['Yes', 'No', 'Not sure'],
     getWarning: (a) =>
@@ -286,20 +300,19 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'warning',
             message:
-              'Artificial urgency ("respond within 2 hours or lose your slot") is a common red flag.',
+              'Artificial urgency ("accept today or lose your slot") is often used to prevent independent verification.',
           }
         : null,
   },
 
-  // Stage 4: Payment and Fees
+  // Stage 4: Payment & Personal Data Safety
   {
     id: 'q10',
     stageNumber: 4,
-    sectionLabel: 'Payment and Fees',
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'wallet',
     field: 'paymentRequested',
-    prompt: 'Has anyone asked you to pay money to get this opportunity?',
-    helperText: 'Legitimate recruitment should be independently verified before you make any payment.',
+    prompt: 'Have they asked you to pay any money or deposit?',
     inputType: 'single',
     options: [
       'No payment requested',
@@ -317,24 +330,23 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         return {
           severity: 'warning',
           message:
-            'Upfront recruitment or internship fees are a significant warning sign and should be independently verified. Paid educational courses are not automatically scams if no deceptive job guarantee is tied to payment.',
+            'Legitimate paid courses exist, but verify independently before paying and watch for fake placement promises.',
         };
       }
       return {
         severity: 'critical',
         message:
-          'Upfront recruitment, registration, internship, security deposit, certificate, or onboarding fees are a significant warning sign and should be independently verified.',
+          'Legitimate employers generally do not require candidates to pay recruitment fees. Verify independently before paying.',
       };
     },
   },
   {
     id: 'q10b',
     stageNumber: 4,
-    sectionLabel: 'Payment and Fees',
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'wallet',
     field: 'trainingFeeRequestedBy',
     prompt: 'Who requested the training fee?',
-    helperText: 'Distinguishing between independent course providers and recruiters helps evaluate intent.',
     inputType: 'single',
     options: [
       'Course or institute directly',
@@ -349,18 +361,17 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'critical',
             message:
-              'Mandatory pre-joining training fees demanded by a recruiter or third-party agent are a major hiring scam indicator.',
+              'Mandatory pre-joining training fees demanded by a recruiter or agent are a strong indicator of a fee scam.',
           }
         : null,
   },
   {
     id: 'q11',
     stageNumber: 4,
-    sectionLabel: 'Payment and Fees',
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'wallet',
     field: 'guaranteedJobAfterPaidTraining',
-    prompt: 'Did they promise a guaranteed job or internship after completing paid training?',
-    helperText: 'Genuine training programs teach skills without guaranteeing placement in exchange for fees.',
+    prompt: 'Did they promise a guaranteed job or internship after paying?',
     inputType: 'single',
     options: ['Yes', 'No', 'Not sure'],
     shouldAsk: (a) => Boolean(a.paymentRequested && a.paymentRequested !== 'No payment requested'),
@@ -369,18 +380,17 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'critical',
             message:
-              'Bundling paid training with guaranteed placement or stipend is a frequent fee-scam tactic.',
+              'Tying paid fees or training to a guaranteed job is a frequent placement-scam pattern.',
           }
         : null,
   },
   {
     id: 'q12',
     stageNumber: 4,
-    sectionLabel: 'Payment and Fees',
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'wallet',
     field: 'paymentViaPersonalAccount',
-    prompt: 'Did they request payment through a personal UPI ID, bank account or individual wallet?',
-    helperText: 'Unverified personal payment handles are virtually impossible to audit or recover.',
+    prompt: 'Did they ask for payment to a personal UPI ID, bank account, or individual wallet?',
     inputType: 'single',
     options: ['Yes', 'No', 'Not applicable'],
     shouldAsk: (a) => Boolean(a.paymentRequested && a.paymentRequested !== 'No payment requested'),
@@ -389,20 +399,18 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
         ? {
             severity: 'critical',
             message:
-              'Payment requests to a personal UPI ID, individual bank account, or personal wallet are a severe warning sign. Do not pay.',
+              "Do not transfer money to a recruiter's personal UPI ID or bank account.",
           }
         : null,
   },
-
-  // Stage 5: Data Safety & Additional Details
   {
     id: 'q13',
-    stageNumber: 5,
-    sectionLabel: 'Personal Information & Documents',
+    stageNumber: 4,
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'shield',
     field: 'requestedDocuments',
-    prompt: 'What information or documents are they requesting?',
-    helperText: 'Select all options that apply.',
+    prompt: 'Which information or documents are they asking for?',
+    helperText: 'Select all that apply.',
     inputType: 'multi',
     options: [
       'Resume',
@@ -422,14 +430,15 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
       if (critical.length > 0) {
         return {
           severity: 'critical',
-          message: `Security alert: No legitimate hiring process asks for ${critical.join(', ')}. Never share OTPs, passwords, UPI PINs, or card details anywhere (including CareerGuard).`,
+          message:
+            'Never share your OTP, UPI PIN or password. Stop the interaction.',
         };
       }
       if (docs.includes('Bank account details') || docs.includes('Government identity document')) {
         return {
           severity: 'warning',
           message:
-            'Bank details and government IDs should only be submitted through verified corporate onboarding systems after confirming an authentic offer.',
+            'Only submit government IDs or bank details through verified official onboarding systems after confirming an authentic offer.',
         };
       }
       return null;
@@ -437,36 +446,23 @@ export const CAREER_GUARD_QUESTIONS: CareerGuardQuestion[] = [
   },
   {
     id: 'q14',
-    stageNumber: 5,
-    sectionLabel: 'Data Safety Check',
+    stageNumber: 4,
+    sectionLabel: 'Payment & Data Safety',
     sectionIcon: 'shield',
     field: 'sensitiveInfoBeforeVerification',
-    prompt: 'Are they requesting sensitive information before verifying your identity or establishing a legitimate recruitment process?',
-    helperText: 'Early collection of IDs or banking credentials poses identity-theft risk.',
+    prompt: 'Are they requesting sensitive details before establishing a legitimate hiring process?',
+    helperText: 'Early ID or banking requests create identity-theft risk.',
     inputType: 'single',
     options: ['Yes', 'No', 'Not sure'],
+    shouldAsk: shouldAskSensitiveInfoTiming,
     getWarning: (a) =>
       a.sensitiveInfoBeforeVerification === 'Yes'
         ? {
             severity: 'critical',
             message:
-              'Demanding sensitive personal documents prior to legitimate interviews is a warning sign for identity theft.',
+              'Requesting sensitive documents or banking details before verifying an employer is a major identity-theft risk.',
           }
         : null,
-  },
-  {
-    id: 'q15',
-    stageNumber: 5,
-    sectionLabel: 'Additional Context',
-    sectionIcon: 'shield',
-    field: 'additionalDetails',
-    prompt: 'Describe anything unusual about this opportunity or recruitment process.',
-    helperText: 'Optional — skip if you have already covered everything above.',
-    privacyWarning:
-      'Remove personal details, phone numbers, email addresses, ID numbers, and confidential text before writing or pasting here.',
-    inputType: 'textarea',
-    placeholder:
-      'Optional notes (e.g., recruiter asked for ₹1,200 registration fee after WhatsApp message)...',
   },
 ];
 

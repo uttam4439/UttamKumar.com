@@ -36,7 +36,7 @@ export function About() {
           </span>
         </div>
 
-        <h1 className="font-display text-[clamp(1.25rem,5.4vw,3.5rem)] font-bold uppercase tracking-tight text-[#344B38] leading-[1.12] text-balance">
+        <h1 className="font-display text-[clamp(1.375rem,5vw,3.25rem)] font-bold uppercase tracking-tight text-[#344B38] leading-[1.12] text-balance">
           <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
           <span className="inline-block text-[#567254]">YOU JUST APPLY.</span>
         </h1>

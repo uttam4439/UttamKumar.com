@@ -63,7 +63,7 @@ export function Navbar() {
               }}
               aria-label="Search directory"
               title="Search companies and opportunities"
-              className="flex h-10 w-10 sm:h-8.5 sm:w-8.5 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#E5E8CE]"
+              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#E5E8CE]"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -71,7 +71,7 @@ export function Navbar() {
             <Link
               to="/contact"
               state={{ type: 'submit' }}
-              className="btn-sage-primary hidden items-center gap-1.5 rounded-sm px-3 py-1.5 font-mono text-[11px] font-bold whitespace-nowrap sm:inline-flex"
+              className="btn-sage-primary hidden h-9 items-center gap-1.5 rounded-sm px-3.5 font-mono text-[11px] font-bold whitespace-nowrap sm:inline-flex"
             >
               <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Submit an Opportunity</span>

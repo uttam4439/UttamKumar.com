@@ -272,13 +272,13 @@ export function Jobs() {
             />
           </div>
 
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-[auto_1fr] sm:flex items-center gap-2.5">
+          <div className="grid grid-cols-2 lg:flex items-center gap-2.5 shrink-0">
             {/* Mobile Filter Drawer Button */}
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex h-11 min-h-[44px] w-full min-[360px]:w-auto items-center justify-center gap-2 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#344B38] lg:hidden shrink-0"
+              className="inline-flex h-11 sm:h-10 min-h-[44px] sm:min-h-[40px] w-full lg:w-auto items-center justify-center gap-2 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#344B38] lg:hidden shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
               <span>Filters</span>
@@ -298,11 +298,11 @@ export function Jobs() {
                 updateUrlParams(filters, e.target.value as JobSortOption)
               }
               aria-label="Sort opportunities"
-              wrapperClassName="w-full sm:w-auto sm:flex-initial min-w-0 sm:min-w-[210px]"
-              selectClassName="h-11 bg-[#F7F7EF] font-bold text-[11px] sm:text-xs"
+              wrapperClassName="w-full lg:w-[195px] min-w-0"
+              selectClassName="bg-[#F7F7EF] font-bold text-[11px] sm:text-xs !pr-10"
             >
-              <option value="latest">Sort: Newest First</option>
-              <option value="company">Sort: Company (A–Z)</option>
+              <option value="latest">Newest First</option>
+              <option value="company">Company (A–Z)</option>
             </SelectDropdown>
           </div>
         </div>

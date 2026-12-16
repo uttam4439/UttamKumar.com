@@ -149,9 +149,9 @@ export default function CareerGuardDevPanel({
   };
 
   return (
-    <aside className="mt-10 rounded-md border border-dashed border-[#A9B99B] bg-[#F7F7EF] p-4 sm:p-5 text-[#292D29]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <aside className="mt-8 rounded-md border border-dashed border-[#A9B99B] bg-[#F7F7EF] p-4 sm:p-5 text-[#292D29]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
           <Bug className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
           <span className="font-mono text-xs font-bold text-[#344B38]">
             Development Testing Mode (DEV Build Only)
@@ -164,7 +164,7 @@ export default function CareerGuardDevPanel({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-[11px] font-bold text-[#344B38] hover:border-[#789575] cursor-pointer"
+          className="inline-flex h-9 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 font-mono text-[11px] font-bold text-[#344B38] hover:border-[#789575] cursor-pointer self-start sm:self-auto shrink-0"
         >
           {open ? 'Hide Diagnostics' : 'Open Diagnostics'}
         </button>
