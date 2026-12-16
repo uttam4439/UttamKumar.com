@@ -52,8 +52,8 @@ function githubPagesSpaFallbackPlugin(): Plugin {
   };
 }
 
-// Normalize base path for GitHub Project Pages (/UttamKumar.com/) or custom root domains (/)
-let rawBase = (process.env.VITE_BASE_PATH || '/UttamKumar.com/').trim();
+// Serve from root '/' for custom domain https://opportunityfinder.tech
+let rawBase = (process.env.VITE_BASE_PATH || '/').trim().replace(/\/+/g, '/');
 if (!rawBase || rawBase === '/') {
   rawBase = '/';
 } else {

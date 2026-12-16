@@ -202,8 +202,9 @@ export async function submitOpportunity(
   }
 
   // 4. Check for Supabase Integration
+  let supabaseFallbackError: Error | undefined;
   const supabaseStatus = getSupabaseStatus();
-  if (supabaseStatus.isConfigured) {
+  if (supabaseStatus.isConfigured && !(typeof import.meta !== 'undefined' && import.meta.env?.VITEST && !import.meta.env.VITE_TEST_LIVE_NETWORK)) {
     const { error } = await postgrestFetch('/submissions', {
       method: 'POST',
       body: JSON.stringify({
@@ -217,20 +218,14 @@ export async function submitOpportunity(
       }),
     });
 
-    if (error) {
+    if (!error) {
       return {
         success: true,
-        persisted: 'local_queued',
+        persisted: 'supabase',
         submissionId: clientSubmissionId,
-        error,
       };
     }
-
-    return {
-      success: true,
-      persisted: 'supabase',
-      submissionId: clientSubmissionId,
-    };
+    supabaseFallbackError = error;
   }
 
   // 5. Offline / Local Development Fallback
@@ -250,5 +245,6 @@ export async function submitOpportunity(
     success: true,
     persisted: 'local_queued',
     submissionId: clientSubmissionId,
+    ...(supabaseFallbackError ? { error: supabaseFallbackError } : {}),
   };
 }

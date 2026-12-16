@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-const BASE_URL = 'https://uttam4439.github.io/UttamKumar.com';
+const BASE_URL = 'https://opportunityfinder.tech';
 const TODAY = new Date().toISOString().split('T')[0];
 const MIN_CATEGORY_COMPANIES = 10;
 
