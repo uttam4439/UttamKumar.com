@@ -8,6 +8,7 @@ import {
 import { runCareerGuardVerification, submitCareerGuardReport } from '../../services/careerGuardService';
 import type { CareerGuardAnswers, ServerVerificationResponse } from '../../types/careerGuard';
 import { buildCareerGuardAssessment } from '../careerGuardEngine';
+import { resolveVerificationMilestones } from '../../components/CareerGuardResults';
 import {
   analyzeOpportunityUrl,
   normalizeCanonicalUrl,
@@ -713,5 +714,116 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
     );
     expect(report.evidenceSources.length).toBe(1);
     expect(report.evidenceSources[0].costTier).toBe('zero_cost');
+  });
+
+  it('never silently swallows missing backend config or invalid backend payloads as false passes', async () => {
+    // Regression: in Vitest / misconfigured prod builds where VITE_SUPABASE_* are missing,
+    // persistenceError must surface clearly and classification must remain UNABLE TO VERIFY.
+    const unconfiguredReport = await runCareerGuardVerification(
+      baseCleanAnswers({
+        companyName: 'Infosys',
+        submittedUrl: 'https://digitalcareers.infosys.com/global-careers/company-job/description/reqid/157293BR',
+      })
+    );
+    expect(unconfiguredReport.serverVerified).toBe(false);
+    expect(unconfiguredReport.classification).toBe('UNABLE TO VERIFY');
+    expect(unconfiguredReport.persistenceError).toContain('VITE_SUPABASE_URL');
+    expect(resolveVerificationMilestones(unconfiguredReport).companyState.label).toBe('Company domain verified');
+    expect(resolveVerificationMilestones(unconfiguredReport).listingState.label).toBe(
+      'Security verification unavailable due to technical failure'
+    );
+
+    const unverifiedPayloadFetch: typeof fetch = async () =>
+      new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    const badPayloadReport = await runCareerGuardVerification(baseCleanAnswers(), {
+      fetchImpl: unverifiedPayloadFetch,
+    });
+    expect(badPayloadReport.serverVerified).toBe(false);
+    expect(badPayloadReport.persistenceError).toContain('serverVerified');
+  });
+
+  it('distinguishes Infosys job detail paths vs /joblist hubs and all 5 result UI milestones', () => {
+    const infosysJob = analyzeOpportunityUrl(
+      'https://digitalcareers.infosys.com/global-careers/company-job/description/reqid/157293BR',
+      undefined,
+      'Infosys',
+      ALL_COMPANIES
+    );
+    expect(infosysJob.directoryMatch.matched).toBe(true);
+    expect(infosysJob.looksLikeJobDetailPath).toBe(true);
+    expect(infosysJob.looksLikeGenericHomepagePath).toBe(false);
+
+    const infosysHub = analyzeOpportunityUrl(
+      'https://career.infosys.com/joblist?countrycode=IN&companyhiringtype=IL',
+      undefined,
+      'Infosys',
+      ALL_COMPANIES
+    );
+    expect(infosysHub.directoryMatch.matched).toBe(true);
+    expect(infosysHub.looksLikeJobDetailPath).toBe(false);
+    expect(infosysHub.looksLikeGenericHomepagePath).toBe(true);
+
+    const verifiedReport = buildCareerGuardAssessment(
+      baseCleanAnswers(),
+      ALL_COMPANIES,
+      makeVerifiedServerResponse()
+    );
+    expect(resolveVerificationMilestones(verifiedReport)).toEqual({
+      companyState: { label: 'Company domain verified', tone: 'positive' },
+      listingState: { label: 'Individual job listing verified', tone: 'positive' },
+    });
+
+    const unconfirmedReport = buildCareerGuardAssessment(
+      baseCleanAnswers(),
+      ALL_COMPANIES,
+      makeVerifiedServerResponse({
+        jobPostingInspection: {
+          status: 'warning',
+          isActualJobPosting: false,
+          isHomepageOrGenericPortal: true,
+          postingLifecycle: 'unconfirmed',
+          descriptionPresent: false,
+          structuredDataFound: false,
+          suspiciousContentSignals: [],
+          note: 'Careers hub.',
+        },
+      })
+    );
+    expect(resolveVerificationMilestones(unconfirmedReport).listingState.label).toBe(
+      'Job listing could not be confirmed'
+    );
+
+    const expiredReport = buildCareerGuardAssessment(
+      baseCleanAnswers(),
+      ALL_COMPANIES,
+      makeVerifiedServerResponse({
+        jobPostingInspection: {
+          status: 'warning',
+          isActualJobPosting: false,
+          isHomepageOrGenericPortal: false,
+          postingLifecycle: 'expired',
+          descriptionPresent: true,
+          structuredDataFound: true,
+          suspiciousContentSignals: [],
+          note: 'Job closed.',
+        },
+      })
+    );
+    expect(resolveVerificationMilestones(expiredReport).listingState.label).toBe(
+      'Job listing expired or unavailable'
+    );
+
+    const lookalikeReport = buildCareerGuardAssessment(
+      baseCleanAnswers({
+        companyName: 'Infosys',
+        submittedUrl: 'https://infosys-careers-india.xyz/apply',
+      }),
+      ALL_COMPANIES,
+      null
+    );
+    expect(resolveVerificationMilestones(lookalikeReport).companyState).toEqual({
+      label: 'Company domain mismatch',
+      tone: 'critical',
+    });
   });
 });

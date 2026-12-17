@@ -188,6 +188,7 @@ export async function invokeEdgeFunction<T>(
   const endpoint = `${status.url}/functions/v1/${functionName.replace(/^\/+/, '')}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const startedAt = Date.now();
 
   try {
     const response = await fetchFn(endpoint, {
@@ -212,10 +213,31 @@ export async function invokeEdgeFunction<T>(
       const errMsg =
         (parsed && typeof parsed.error === 'string' && parsed.error) ||
         `Edge Function "${functionName}" failed with HTTP ${response.status}`;
+      console.warn('[SupabaseEdge]', {
+        functionName,
+        statusCode: response.status,
+        durationMs: Date.now() - startedAt,
+        error: errMsg,
+      });
       return {
         data: null,
         statusCode: response.status,
         error: new Error(errMsg),
+      };
+    }
+
+    if (!parsed) {
+      const parseErr = `Edge Function "${functionName}" returned empty or non-JSON response (HTTP ${response.status}).`;
+      console.warn('[SupabaseEdge]', {
+        functionName,
+        statusCode: response.status,
+        durationMs: Date.now() - startedAt,
+        error: parseErr,
+      });
+      return {
+        data: null,
+        statusCode: response.status,
+        error: new Error(parseErr),
       };
     }
 
@@ -226,10 +248,22 @@ export async function invokeEdgeFunction<T>(
     };
   } catch (err) {
     clearTimeout(timer);
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    const message = isAbort
+      ? `Backend verification request timed out after ${timeoutMs}ms.`
+      : err instanceof Error
+      ? err.message
+      : 'Network request failed';
+    console.warn('[SupabaseEdge]', {
+      functionName,
+      statusCode: 0,
+      durationMs: Date.now() - startedAt,
+      error: message,
+    });
     return {
       data: null,
       statusCode: 0,
-      error: err instanceof Error ? err : new Error('Network request failed'),
+      error: new Error(message),
     };
   }
 }

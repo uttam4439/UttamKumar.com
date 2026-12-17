@@ -249,7 +249,7 @@ export function analyzePathRoleShape(parsedUrl: URL): { looksLikeJobPath: boolea
   const hasJobQuery = /(?:^|[?&])(jobid|jid|gh_jid|pid|positionid|roleid|openingid|postingid|reqid|requisitionid|reqno|vacancyid|posting|req|id|job_id|job)=[a-z0-9_.-]{2,}/i.test(search);
 
   // Exclude bare listing hubs like `/jobs/results` or `/jobs/search` unless followed by a role slug/id
-  const jobSegMatch = path.match(/\/(?:job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i);
+  const jobSegMatch = path.match(/\/(?:job|jobs|company-job|jobdetails|job-details|job-detail|job-description|reqid|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i);
   const hasConcreteSegTarget = Boolean(
     jobSegMatch && (!HUB_SECOND_SEGMENTS.has(jobSegMatch[1]) || Boolean(jobSegMatch[2]))
   );
@@ -257,11 +257,12 @@ export function analyzePathRoleShape(parsedUrl: URL): { looksLikeJobPath: boolea
   const hasJobSeg =
     hasConcreteSegTarget ||
     /\/jobdetails(?:\/|$)/i.test(path) ||
+    /\/reqid\/[a-z0-9_-]{3,}/i.test(path) ||
     (hasJobQuery && /(?:^|\/)(?:job|jobs|career|careers)(?:\/|$)/i.test(path)) ||
     /\/jobs\/view\/\d+/i.test(path);
 
   const hubTokens = new Set([
-    'careers', 'career', 'jobs', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
+    'careers', 'career', 'jobs', 'joblist', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
     'global', 'india', 'home', 'openings', 'opportunities', 'applications', 'results', 'search',
   ]);
   const isGenericHub =

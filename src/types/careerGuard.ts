@@ -241,6 +241,11 @@ export interface ServerVerificationResponse {
   };
   evidenceReasons?: string[];
   evidenceSources?: EvidenceSourceItem[];
+  diagnostics?: {
+    requestId: string;
+    durationMs: number;
+    deduplicated: boolean;
+  };
 }
 
 export interface VerificationTierSummary {

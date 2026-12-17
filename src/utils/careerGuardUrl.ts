@@ -222,7 +222,7 @@ export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   );
 
   const jobSegMatch = path.match(
-    /\/(?:job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i
+    /\/(?:job|jobs|company-job|jobdetails|job-details|job-detail|job-description|reqid|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i
   );
   const hasConcreteSegTarget = Boolean(
     jobSegMatch && (!HUB_SECOND_SEGMENTS.has(jobSegMatch[1]) || Boolean(jobSegMatch[2]))
@@ -231,11 +231,12 @@ export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   const hasJobSegment =
     hasConcreteSegTarget ||
     /\/jobdetails(?:\/|$)/i.test(path) ||
+    /\/reqid\/[a-z0-9_-]{3,}/i.test(path) ||
     (hasJobQueryParam && /(?:^|\/)(?:job|jobs|career|careers)(?:\/|$)/i.test(path)) ||
     /\/jobs\/view\/\d+/i.test(path);
 
   const hubTokens = new Set([
-    'careers', 'career', 'jobs', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
+    'careers', 'career', 'jobs', 'joblist', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
     'global', 'india', 'home', 'openings', 'opportunities', 'applications', 'results', 'search',
   ]);
   const isGenericHub =

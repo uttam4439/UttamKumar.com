@@ -57,22 +57,27 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 Deno.serve(async (req) => {
+  const startedAt = Date.now();
+  const requestId = crypto.randomUUID().slice(0, 12);
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS } });
   }
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed' }, 405);
+    return jsonResponse({ error: 'Method not allowed', requestId }, 405);
   }
 
   const allowedKeys = getAllowedPublicKeys();
   const sentKey = req.headers.get('apikey')?.trim() || '';
   if (allowedKeys.size > 0 && !allowedKeys.has(sentKey)) {
-    return jsonResponse({ error: 'Unauthorized: valid project apikey header required.' }, 401);
+    console.warn(JSON.stringify({ tag: 'career-guard-verify', requestId, stage: 'auth_rejected', status: 401 }));
+    return jsonResponse({ error: 'Unauthorized: valid project apikey header required.', requestId }, 401);
   }
 
   const admin = getAdminClient();
   if (!admin) {
-    return jsonResponse({ error: 'Server database configuration unavailable.' }, 503);
+    console.error(JSON.stringify({ tag: 'career-guard-verify', requestId, stage: 'config_error', status: 503 }));
+    return jsonResponse({ error: 'Server database configuration unavailable.', requestId }, 503);
   }
 
   const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous';
@@ -156,6 +161,18 @@ Deno.serve(async (req) => {
           ? 'Inconclusive'
           : 'Medium';
 
+      console.info(
+        JSON.stringify({
+          tag: 'career-guard-verify',
+          requestId,
+          stage: 'deduplicated_hit',
+          submittedDomain: submittedRegDomain,
+          classification: verdict,
+          scanStatus,
+          durationMs: Date.now() - startedAt,
+        })
+      );
+
       return jsonResponse({
         assessmentId: recentDup.id,
         accessToken: null,
@@ -184,6 +201,7 @@ Deno.serve(async (req) => {
         directoryMatch: recentScan.official_domain_match,
         evidenceReasons: Array.isArray(evSummary.reasons) ? evSummary.reasons : [],
         evidenceSources: Array.isArray(recentScan.evidence_sources) ? recentScan.evidence_sources : [],
+        diagnostics: { requestId, durationMs: Date.now() - startedAt, deduplicated: true },
       });
     }
   }
@@ -704,6 +722,25 @@ Deno.serve(async (req) => {
     }).eq('id', scanId);
   }
 
+  const durationMs = Date.now() - startedAt;
+  console.info(
+    JSON.stringify({
+      tag: 'career-guard-verify',
+      requestId,
+      stage: 'completed',
+      submittedDomain: submittedRegDomain,
+      finalDomain: finalRegDomain,
+      httpStatus: redirectResult.httpStatus ?? null,
+      dnsResolved: dnsCheck.resolved,
+      httpsAvailable: redirectResult.httpsAvailable,
+      wafProtected: redirectResult.wafProtected,
+      isActualJobPosting,
+      classification: serverClassification,
+      scanStatus,
+      durationMs,
+    })
+  );
+
   return jsonResponse({
     assessmentId, accessToken, scanId: scanId ?? null,
     deduplicated: false,
@@ -738,5 +775,6 @@ Deno.serve(async (req) => {
       note: reputationResult.note,
     },
     directoryMatch, evidenceReasons, evidenceSources,
+    diagnostics: { requestId, durationMs, deduplicated: false },
   });
 });

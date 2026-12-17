@@ -131,7 +131,15 @@ export async function runCareerGuardVerification(
   const executeVerification = async (): Promise<CareerGuardAssessmentReport> => {
     const sb = getSupabaseStatus();
     if (!sb.isConfigured && !options?.fetchImpl) {
-      return preliminaryReport;
+      const configErr =
+        'Backend verification unavailable — Supabase environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) are missing in this build.';
+      console.info('[CareerGuard]', {
+        stage: 'client_config',
+        configured: false,
+        hostname: syntaxCheck.parsed?.hostname,
+        message: configErr,
+      });
+      return buildCareerGuardAssessment(answers, ALL_COMPANIES, null, configErr);
     }
 
     const requestBody = {
@@ -158,7 +166,11 @@ export async function runCareerGuardVerification(
         });
         if (res.ok) {
           const json = (await res.json()) as ServerVerificationResponse;
-          if (json && json.serverVerified) serverResponse = json;
+          if (json && json.serverVerified) {
+            serverResponse = json;
+          } else {
+            persistenceError = 'Verification endpoint response did not include serverVerified confirmation.';
+          }
         } else {
           persistenceError = `Verification endpoint returned HTTP ${res.status}.`;
         }
@@ -166,7 +178,7 @@ export async function runCareerGuardVerification(
         persistenceError = err instanceof Error ? err.message : 'Verification request failed.';
       }
     } else {
-      const { data, error } = await invokeEdgeFunction<ServerVerificationResponse>(
+      const { data, statusCode, error } = await invokeEdgeFunction<ServerVerificationResponse>(
         'career-guard-verify',
         requestBody,
         { timeoutMs: 16000, ...options }
@@ -177,8 +189,26 @@ export async function runCareerGuardVerification(
           saveAssessmentReceipt(data.assessmentId, data.accessToken);
         }
         invalidateQueryCache('cg:');
-      } else if (error) {
-        persistenceError = error.message;
+        console.info('[CareerGuard]', {
+          stage: 'verified',
+          statusCode,
+          classification: data.serverClassification,
+          scanStatus: data.scanStatus,
+          requestId: data.diagnostics?.requestId,
+          durationMs: data.diagnostics?.durationMs,
+        });
+      } else {
+        persistenceError =
+          error?.message ||
+          (statusCode
+            ? `Verification endpoint returned unexpected payload (HTTP ${statusCode}).`
+            : 'Verification endpoint could not be reached.');
+        console.warn('[CareerGuard]', {
+          stage: 'backend_failed',
+          statusCode,
+          hostname: syntaxCheck.parsed?.hostname,
+          error: persistenceError,
+        });
       }
     }
 

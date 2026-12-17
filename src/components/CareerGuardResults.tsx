@@ -242,34 +242,88 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
 function ResultTonePill({ label, tone }: { label: string; tone: CheckBadgeTone }) {
   if (tone === 'positive') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border border-[#9EC4A2] bg-[#E3EFE4] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#2F6B3F] shrink-0">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#9EC4A2] bg-[#E3EFE4] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#2F6B3F] leading-snug">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
+        <span className="break-words">{label}</span>
       </span>
     );
   }
   if (tone === 'critical') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#99342C] shrink-0">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#99342C] leading-snug">
         <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
+        <span className="break-words">{label}</span>
       </span>
     );
   }
   if (tone === 'warning') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border border-[#D6B265] bg-[#FBF5E6] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#8A5A14] shrink-0">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#D6B265] bg-[#FBF5E6] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#8A5A14] leading-snug">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
+        <span className="break-words">{label}</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#585E53] shrink-0">
+    <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#585E53] leading-snug">
       <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      <span className="break-words">{label}</span>
     </span>
   );
+}
+
+export interface VerificationMilestone {
+  label: string;
+  tone: CheckBadgeTone;
+}
+
+export function resolveVerificationMilestones(report: CareerGuardAssessmentReport): {
+  companyState: VerificationMilestone;
+  listingState: VerificationMilestone;
+} {
+  const dirCheck = report.technicalChecks.find((c) => c.id === 'directory_match');
+  const officialCheck = report.technicalChecks.find((c) => c.id === 'official_site_compare');
+  const lookalikeCheck = report.technicalChecks.find((c) => c.id === 'lookalike_domain');
+  const punycodeCheck = report.technicalChecks.find((c) => c.id === 'punycode_check');
+
+  let companyState: VerificationMilestone;
+  if (
+    dirCheck?.status === 'failed' ||
+    officialCheck?.status === 'failed' ||
+    lookalikeCheck?.status === 'failed' ||
+    punycodeCheck?.status === 'failed'
+  ) {
+    companyState = { label: 'Company domain mismatch', tone: 'critical' };
+  } else if (report.verificationTiers.companyVerified) {
+    companyState = { label: 'Company domain verified', tone: 'positive' };
+  } else {
+    companyState = { label: 'Company domain not confirmed', tone: 'warning' };
+  }
+
+  let listingState: VerificationMilestone;
+  if (!report.serverVerified || Boolean(report.persistenceError)) {
+    listingState = {
+      label: 'Security verification unavailable due to technical failure',
+      tone: 'unavailable',
+    };
+  } else if (report.postingLifecycle === 'expired' || report.postingLifecycle === 'removed') {
+    listingState = {
+      label: 'Job listing expired or unavailable',
+      tone: 'warning',
+    };
+  } else if (report.verificationTiers.jobPostingVerified) {
+    listingState = {
+      label: 'Individual job listing verified',
+      tone: 'positive',
+    };
+  } else {
+    listingState = {
+      label: 'Job listing could not be confirmed',
+      tone: 'warning',
+    };
+  }
+
+  return { companyState, listingState };
 }
 
 export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsProps) {
@@ -343,6 +397,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
   const VerdictIcon = verdict.Icon;
   const checkedRows = useMemo(() => buildWhatWeCheckedRows(report), [report]);
+  const milestones = useMemo(() => resolveVerificationMilestones(report), [report]);
 
   const criticalRedFlags = [
     ...report.questionnaireFindings
@@ -442,6 +497,11 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   Live backend notice: {report.persistenceError}
                 </p>
               )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <ResultTonePill label={milestones.companyState.label} tone={milestones.companyState.tone} />
+                <ResultTonePill label={milestones.listingState.label} tone={milestones.listingState.tone} />
+              </div>
             </div>
           </div>
 
