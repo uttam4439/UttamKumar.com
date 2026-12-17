@@ -838,8 +838,8 @@ export function CareerGuard() {
                             'Verifying company identity',
                             'Inspecting job posting',
                             'Checking application destination',
-                            'Evaluating evidence',
-                            'Preparing assessment result',
+                            'Reviewing threat intelligence',
+                            'Preparing final assessment',
                           ].map((label, idx) => (
                             <li
                               key={label}

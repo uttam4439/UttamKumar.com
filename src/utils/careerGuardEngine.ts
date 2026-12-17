@@ -2,6 +2,7 @@ import type { Company } from '../types/company';
 import type {
   CareerGuardAnswers,
   CareerGuardAssessmentReport,
+  EvidenceSourceItem,
   EvidenceVerdictCategory,
   QuestionnaireFinding,
   RiskLevelLabel,
@@ -723,6 +724,28 @@ export function buildCareerGuardAssessment(
     assessmentStatus = urlAnalysis.valid ? 'inconclusive' : 'failed';
   }
 
+  const evidenceSources: EvidenceSourceItem[] =
+    serverResult?.evidenceSources && serverResult.evidenceSources.length > 0
+      ? serverResult.evidenceSources
+      : [
+          {
+            id: 'client_url_syntax',
+            name: 'Local URL Syntax & Lookalike Inspector',
+            category: 'native',
+            status: urlAnalysis.valid && !urlAnalysis.hasPunycode && !urlAnalysis.lookalikeTarget ? 'passed' : 'failed',
+            costTier: 'zero_cost',
+            detail: 'Client-side URL syntax, private-IP blocking, and homograph check.',
+          },
+          {
+            id: 'curated_directory',
+            name: `Opportunity Finder Directory (${directoryCompanies.length} Verified Companies)`,
+            category: 'directory',
+            status: effectiveDirectoryMatch.matched ? 'passed' : 'warning',
+            costTier: 'zero_cost',
+            detail: effectiveDirectoryMatch.note,
+          },
+        ];
+
   return {
     assessmentId: serverResult?.assessmentId ?? null,
     accessToken: serverResult?.accessToken ?? null,
@@ -760,6 +783,7 @@ export function buildCareerGuardAssessment(
       unverified: unverifiedReasons,
       crossChecks,
     },
+    evidenceSources,
     reasons,
     recommendations,
     verificationTiers: {

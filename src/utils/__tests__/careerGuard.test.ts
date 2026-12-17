@@ -8,7 +8,11 @@ import {
 import { runCareerGuardVerification, submitCareerGuardReport } from '../../services/careerGuardService';
 import type { CareerGuardAnswers, ServerVerificationResponse } from '../../types/careerGuard';
 import { buildCareerGuardAssessment } from '../careerGuardEngine';
-import { analyzeOpportunityUrl, validateExternalUrlSyntax } from '../careerGuardUrl';
+import {
+  analyzeOpportunityUrl,
+  normalizeCanonicalUrl,
+  validateExternalUrlSyntax,
+} from '../careerGuardUrl';
 
 function baseCleanAnswers(overrides: Partial<CareerGuardAnswers> = {}): CareerGuardAnswers {
   return {
@@ -651,5 +655,63 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
     });
     expect(res.success).toBe(false);
     expect(res.persisted).toBe('failed');
+  });
+
+  it('recognizes Microsoft & Google career URL shapes cleanly and strips tracking parameters', () => {
+    const msAnalysis = analyzeOpportunityUrl(
+      'https://apply.careers.microsoft.com/careers/job?pid=1970393557139574&utm_source=linkedin',
+      undefined,
+      'Microsoft',
+      ALL_COMPANIES
+    );
+    expect(msAnalysis.directoryMatch.matched).toBe(true);
+    expect(msAnalysis.directoryMatch.companyName).toBe('Microsoft');
+    expect(msAnalysis.looksLikeJobDetailPath).toBe(true);
+    expect(msAnalysis.looksLikeGenericHomepagePath).toBe(false);
+
+    const googleJob = analyzeOpportunityUrl(
+      'https://www.google.com/about/careers/applications/jobs/results/144066128061047494-software-engineer-iii-aiml-genai',
+      undefined,
+      'Google',
+      ALL_COMPANIES
+    );
+    expect(googleJob.directoryMatch.matched).toBe(true);
+    expect(googleJob.looksLikeJobDetailPath).toBe(true);
+    expect(googleJob.looksLikeGenericHomepagePath).toBe(false);
+
+    const googleHub = analyzeOpportunityUrl(
+      'https://www.google.com/about/careers/applications/jobs/results/',
+      undefined,
+      'Google',
+      ALL_COMPANIES
+    );
+    expect(googleHub.looksLikeJobDetailPath).toBe(false);
+    expect(googleHub.looksLikeGenericHomepagePath).toBe(true);
+
+    const normalized = normalizeCanonicalUrl(
+      new URL('https://WWW.ACCENTURE.com/in-en/careers/jobdetails/?id=ATCI-1&utm_source=test#top')
+    );
+    expect(normalized).toBe('https://www.accenture.com/in-en/careers/jobdetails?id=ATCI-1');
+  });
+
+  it('propagates zero-cost evidence sources cleanly in final report', () => {
+    const report = buildCareerGuardAssessment(
+      baseCleanAnswers(),
+      ALL_COMPANIES,
+      makeVerifiedServerResponse({
+        evidenceSources: [
+          {
+            id: 'phishing_database_mit',
+            name: 'Phishing.Database (MIT Open Feed)',
+            category: 'community_feed',
+            status: 'passed',
+            costTier: 'zero_cost',
+            detail: 'Checked synced MIT feed with zero matches.',
+          },
+        ],
+      })
+    );
+    expect(report.evidenceSources.length).toBe(1);
+    expect(report.evidenceSources[0].costTier).toBe('zero_cost');
   });
 });

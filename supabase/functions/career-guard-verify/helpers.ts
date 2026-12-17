@@ -9,7 +9,17 @@ export type EvidenceVerdict =
   | 'UNABLE TO VERIFY';
 export type RiskLevelLabel = 'Low' | 'Medium' | 'High' | 'Inconclusive';
 
-export const REQUEST_TIMEOUT_MS = 4500;
+export interface EvidenceSourceItem {
+  id: string;
+  name: string;
+  category: 'native' | 'directory' | 'community_feed' | 'free_api';
+  status: CheckStatus;
+  costTier: 'zero_cost';
+  detail: string;
+}
+
+export const REQUEST_TIMEOUT_MS = 4000;
+export const TOTAL_FETCH_BUDGET_MS = 9500;
 export const MAX_REDIRECT_HOPS = 8;
 export const MAX_BODY_BYTES = 384 * 1024;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -33,6 +43,11 @@ const TEST_THREAT_HOSTS = new Set([
   'malware.testing.google.test',
   'ianfette.org',
   'phishing.testing.google.test',
+]);
+
+const TRACKING_QUERY_PARAMS = new Set([
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+  'fbclid', 'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid', '_hsenc', 'mkt_tok',
 ]);
 
 const MULTI_PART_TLDS = new Set([
@@ -134,6 +149,21 @@ export function generateCapabilityToken(): string {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export function normalizeCanonicalUrl(parsedUrl: URL): string {
+  const clone = new URL(parsedUrl.toString());
+  clone.hash = '';
+  clone.hostname = clone.hostname.toLowerCase().replace(/\.+$/, '');
+  for (const key of Array.from(clone.searchParams.keys())) {
+    if (TRACKING_QUERY_PARAMS.has(key.toLowerCase())) {
+      clone.searchParams.delete(key);
+    }
+  }
+  if (clone.pathname.length > 1) {
+    clone.pathname = clone.pathname.replace(/\/+$/, '');
+  }
+  return clone.toString();
+}
+
 function isPrivateOrReservedIpv4(ip: string): boolean {
   const parts = ip.split('.').map(Number);
   if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
@@ -182,7 +212,7 @@ export function detectAtsFromUrl(parsedUrl: URL): { name: string; tenantSlug?: s
     const slug = segments[0]?.toLowerCase();
     return {
       name: PATH_TENANT_ATS_HOSTS[host],
-      tenantSlug: slug && !['jobs', 'careers', 'apply', 'embed'].includes(slug) ? slug : undefined,
+      tenantSlug: slug && !['jobs', 'careers', 'apply', 'embed', 'job_board'].includes(slug) ? slug : undefined,
     };
   }
   for (const entry of SUBDOMAIN_TENANT_ATS_SUFFIXES) {
@@ -205,20 +235,41 @@ export function detectAtsFromUrl(parsedUrl: URL): { name: string; tenantSlug?: s
   return null;
 }
 
+const HUB_SECOND_SEGMENTS = new Set([
+  'search', 'results', 'filter', 'all', 'explore', 'index', 'home',
+  'browse', 'list', 'category', 'categories', 'team', 'teams', 'location', 'locations',
+]);
+
 export function analyzePathRoleShape(parsedUrl: URL): { looksLikeJobPath: boolean; looksLikeGenericHomepage: boolean } {
   const path = parsedUrl.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const search = parsedUrl.search.toLowerCase();
   const segments = path.split('/').filter(Boolean);
-  const hasJobQuery = /(?:^|[?&])(jobid|jid|gh_jid|postingid|reqid|requisitionid|vacancyid|id|job_id|job)=[a-z0-9_-]{2,}/i.test(search);
+  const lastSeg = segments[segments.length - 1] ?? '';
+
+  const hasJobQuery = /(?:^|[?&])(jobid|jid|gh_jid|pid|positionid|roleid|openingid|postingid|reqid|requisitionid|reqno|vacancyid|posting|req|id|job_id|job)=[a-z0-9_.-]{2,}/i.test(search);
+
+  // Exclude bare listing hubs like `/jobs/results` or `/jobs/search` unless followed by a role slug/id
+  const jobSegMatch = path.match(/\/(?:job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i);
+  const hasConcreteSegTarget = Boolean(
+    jobSegMatch && (!HUB_SECOND_SEGMENTS.has(jobSegMatch[1]) || Boolean(jobSegMatch[2]))
+  );
+
   const hasJobSeg =
-    /\/(job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/[a-z0-9_.-]{2,}/i.test(path) ||
+    hasConcreteSegTarget ||
     /\/jobdetails(?:\/|$)/i.test(path) ||
-    /\/jobs\/view\/\d+/i.test(path) ||
-    /\/job\/[^/]+/i.test(path);
-  const hubTokens = new Set(['careers', 'career', 'jobs', 'about', 'in-en', 'en-us', 'us-en', 'global', 'india', 'home', 'openings', 'opportunities', 'applications', 'results']);
+    (hasJobQuery && /(?:^|\/)(?:job|jobs|career|careers)(?:\/|$)/i.test(path)) ||
+    /\/jobs\/view\/\d+/i.test(path);
+
+  const hubTokens = new Set([
+    'careers', 'career', 'jobs', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
+    'global', 'india', 'home', 'openings', 'opportunities', 'applications', 'results', 'search',
+  ]);
   const isGenericHub =
     !hasJobQuery && !hasJobSeg &&
-    (path === '/' || (segments.length <= 4 && segments.every((s) => hubTokens.has(s) || /^[a-z]{2}-[a-z]{2}$/i.test(s))));
+    (path === '/' ||
+      HUB_SECOND_SEGMENTS.has(lastSeg) ||
+      (segments.length <= 5 && segments.every((s) => hubTokens.has(s) || /^[a-z]{2}-[a-z]{2}$/i.test(s))));
+
   return { looksLikeJobPath: hasJobQuery || hasJobSeg, looksLikeGenericHomepage: isGenericHub };
 }
 
@@ -297,46 +348,73 @@ export function validateExternalUrl(rawUrl: string): { valid: boolean; parsed?: 
 
 export async function resolveDnsProfile(hostname: string) {
   if (isBlockedHostname(hostname)) {
-    return { safe: false, resolved: false, hasA: false, hasAAAA: false, hasMX: false, hasSPF: false, ips: [] as string[], reason: 'Blocked localhost, local network, or private IP destination.' };
+    return {
+      safe: false, resolved: false, hasA: false, hasAAAA: false, hasMX: false, hasSPF: false, hasDMARC: false,
+      ips: [] as string[], reason: 'Blocked localhost, local network, or private IP destination.',
+    };
   }
+  const regDomain = getRegistrableDomain(hostname);
+  const dmarcHost = `_dmarc.${regDomain}`;
+
   const attempt = async () => {
-    const [aRes, aaaaRes, mxRes, txtRes] = await Promise.allSettled([
+    const [aRes, aaaaRes, mxRes, txtRes, dmarcRes] = await Promise.allSettled([
       Deno.resolveDns(hostname, 'A'),
       Deno.resolveDns(hostname, 'AAAA'),
       Deno.resolveDns(hostname, 'MX'),
       Deno.resolveDns(hostname, 'TXT'),
+      Deno.resolveDns(dmarcHost, 'TXT'),
     ]);
     return {
       aRecords: aRes.status === 'fulfilled' ? aRes.value : [],
       aaaaRecords: aaaaRes.status === 'fulfilled' ? aaaaRes.value : [],
       mxRecords: mxRes.status === 'fulfilled' ? mxRes.value : [],
       txtRecords: txtRes.status === 'fulfilled' ? txtRes.value : [],
+      dmarcRecords: dmarcRes.status === 'fulfilled' ? dmarcRes.value : [],
     };
   };
 
-  let { aRecords, aaaaRecords, mxRecords, txtRecords } = await attempt();
+  let { aRecords, aaaaRecords, mxRecords, txtRecords, dmarcRecords } = await attempt();
   if (aRecords.length === 0 && aaaaRecords.length === 0) {
-    ({ aRecords, aaaaRecords, mxRecords, txtRecords } = await attempt());
+    ({ aRecords, aaaaRecords, mxRecords, txtRecords, dmarcRecords } = await attempt());
   }
 
   const ips: string[] = [];
   for (const ip of aRecords) {
     if (isPrivateOrReservedIpv4(ip)) {
-      return { safe: false, resolved: false, hasA: true, hasAAAA: false, hasMX: mxRecords.length > 0, hasSPF: false, ips, reason: `DNS resolved to private/reserved IPv4 (${ip}).` };
+      return {
+        safe: false, resolved: false, hasA: true, hasAAAA: false, hasMX: mxRecords.length > 0, hasSPF: false, hasDMARC: false,
+        ips, reason: `DNS resolved to private/reserved IPv4 (${ip}).`,
+      };
     }
     ips.push(ip);
   }
   for (const ip of aaaaRecords) {
     if (isPrivateOrReservedIpv6(ip)) {
-      return { safe: false, resolved: false, hasA: aRecords.length > 0, hasAAAA: true, hasMX: mxRecords.length > 0, hasSPF: false, ips, reason: `DNS resolved to private/reserved IPv6 (${ip}).` };
+      return {
+        safe: false, resolved: false, hasA: aRecords.length > 0, hasAAAA: true, hasMX: mxRecords.length > 0, hasSPF: false, hasDMARC: false,
+        ips, reason: `DNS resolved to private/reserved IPv6 (${ip}).`,
+      };
     }
     ips.push(ip);
   }
   const hasSPF = /v=spf1/i.test(txtRecords.flat().join(' '));
+  const hasDMARC = /v=dmarc1/i.test(dmarcRecords.flat().join(' '));
   if (ips.length === 0) {
-    return { safe: false, resolved: false, hasA: false, hasAAAA: false, hasMX: mxRecords.length > 0, hasSPF, ips: [] as string[], reason: 'No public DNS A/AAAA records found for hostname.' };
+    return {
+      safe: false, resolved: false, hasA: false, hasAAAA: false, hasMX: mxRecords.length > 0, hasSPF, hasDMARC,
+      ips: [] as string[], reason: 'No public DNS A/AAAA records found for hostname.',
+    };
   }
-  return { safe: true, resolved: true, hasA: aRecords.length > 0, hasAAAA: aaaaRecords.length > 0, hasMX: mxRecords.length > 0, hasSPF, ips };
+  return {
+    safe: true,
+    resolved: true,
+    hasA: aRecords.length > 0,
+    hasAAAA: aaaaRecords.length > 0,
+    hasMX: mxRecords.length > 0,
+    hasSPF,
+    hasDMARC,
+    ips,
+  };
 }
 
 function decodeHtmlEntities(input: string): string {
@@ -463,10 +541,10 @@ function inspectHtmlContentSafely(html: string, baseUrl: string): ParsedPageSign
   ].some((rx) => rx.test(visibleText));
 
   const postingSignalsCount = [
-    /\b(responsibilities|key responsibilities|what you will do|role overview)\b/i.test(visibleText),
-    /\b(qualifications|requirements|required skills|preferred qualifications|must have)\b/i.test(visibleText),
-    /\b(apply now|apply for this job|submit application|apply online)\b/i.test(visibleText),
-    /\b(full[- ]time|part[- ]time|internship|hybrid|remote|job id|requisition)\b/i.test(visibleText),
+    /\b(responsibilities|key responsibilities|what you will do|role overview|job description|about the role)\b/i.test(visibleText),
+    /\b(qualifications|requirements|required skills|preferred qualifications|must have|basic qualifications|experience)\b/i.test(visibleText),
+    /\b(apply now|apply for this job|submit application|apply online|apply)\b/i.test(visibleText),
+    /\b(full[- ]time|part[- ]time|internship|hybrid|remote|job id|requisition|job number)\b/i.test(visibleText),
   ].filter(Boolean).length;
 
   let applyButtonUrl: string | undefined;
@@ -493,9 +571,9 @@ function inspectHtmlContentSafely(html: string, baseUrl: string): ParsedPageSign
 
   let candidateTitle = jsonLdResult?.title;
   if (!candidateTitle) {
-    if (h1Text && h1Text.length >= 4 && !/^(welcome|careers|home|about|404|access denied|just a moment)/i.test(h1Text)) candidateTitle = h1Text;
-    else if (ogTitle && !/^(careers|jobs|home|404|access denied)/i.test(ogTitle)) candidateTitle = ogTitle;
-    else if (pageTitle && !/^(careers|home|404|access denied|just a moment)/i.test(pageTitle)) candidateTitle = pageTitle.split(/\s[|\-–—]\s/)[0]?.trim();
+    if (h1Text && h1Text.length >= 4 && !/^(welcome|careers|home|about|404|access denied|just a moment|jobs)$/i.test(h1Text)) candidateTitle = h1Text;
+    else if (ogTitle && !/^(careers|jobs|home|404|access denied)/i.test(ogTitle)) candidateTitle = ogTitle.split(/\s[|\-–—]\s/)[0]?.trim();
+    else if (pageTitle && !/^(careers|home|404|access denied|just a moment|jobs)/i.test(pageTitle)) candidateTitle = pageTitle.split(/\s[|\-–—]\s/)[0]?.trim();
   }
 
   return {
@@ -504,7 +582,7 @@ function inspectHtmlContentSafely(html: string, baseUrl: string): ParsedPageSign
     jobTitle: candidateTitle,
     hiringOrganizationName: jsonLdResult?.orgName || ogSiteName,
     hiringOrganizationUrl: jsonLdResult?.orgUrl,
-    descriptionPresent: Boolean(jsonLdResult?.descriptionPresent || (metaDescription && metaDescription.length >= 40) || visibleText.length >= 350),
+    descriptionPresent: Boolean(jsonLdResult?.descriptionPresent || (metaDescription && metaDescription.length >= 35) || visibleText.length >= 300),
     location: jsonLdResult?.location,
     employmentType: jsonLdResult?.employmentType,
     validThrough: jsonLdResult?.validThrough,
@@ -525,16 +603,18 @@ function isWafChallengeResponse(status: number, headers: Headers, htmlSnippet = 
   return false;
 }
 
-async function fetchWithControlledRetry(targetUrl: string, method: 'GET' | 'HEAD' = 'GET') {
+async function fetchWithControlledRetry(targetUrl: string, method: 'GET' | 'HEAD' = 'GET', maxTimeoutMs = REQUEST_TIMEOUT_MS) {
   let lastError = 'Network request timed out';
+  let tlsError = false;
   for (let attempt = 0; attempt < 2; attempt++) {
+    const remainingMs = attempt === 0 ? maxTimeoutMs : Math.min(2500, maxTimeoutMs);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), remainingMs);
     try {
       const res = await fetch(targetUrl, {
         method, redirect: 'manual', signal: controller.signal,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; OpportunityFinder-CareerGuard/2.0; +https://opportunityfinder.tech/career-guard)',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 OpportunityFinder-CareerGuard/3.0',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
         },
@@ -548,24 +628,55 @@ async function fetchWithControlledRetry(targetUrl: string, method: 'GET' | 'HEAD
     } catch (err) {
       clearTimeout(timer);
       lastError = err instanceof Error ? err.message : 'Network error';
+      if (/certificate|tls|ssl|handshake/i.test(lastError)) {
+        tlsError = true;
+        break;
+      }
     }
   }
-  return { ok: false as const, error: lastError };
+  return { ok: false as const, error: lastError, tlsError };
 }
 
 export async function inspectUrlWithRedirects(startUrl: string) {
+  const startedAt = Date.now();
   let currentUrl = startUrl;
   const redirectChain: Array<{ url: string; status: number }> = [];
+  const dnsCache = new Map<string, Awaited<ReturnType<typeof resolveDnsProfile>>>();
   let httpsAvailable = startUrl.startsWith('https://');
+  let tlsValid: boolean | undefined = httpsAvailable ? undefined : false;
   let shortenerDetected = false;
   let thirdPartyFormDetected = false;
   let chatRedirectDetected = false;
   let finalDns: Awaited<ReturnType<typeof resolveDnsProfile>> | null = null;
 
+  const getCachedDns = async (host: string) => {
+    const existing = dnsCache.get(host);
+    if (existing) return existing;
+    const resolved = await resolveDnsProfile(host);
+    dnsCache.set(host, resolved);
+    return resolved;
+  };
+
   for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    const remainingBudget = TOTAL_FETCH_BUDGET_MS - (Date.now() - startedAt);
+    if (remainingBudget <= 600) {
+      return {
+        status: 'unavailable' as CheckStatus, httpsAvailable, tlsValid, finalUrl: currentUrl,
+        finalHostname: new URL(currentUrl).hostname.toLowerCase(), wafProtected: false,
+        redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected,
+        pageSignals: null, dnsSummary: finalDns,
+        note: 'Server inspection reached overall time budget across redirects.',
+      };
+    }
+
     const validated = validateExternalUrl(currentUrl);
     if (!validated.valid || !validated.parsed) {
-      return { status: 'failed' as CheckStatus, httpsAvailable: false, finalUrl: currentUrl, finalHostname: '', wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns, note: validated.reason || 'Redirect destination failed security validation.' };
+      return {
+        status: 'failed' as CheckStatus, httpsAvailable: false, tlsValid: false, finalUrl: currentUrl,
+        finalHostname: '', wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected,
+        chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+        note: validated.reason || 'Redirect destination failed security validation.',
+      };
     }
     const host = validated.parsed.hostname.toLowerCase();
     const regDomain = getRegistrableDomain(host);
@@ -575,30 +686,71 @@ export async function inspectUrlWithRedirects(startUrl: string) {
       thirdPartyFormDetected = true;
     }
     if (TEST_THREAT_HOSTS.has(host)) {
-      return { status: 'failed' as CheckStatus, httpsAvailable: currentUrl.startsWith('https://'), finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: null, note: `Skipped live HTTP fetch for controlled security test host (${host}).` };
+      return {
+        status: 'failed' as CheckStatus, httpsAvailable: currentUrl.startsWith('https://'), tlsValid,
+        finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain,
+        shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: null,
+        note: `Skipped live HTTP fetch for controlled security test host (${host}).`,
+      };
     }
 
-    finalDns = await resolveDnsProfile(host);
+    finalDns = await getCachedDns(host);
     if (!finalDns.safe) {
-      return { status: (finalDns.resolved === false && !isBlockedHostname(host) ? 'unavailable' : 'failed') as CheckStatus, httpsAvailable: false, finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns, note: finalDns.reason || 'Destination blocked by SSRF/DNS policy.' };
+      return {
+        status: (finalDns.resolved === false && !isBlockedHostname(host) ? 'unavailable' : 'failed') as CheckStatus,
+        httpsAvailable: false, tlsValid: false, finalUrl: currentUrl, finalHostname: host,
+        wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected,
+        pageSignals: null, dnsSummary: finalDns,
+        note: finalDns.reason || 'Destination blocked by SSRF/DNS policy.',
+      };
     }
 
-    const fetched = await fetchWithControlledRetry(currentUrl, 'GET');
+    const perAttemptTimeout = Math.min(REQUEST_TIMEOUT_MS, Math.max(1500, remainingBudget));
+    const fetched = await fetchWithControlledRetry(currentUrl, 'GET', perAttemptTimeout);
     if (!fetched.ok) {
-      return { status: 'unavailable' as CheckStatus, httpsAvailable: currentUrl.startsWith('https://'), finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns, note: `Live HTTP inspection unavailable (${fetched.error}).` };
+      if (fetched.tlsError) {
+        return {
+          status: 'failed' as CheckStatus, httpsAvailable: false, tlsValid: false,
+          finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain,
+          shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+          note: `TLS/SSL certificate validation failed on ${host} (${fetched.error}).`,
+        };
+      }
+      return {
+        status: 'unavailable' as CheckStatus, httpsAvailable: currentUrl.startsWith('https://'), tlsValid,
+        finalUrl: currentUrl, finalHostname: host, wafProtected: false, redirectChain,
+        shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+        note: `Live HTTP inspection unavailable (${fetched.error}).`,
+      };
     }
 
     const res = fetched.response;
+    tlsValid = validated.parsed.protocol === 'https:';
+
     if (res.status >= 300 && res.status < 400) {
       const locationHeader = res.headers.get('location');
       await res.body?.cancel();
       if (!locationHeader) break;
       const resolvedNext = new URL(locationHeader, currentUrl).toString();
+      // Detect cookie/session self-redirect loops cleanly without burning all 8 hops
+      if (resolvedNext === currentUrl) {
+        return {
+          status: 'passed' as CheckStatus, httpsAvailable, tlsValid, finalUrl: currentUrl,
+          finalHostname: host, httpStatus: res.status, wafProtected: true, redirectChain,
+          shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+          note: `HTTPS/TLS server reachable on ${host} (HTTP ${res.status} session cookie gate restricted automated HTML parsing).`,
+        };
+      }
       redirectChain.push({ url: currentUrl, status: res.status });
       currentUrl = resolvedNext;
       httpsAvailable = currentUrl.startsWith('https://');
       if (hop === MAX_REDIRECT_HOPS) {
-        return { status: 'warning' as CheckStatus, httpsAvailable, finalUrl: currentUrl, finalHostname: new URL(currentUrl).hostname.toLowerCase(), wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns, note: `Exceeded maximum redirect limit (${MAX_REDIRECT_HOPS} hops).` };
+        return {
+          status: 'warning' as CheckStatus, httpsAvailable, tlsValid, finalUrl: currentUrl,
+          finalHostname: new URL(currentUrl).hostname.toLowerCase(), wafProtected: false, redirectChain,
+          shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+          note: `Exceeded maximum redirect limit (${MAX_REDIRECT_HOPS} hops).`,
+        };
       }
       continue;
     }
@@ -630,52 +782,455 @@ export async function inspectUrlWithRedirects(startUrl: string) {
 
     const finalHost = validated.parsed.hostname.toLowerCase();
     httpsAvailable = validated.parsed.protocol === 'https:';
+    tlsValid = httpsAvailable;
     const wafDetected = isWafChallengeResponse(res.status, res.headers, htmlText);
     const pageSignals = htmlText ? inspectHtmlContentSafely(htmlText, currentUrl) : null;
     if (wafDetected) {
-      const headProbe = await fetchWithControlledRetry(currentUrl, 'HEAD');
+      const headProbe = await fetchWithControlledRetry(currentUrl, 'HEAD', 2000);
       if (headProbe.ok) await headProbe.response.body?.cancel();
     }
     const isNotFound = res.status === 404 || res.status === 410;
     const status: CheckStatus = !httpsAvailable || isNotFound || redirectChain.length > 5 ? 'warning' : 'passed';
     return {
-      status, httpsAvailable, finalUrl: currentUrl, finalHostname: finalHost, httpStatus: res.status, wafProtected: wafDetected, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals, dnsSummary: finalDns,
-      note: wafDetected ? `TLS/HTTPS server reachable on ${finalHost} (HTTP ${res.status}); anti-bot WAF restricted automated HTML parsing.` : isNotFound ? `Server responded with HTTP ${res.status} (page missing or expired).` : redirectChain.length > 0 ? `Resolved safely through ${redirectChain.length} redirect hop(s) to ${finalHost} (HTTP ${res.status}).` : `Responded directly from ${finalHost} (HTTP ${res.status}).`,
+      status, httpsAvailable, tlsValid, finalUrl: currentUrl, finalHostname: finalHost, httpStatus: res.status,
+      wafProtected: wafDetected, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected,
+      pageSignals, dnsSummary: finalDns,
+      note: wafDetected
+        ? `TLS/HTTPS server reachable on ${finalHost} (HTTP ${res.status}); anti-bot WAF restricted automated HTML parsing.`
+        : isNotFound
+        ? `Server responded with HTTP ${res.status} (page missing or expired).`
+        : redirectChain.length > 0
+        ? `Resolved safely through ${redirectChain.length} redirect hop(s) to ${finalHost} (HTTP ${res.status}).`
+        : `Responded directly from ${finalHost} (HTTP ${res.status}).`,
     };
   }
-  return { status: 'unavailable' as CheckStatus, httpsAvailable, finalUrl: currentUrl, finalHostname: new URL(currentUrl).hostname.toLowerCase(), wafProtected: false, redirectChain, shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns, note: 'Redirect inspection did not complete.' };
+
+  return {
+    status: 'unavailable' as CheckStatus, httpsAvailable, tlsValid, finalUrl: currentUrl,
+    finalHostname: new URL(currentUrl).hostname.toLowerCase(), wafProtected: false, redirectChain,
+    shortenerDetected, thirdPartyFormDetected, chatRedirectDetected, pageSignals: null, dnsSummary: finalDns,
+    note: 'Redirect inspection did not complete.',
+  };
 }
 
-export async function checkThreatReputation(urlsToCheck: string[]) {
-  const uniqueUrls = Array.from(new Set(urlsToCheck));
+/**
+ * Zero-Budget Threat Intelligence Lookup:
+ * - Controlled test dataset (safe local QA)
+ * - Synced Postgres community feeds (`Phishing.Database` MIT license + synced URLhaus/PhishTank)
+ * - Optional free URLhaus Community v1 API (`URLHAUS_AUTH_KEY`)
+ * - Optional free PhishTank CheckURL API (`PHISHTANK_APP_KEY`)
+ * - Optional free Google Safe Browsing v4 API (`GOOGLE_SAFE_BROWSING_API_KEY`, non-commercial only)
+ * - Explicitly excludes OpenPhish community feed without written consent per OpenPhish TOS
+ */
+export async function checkFreeThreatIntelligence(
+  admin: ReturnType<typeof getAdminClient>,
+  urlsToCheck: string[],
+  domainsToCheck: string[]
+) {
+  const uniqueUrls = Array.from(new Set(urlsToCheck.filter(Boolean)));
+  const uniqueHosts = Array.from(new Set(domainsToCheck.filter(Boolean).map((d) => d.toLowerCase())));
+  const sources: EvidenceSourceItem[] = [];
+
+  // 1. Controlled safe test hosts
   for (const u of uniqueUrls) {
     try {
       const h = new URL(u).hostname.toLowerCase();
       if (TEST_THREAT_HOSTS.has(h)) {
-        return { status: 'failed' as const, provider: 'controlled_security_test_dataset', threats: ['SOCIAL_ENGINEERING / TEST_THREAT_INDICATOR'], note: `Matched controlled malicious test dataset (${h}).` };
+        sources.push({
+          id: 'controlled_test_dataset',
+          name: 'Controlled Safe-Browsing Test Dataset',
+          category: 'community_feed',
+          status: 'failed',
+          costTier: 'zero_cost',
+          detail: `Matched controlled malicious test host (${h}).`,
+        });
+        return {
+          status: 'failed' as const,
+          provider: 'controlled_security_test_dataset',
+          threats: ['SOCIAL_ENGINEERING / TEST_THREAT_INDICATOR'],
+          note: `Matched controlled malicious test indicator (${h}).`,
+          sources,
+        };
       }
     } catch { /* ignore */ }
   }
-  const webRiskKey = Deno.env.get('GOOGLE_WEB_RISK_API_KEY')?.trim();
-  if (!webRiskKey) {
-    return { status: 'unavailable' as const, provider: 'google_web_risk_unconfigured', threats: [] as string[], note: 'External threat-intelligence API is optional and not configured; evaluated via DNS, TLS, and official domain checks.' };
+
+  // 2. Local Supabase Threat Feed Store (`Phishing.Database` MIT + synced community feeds)
+  let dbFeedHit: { source: string; threat_label: string; indicator_value: string } | null = null;
+  let dbFeedCountAvailable = false;
+  if (admin) {
+    const candidatesToHash: string[] = [];
+    for (const u of uniqueUrls) {
+      try {
+        candidatesToHash.push(normalizeCanonicalUrl(new URL(u)).toLowerCase());
+      } catch {
+        candidatesToHash.push(u.trim().toLowerCase());
+      }
+    }
+    for (const h of uniqueHosts) {
+      candidatesToHash.push(h);
+      candidatesToHash.push(getRegistrableDomain(h));
+    }
+    const hashes = await Promise.all(Array.from(new Set(candidatesToHash)).map((c) => sha256Hex(c)));
+
+    const [matchRes, countRes] = await Promise.allSettled([
+      hashes.length > 0
+        ? admin
+            .from('career_guard_threat_feeds')
+            .select('source, threat_label, indicator_value')
+            .in('indicator_hash', hashes)
+            .gt('expires_at', new Date().toISOString())
+            .limit(1)
+        : Promise.resolve({ data: [], error: null }),
+      admin.from('career_guard_threat_feeds').select('id', { count: 'exact', head: true }),
+    ]);
+
+    if (countRes.status === 'fulfilled' && !countRes.value.error && (countRes.value.count ?? 0) > 0) {
+      dbFeedCountAvailable = true;
+    }
+    if (matchRes.status === 'fulfilled' && Array.isArray(matchRes.value.data) && matchRes.value.data.length > 0) {
+      dbFeedHit = matchRes.value.data[0] as { source: string; threat_label: string; indicator_value: string };
+    }
   }
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-    const query = new URLSearchParams();
-    for (const t of ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE']) query.append('threatTypes', t);
-    query.set('uri', uniqueUrls[0]);
-    query.set('key', webRiskKey);
-    const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${query.toString()}`, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return { status: 'unavailable' as const, provider: 'google_web_risk', threats: [] as string[], note: `Threat intelligence check returned HTTP ${res.status}; marked unavailable without penalizing verified signals.` };
-    const data = await res.json();
-    if (data?.threat?.threatTypes?.length > 0) return { status: 'failed' as const, provider: 'google_web_risk', threats: data.threat.threatTypes as string[], note: `Flagged by Google Web Risk (${(data.threat.threatTypes as string[]).join(', ')}).` };
-    return { status: 'passed' as const, provider: 'google_web_risk', threats: [] as string[], note: 'No known threats reported by Google Web Risk at scan time.' };
-  } catch {
-    return { status: 'unavailable' as const, provider: 'google_web_risk', threats: [] as string[], note: 'Threat intelligence lookup timed out cleanly; marked unavailable without penalizing verified signals.' };
+
+  sources.push({
+    id: 'phishing_database_mit',
+    name: 'Phishing.Database (MIT Open Feed) & Local Threat Store',
+    category: 'community_feed',
+    status: dbFeedHit ? 'failed' : dbFeedCountAvailable ? 'passed' : 'unavailable',
+    costTier: 'zero_cost',
+    detail: dbFeedHit
+      ? `Matched synced ${dbFeedHit.source} threat indicator (${dbFeedHit.threat_label}).`
+      : dbFeedCountAvailable
+      ? 'Checked synced local community threat store with zero matches.'
+      : 'Local community feed cache currently empty (run scheduled GitHub Actions sync).',
+  });
+
+  if (dbFeedHit) {
+    return {
+      status: 'failed' as const,
+      provider: dbFeedHit.source,
+      threats: [dbFeedHit.threat_label.toUpperCase()],
+      note: `Flagged in synced ${dbFeedHit.source} threat feed (${dbFeedHit.threat_label}).`,
+      sources,
+    };
   }
+
+  // 3. Optional free API checks run concurrently when server-side keys are configured
+  const urlhausKey = Deno.env.get('URLHAUS_AUTH_KEY')?.trim();
+  const phishtankKey = Deno.env.get('PHISHTANK_APP_KEY')?.trim();
+  const safeBrowsingKey = Deno.env.get('GOOGLE_SAFE_BROWSING_API_KEY')?.trim();
+
+  const urlhausCheck = async () => {
+    if (!urlhausKey) {
+      return {
+        source: {
+          id: 'urlhaus_community',
+          name: 'URLhaus (abuse.ch Community API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'Free Auth-Key not configured on backend (`URLHAUS_AUTH_KEY`); skipped cleanly without billing.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const body = new URLSearchParams({ url: uniqueUrls[0] });
+      const res = await fetch('https://urlhaus-api.abuse.ch/v1/url/', {
+        method: 'POST',
+        headers: {
+          'Auth-Key': urlhausKey,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'OpportunityFinder-CareerGuard/3.0',
+        },
+        body: body.toString(),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        return {
+          source: {
+            id: 'urlhaus_community',
+            name: 'URLhaus (abuse.ch Community API)',
+            category: 'free_api' as const,
+            status: 'unavailable' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `URLhaus API returned HTTP ${res.status}; treated as unavailable.`,
+          },
+          matched: false,
+          threat: '',
+        };
+      }
+      const data = await res.json();
+      if (data?.query_status === 'ok') {
+        const threatName = String(data.threat || 'malware_download');
+        return {
+          source: {
+            id: 'urlhaus_community',
+            name: 'URLhaus (abuse.ch Community API)',
+            category: 'free_api' as const,
+            status: 'failed' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `Flagged by URLhaus (${threatName}).`,
+          },
+          matched: true,
+          threat: `URLHAUS:${threatName.toUpperCase()}`,
+        };
+      }
+      return {
+        source: {
+          id: 'urlhaus_community',
+          name: 'URLhaus (abuse.ch Community API)',
+          category: 'free_api' as const,
+          status: 'passed' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'No match returned by URLhaus live query.',
+        },
+        matched: false,
+        threat: '',
+      };
+    } catch {
+      return {
+        source: {
+          id: 'urlhaus_community',
+          name: 'URLhaus (abuse.ch Community API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'URLhaus query timed out cleanly.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+  };
+
+  const phishtankCheck = async () => {
+    if (!phishtankKey) {
+      return {
+        source: {
+          id: 'phishtank_community',
+          name: 'PhishTank (Community Phishing API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'Free app key not configured (`PHISHTANK_APP_KEY`); skipped cleanly to avoid anonymous 509 throttling.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const body = new URLSearchParams({
+        url: uniqueUrls[0],
+        format: 'json',
+        app_key: phishtankKey,
+      });
+      const res = await fetch('https://checkurl.phishtank.com/checkurl/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'phishtank/opportunityfinder-careerguard',
+        },
+        body: body.toString(),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        return {
+          source: {
+            id: 'phishtank_community',
+            name: 'PhishTank (Community Phishing API)',
+            category: 'free_api' as const,
+            status: 'unavailable' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `PhishTank returned HTTP ${res.status}${res.status === 509 ? ' (rate-limited)' : ''}; treated as unavailable.`,
+          },
+          matched: false,
+          threat: '',
+        };
+      }
+      const data = await res.json();
+      if (data?.results?.in_database && data?.results?.verified && data?.results?.valid) {
+        return {
+          source: {
+            id: 'phishtank_community',
+            name: 'PhishTank (Community Phishing API)',
+            category: 'free_api' as const,
+            status: 'failed' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `Verified active phishing URL in PhishTank (#${data.results.phish_id ?? 'known'}).`,
+          },
+          matched: true,
+          threat: 'PHISHTANK_VERIFIED_PHISHING',
+        };
+      }
+      return {
+        source: {
+          id: 'phishtank_community',
+          name: 'PhishTank (Community Phishing API)',
+          category: 'free_api' as const,
+          status: 'passed' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'URL not listed as verified phishing in PhishTank.',
+        },
+        matched: false,
+        threat: '',
+      };
+    } catch {
+      return {
+        source: {
+          id: 'phishtank_community',
+          name: 'PhishTank (Community Phishing API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'PhishTank query timed out cleanly.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+  };
+
+  const safeBrowsingCheck = async () => {
+    if (!safeBrowsingKey) {
+      return {
+        source: {
+          id: 'google_safe_browsing_free',
+          name: 'Google Safe Browsing v4 (Non-Commercial Free API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'Optional free non-commercial key not configured (`GOOGLE_SAFE_BROWSING_API_KEY`); zero billing used.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(
+        `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(safeBrowsingKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client: { clientId: 'opportunityfinder-careerguard', clientVersion: '3.0' },
+            threatInfo: {
+              threatTypes: ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'],
+              platformTypes: ['ANY_PLATFORM'],
+              threatEntryTypes: ['URL'],
+              threatEntries: uniqueUrls.slice(0, 5).map((u) => ({ url: u })),
+            },
+          }),
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timer);
+      if (!res.ok) {
+        return {
+          source: {
+            id: 'google_safe_browsing_free',
+            name: 'Google Safe Browsing v4 (Non-Commercial Free API)',
+            category: 'free_api' as const,
+            status: 'unavailable' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `Safe Browsing v4 returned HTTP ${res.status}; treated as unavailable.`,
+          },
+          matched: false,
+          threat: '',
+        };
+      }
+      const data = await res.json();
+      if (Array.isArray(data?.matches) && data.matches.length > 0) {
+        const threatTypes = Array.from(new Set(data.matches.map((m: { threatType?: string }) => m.threatType || 'THREAT')));
+        return {
+          source: {
+            id: 'google_safe_browsing_free',
+            name: 'Google Safe Browsing v4 (Non-Commercial Free API)',
+            category: 'free_api' as const,
+            status: 'failed' as CheckStatus,
+            costTier: 'zero_cost' as const,
+            detail: `Flagged by Google Safe Browsing v4 (${threatTypes.join(', ')}).`,
+          },
+          matched: true,
+          threat: threatTypes.join(', '),
+        };
+      }
+      return {
+        source: {
+          id: 'google_safe_browsing_free',
+          name: 'Google Safe Browsing v4 (Non-Commercial Free API)',
+          category: 'free_api' as const,
+          status: 'passed' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'No match found in Google Safe Browsing v4 lookup.',
+        },
+        matched: false,
+        threat: '',
+      };
+    } catch {
+      return {
+        source: {
+          id: 'google_safe_browsing_free',
+          name: 'Google Safe Browsing v4 (Non-Commercial Free API)',
+          category: 'free_api' as const,
+          status: 'unavailable' as CheckStatus,
+          costTier: 'zero_cost' as const,
+          detail: 'Google Safe Browsing v4 lookup timed out cleanly.',
+        },
+        matched: false,
+        threat: '',
+      };
+    }
+  };
+
+  const [uhRes, ptRes, gsbRes] = await Promise.all([urlhausCheck(), phishtankCheck(), safeBrowsingCheck()]);
+  sources.push(uhRes.source, ptRes.source, gsbRes.source);
+
+  // Document OpenPhish TOS exclusion transparently
+  sources.push({
+    id: 'openphish_excluded',
+    name: 'OpenPhish Community Feed',
+    category: 'community_feed',
+    status: 'unavailable',
+    costTier: 'zero_cost',
+    detail: 'Intentionally excluded: OpenPhish free Community Terms restrict usage to personal research and disallow automated product protection without written consent.',
+  });
+
+  const threats: string[] = [];
+  if (uhRes.matched) threats.push(uhRes.threat);
+  if (ptRes.matched) threats.push(ptRes.threat);
+  if (gsbRes.matched) threats.push(gsbRes.threat);
+
+  if (threats.length > 0) {
+    return {
+      status: 'failed' as const,
+      provider: threats.join(' + '),
+      threats,
+      note: `Flagged by free threat-intelligence source(s): ${threats.join(', ')}.`,
+      sources,
+    };
+  }
+
+  const hasAnyPassedFeed = sources.some((s) => s.status === 'passed');
+  return {
+    status: (hasAnyPassedFeed ? 'passed' : 'unavailable') as 'passed' | 'unavailable',
+    provider: hasAnyPassedFeed ? 'zero_cost_community_feeds' : 'zero_cost_feeds_optional_unconfigured',
+    threats: [] as string[],
+    note: hasAnyPassedFeed
+      ? 'No match found in configured zero-cost threat feeds (note: clean feed lookup alone does not guarantee safety).'
+      : 'External threat-feed APIs optional/unconfigured; evaluated safely using native DNS, TLS, directory, and HTML inspection.',
+    sources,
+  };
 }
 
 export function normalizeCompanyToken(value: string): string {

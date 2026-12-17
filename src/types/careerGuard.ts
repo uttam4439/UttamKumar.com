@@ -93,6 +93,15 @@ export interface DirectoryMatchResult {
   note: string;
 }
 
+export interface EvidenceSourceItem {
+  id: string;
+  name: string;
+  category: 'native' | 'directory' | 'community_feed' | 'free_api';
+  status: CheckStatus;
+  costTier: 'zero_cost';
+  detail: string;
+}
+
 export interface DnsVerificationResult {
   status: CheckStatus;
   resolved: boolean;
@@ -100,6 +109,7 @@ export interface DnsVerificationResult {
   hasAAAA: boolean;
   hasMX: boolean;
   hasSPF: boolean;
+  hasDMARC?: boolean;
   ipsCount: number;
   note: string;
 }
@@ -184,6 +194,7 @@ export interface ServerVerificationResponse {
   serverRiskLevel?: RiskLevelLabel;
   legacyRiskLevel?: RiskClassification;
   cachedDomainHit?: boolean;
+  deduplicated?: boolean;
   createdAt?: string;
   scannedAt?: string;
   serverVerified: boolean;
@@ -197,6 +208,7 @@ export interface ServerVerificationResponse {
   redirectResult: {
     status: CheckStatus;
     httpsAvailable: boolean;
+    tlsValid?: boolean;
     finalUrl: string;
     finalHostname: string;
     httpStatus?: number;
@@ -228,6 +240,7 @@ export interface ServerVerificationResponse {
     note: string;
   };
   evidenceReasons?: string[];
+  evidenceSources?: EvidenceSourceItem[];
 }
 
 export interface VerificationTierSummary {
@@ -278,6 +291,7 @@ export interface CareerGuardAssessmentReport {
     unverified: string[];
     crossChecks: string[];
   };
+  evidenceSources: EvidenceSourceItem[];
   reasons: string[];
   recommendations: string[];
   verificationTiers: VerificationTierSummary;

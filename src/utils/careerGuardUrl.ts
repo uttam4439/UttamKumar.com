@@ -183,6 +183,31 @@ export function detectRecognizedAts(parsedUrl: URL): RecognizedAtsInfo | null {
   return null;
 }
 
+const HUB_SECOND_SEGMENTS = new Set([
+  'search', 'results', 'filter', 'all', 'explore', 'index', 'home',
+  'browse', 'list', 'category', 'categories', 'team', 'teams', 'location', 'locations',
+]);
+
+const TRACKING_QUERY_PARAMS = new Set([
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+  'fbclid', 'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid', '_hsenc', 'mkt_tok',
+]);
+
+export function normalizeCanonicalUrl(parsedUrl: URL): string {
+  const clone = new URL(parsedUrl.toString());
+  clone.hash = '';
+  clone.hostname = clone.hostname.toLowerCase().replace(/\.+$/, '');
+  for (const key of Array.from(clone.searchParams.keys())) {
+    if (TRACKING_QUERY_PARAMS.has(key.toLowerCase())) {
+      clone.searchParams.delete(key);
+    }
+  }
+  if (clone.pathname.length > 1) {
+    clone.pathname = clone.pathname.replace(/\/+$/, '');
+  }
+  return clone.toString();
+}
+
 export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   looksLikeJobDetailPath: boolean;
   looksLikeGenericHomepagePath: boolean;
@@ -190,27 +215,36 @@ export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   const path = parsedUrl.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const search = parsedUrl.search.toLowerCase();
   const segments = path.split('/').filter(Boolean);
+  const lastSeg = segments[segments.length - 1] ?? '';
 
-  const hasJobQueryParam = /(?:^|[?&])(jobid|jid|gh_jid|postingid|reqid|requisitionid|vacancyid|id|job_id|job)=[a-z0-9_-]{2,}/i.test(
+  const hasJobQueryParam = /(?:^|[?&])(jobid|jid|gh_jid|pid|positionid|roleid|openingid|postingid|reqid|requisitionid|reqno|vacancyid|posting|req|id|job_id|job)=[a-z0-9_.-]{2,}/i.test(
     search
   );
 
-  const hasJobSegment =
-    /\/(job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/[a-z0-9_.-]{2,}/i.test(
-      path
-    ) ||
-    /\/jobdetails(?:\/|$)/i.test(path) ||
-    /\/jobs\/view\/\d+/i.test(path) ||
-    /\/job\/[^/]+/i.test(path);
+  const jobSegMatch = path.match(
+    /\/(?:job|jobs|jobdetails|job-details|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i
+  );
+  const hasConcreteSegTarget = Boolean(
+    jobSegMatch && (!HUB_SECOND_SEGMENTS.has(jobSegMatch[1]) || Boolean(jobSegMatch[2]))
+  );
 
+  const hasJobSegment =
+    hasConcreteSegTarget ||
+    /\/jobdetails(?:\/|$)/i.test(path) ||
+    (hasJobQueryParam && /(?:^|\/)(?:job|jobs|career|careers)(?:\/|$)/i.test(path)) ||
+    /\/jobs\/view\/\d+/i.test(path);
+
+  const hubTokens = new Set([
+    'careers', 'career', 'jobs', 'jobsearch', 'about', 'in-en', 'en-us', 'us-en',
+    'global', 'india', 'home', 'openings', 'opportunities', 'applications', 'results', 'search',
+  ]);
   const isGenericHub =
     !hasJobQueryParam &&
     !hasJobSegment &&
     (path === '/' ||
-      segments.length <= 2 &&
-        ['careers', 'career', 'jobs', 'about', 'in-en', 'en-us', 'us-en', 'global', 'india', 'home', 'openings', 'opportunities'].includes(
-          segments[segments.length - 1] ?? ''
-        ));
+      HUB_SECOND_SEGMENTS.has(lastSeg) ||
+      (segments.length <= 5 &&
+        segments.every((s) => hubTokens.has(s) || /^[a-z]{2}-[a-z]{2}$/i.test(s))));
 
   return {
     looksLikeJobDetailPath: hasJobQueryParam || hasJobSegment,

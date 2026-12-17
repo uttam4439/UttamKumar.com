@@ -1,20 +1,20 @@
 /**
  * Supabase Edge Function: career-guard-verify
  *
- * Orchestrates concurrent background job-link verification:
- * - SSRF-safe DNS, HTTPS, and redirect chain inspection
+ * Zero-Budget Intelligent Job Verification Pipeline:
+ * - Canonical URL normalization & 30s server-side request deduplication
+ * - SSRF-safe DNS (`A`/`AAAA`/`MX`/`SPF`/`DMARC`), TLS/HTTPS, and redirect chain inspection
  * - Company & recognized ATS tenant matching against Supabase directory
- * - Live HTML / JSON-LD JobPosting inspection (vs generic homepages & expired roles)
- * - Application CTA destination validation
- * - 6h domain-level caching in `career_guard_domain_cache`
- * - Evidence-based 5-tier verdict calculation
+ * - Live HTML / JSON-LD JobPosting inspection (vs generic hubs & expired listings)
+ * - Zero-cost community threat intelligence (`Phishing.Database` MIT feed, optional free URLhaus / PhishTank / Google Safe Browsing v4 non-commercial)
+ * - Explicit evidence source attribution & 5-tier verdict calculation
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import {
   analyzePathRoleShape,
   CHAT_REDIRECT_HOSTS,
+  checkFreeThreatIntelligence,
   checkPersistentRateLimit,
-  checkThreatReputation,
   detectAtsFromUrl,
   detectServerLookalikeOrSpoof,
   generateCapabilityToken,
@@ -23,6 +23,7 @@ import {
   getRegistrableDomain,
   inspectUrlWithRedirects,
   isBlockedHostname,
+  normalizeCanonicalUrl,
   normalizeCompanyToken,
   resolveDnsProfile,
   sha256Hex,
@@ -31,6 +32,7 @@ import {
   THIRD_PARTY_FORM_HOSTS,
   validateExternalUrl,
   type CheckStatus,
+  type EvidenceSourceItem,
   type EvidenceVerdict,
   type RiskLevelLabel,
 } from './helpers.ts';
@@ -100,25 +102,107 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: urlCheck.reason || 'Submitted URL is invalid or blocked.' }, 400);
   }
 
+  const canonicalSubmittedUrl = normalizeCanonicalUrl(urlCheck.parsed);
   const submittedRegDomain = getRegistrableDomain(urlCheck.parsed.hostname);
-  const accessToken = generateCapabilityToken();
-  const accessTokenHash = await sha256Hex(accessToken);
   const sanitizedAnswers =
     typeof payload.sanitizedAnswers === 'object' && payload.sanitizedAnswers !== null
       ? (payload.sanitizedAnswers as Record<string, unknown>)
       : {};
+
+  const requestHash = await sha256Hex(
+    JSON.stringify({
+      canonicalSubmittedUrl,
+      officialUrl: officialUrl.toLowerCase(),
+      companyName: companyName.toLowerCase(),
+      jobTitleInput: jobTitleInput.toLowerCase(),
+      opportunityType,
+      sanitizedAnswers,
+    })
+  );
+
+  // Server-side 30s request deduplication to avoid repeated upstream hits on burst retries
+  const dedupSince = new Date(Date.now() - 30_000).toISOString();
+  const { data: recentDup } = await admin
+    .from('career_guard_assessments')
+    .select('id, created_at, normalized_domain, risk_level, assessment_status')
+    .eq('request_hash', requestHash)
+    .neq('assessment_status', 'pending')
+    .gte('created_at', dedupSince)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (recentDup?.id) {
+    const { data: recentScan } = await admin
+      .from('career_guard_scan_results')
+      .select('*')
+      .eq('assessment_id', recentDup.id)
+      .order('scanned_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (recentScan) {
+      const domCheck = (recentScan.domain_check || {}) as Record<string, unknown>;
+      const redirCheck = (recentScan.redirect_check || {}) as Record<string, unknown>;
+      const evSummary = (recentScan.evidence_summary || {}) as Record<string, unknown>;
+      const scanStatus = (recentScan.scan_status || 'completed') as 'completed' | 'failed' | 'inconclusive';
+      const verdict = (recentDup.risk_level || 'NEEDS CAUTION') as EvidenceVerdict;
+      const riskLabel: RiskLevelLabel =
+        verdict === 'LEGITIMATE OPPORTUNITY' || verdict === 'LIKELY LEGITIMATE'
+          ? 'Low'
+          : verdict === 'HIGH RISK'
+          ? 'High'
+          : verdict === 'UNABLE TO VERIFY'
+          ? 'Inconclusive'
+          : 'Medium';
+
+      return jsonResponse({
+        assessmentId: recentDup.id,
+        accessToken: null,
+        scanId: recentScan.id,
+        deduplicated: true,
+        assessmentStatus: recentDup.assessment_status,
+        scanStatus,
+        serverClassification: verdict,
+        serverRiskLevel: riskLabel,
+        cachedDomainHit: true,
+        createdAt: recentDup.created_at,
+        scannedAt: recentScan.scanned_at,
+        serverVerified: true,
+        submittedUrl: canonicalSubmittedUrl,
+        normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
+        finalUrl: (redirCheck.finalUrl as string) || canonicalSubmittedUrl,
+        finalHostname: (redirCheck.finalHostname as string) || urlCheck.parsed.hostname.toLowerCase(),
+        registrableDomain: recentDup.normalized_domain || submittedRegDomain,
+        httpsAvailable: Boolean(redirCheck.httpsAvailable),
+        dnsResult: domCheck.dns,
+        redirectResult: redirCheck,
+        companyVerification: recentScan.company_verification,
+        jobPostingInspection: recentScan.job_posting_inspection,
+        applicationDestination: recentScan.application_destination,
+        reputationResult: recentScan.reputation_check,
+        directoryMatch: recentScan.official_domain_match,
+        evidenceReasons: Array.isArray(evSummary.reasons) ? evSummary.reasons : [],
+        evidenceSources: Array.isArray(recentScan.evidence_sources) ? recentScan.evidence_sources : [],
+      });
+    }
+  }
+
+  const accessToken = generateCapabilityToken();
+  const accessTokenHash = await sha256Hex(accessToken);
 
   // Step 1: Create initial pending assessment + scan rows
   const { data: insertedAssessment, error: insertAssessmentErr } = await admin
     .from('career_guard_assessments')
     .insert({
       access_token_hash: accessTokenHash,
+      request_hash: requestHash,
       opportunity_type: opportunityType,
       company_name: companyName || null,
       job_title: jobTitleInput || null,
       source: source || null,
       questionnaire_answers: sanitizedAnswers,
-      submitted_url: urlCheck.parsed.toString(),
+      submitted_url: canonicalSubmittedUrl,
       normalized_domain: submittedRegDomain,
       risk_level: 'UNABLE TO VERIFY',
       assessment_status: 'pending',
@@ -148,17 +232,10 @@ Deno.serve(async (req) => {
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
 
-  // Step 2: Run independent checks concurrently (URL/Redirects/HTML/DNS + Threat DB + Directory)
+  // Step 2: Run independent checks concurrently (URL/Redirects/HTML/DNS + Directory + Free Threat Feeds)
   const [inspectSettled, repSettled, companiesSettled] = await Promise.allSettled([
     inspectUrlWithRedirects(urlCheck.parsed.toString()),
-    cachedDomain && cachedDomain.reputation_status === 'passed'
-      ? Promise.resolve({
-          status: 'passed' as const,
-          provider: 'domain_cache_web_risk',
-          threats: [] as string[],
-          note: 'Domain passed recent threat-intelligence inspection cache.',
-        })
-      : checkThreatReputation([urlCheck.parsed.toString()]),
+    checkFreeThreatIntelligence(admin, [canonicalSubmittedUrl], [urlCheck.parsed.hostname.toLowerCase(), submittedRegDomain]),
     admin.from('companies').select('id, name, careers_url, last_verified_at').limit(1000),
   ]);
 
@@ -168,6 +245,7 @@ Deno.serve(async (req) => {
       : {
           status: 'unavailable' as CheckStatus,
           httpsAvailable: urlCheck.parsed.protocol === 'https:',
+          tlsValid: undefined,
           finalUrl: urlCheck.parsed.toString(),
           finalHostname: urlCheck.parsed.hostname.toLowerCase(),
           httpStatus: undefined,
@@ -189,12 +267,8 @@ Deno.serve(async (req) => {
           provider: 'unavailable',
           threats: [] as string[],
           note: 'Threat intelligence service was unavailable.',
+          sources: [] as EvidenceSourceItem[],
         };
-
-  if (redirectResult.finalUrl !== urlCheck.parsed.toString() && reputationResult.status !== 'failed') {
-    const destRep = await checkThreatReputation([redirectResult.finalUrl]);
-    if (destRep.status === 'failed') reputationResult = destRep;
-  }
 
   const finalParsed = (() => {
     try {
@@ -206,10 +280,23 @@ Deno.serve(async (req) => {
 
   const finalHost = (redirectResult.finalHostname || finalParsed.hostname).toLowerCase();
   const finalRegDomain = getRegistrableDomain(finalHost);
+
+  // If URL redirected across domains, also check the final destination against free feeds
+  if (finalRegDomain !== submittedRegDomain && reputationResult.status !== 'failed') {
+    const destRep = await checkFreeThreatIntelligence(
+      admin,
+      [normalizeCanonicalUrl(finalParsed)],
+      [finalHost, finalRegDomain]
+    );
+    if (destRep.status === 'failed') {
+      reputationResult = destRep;
+    }
+  }
+
   const atsInfo = !redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected ? detectAtsFromUrl(finalParsed) : null;
   const pathShape = analyzePathRoleShape(finalParsed);
 
-  // Step 3: DNS Verification Result
+  // Step 3: Native DNS (A/AAAA/MX/SPF/DMARC) Verification Result
   const dnsCheck = redirectResult.dnsSummary ?? (await resolveDnsProfile(finalHost));
   const dnsResult = {
     status: (dnsCheck.safe && dnsCheck.resolved
@@ -222,9 +309,10 @@ Deno.serve(async (req) => {
     hasAAAA: dnsCheck.hasAAAA,
     hasMX: dnsCheck.hasMX,
     hasSPF: dnsCheck.hasSPF,
+    hasDMARC: dnsCheck.hasDMARC,
     ipsCount: dnsCheck.ips.length,
     note: dnsCheck.resolved
-      ? `DNS resolved cleanly to ${dnsCheck.ips.length} public IP record(s)${dnsCheck.hasMX ? ' with corporate MX mail routing' : ''}${dnsCheck.hasSPF ? ' and SPF verification' : ''}.`
+      ? `DNS resolved cleanly to ${dnsCheck.ips.length} public IP record(s)${dnsCheck.hasMX ? ' with corporate MX mail routing' : ''}${dnsCheck.hasSPF ? ', SPF' : ''}${dnsCheck.hasDMARC ? ', and DMARC policy' : ''}.`
       : dnsCheck.reason || 'DNS lookup did not resolve any public records.',
   };
 
@@ -463,7 +551,7 @@ Deno.serve(async (req) => {
     await admin.from('career_guard_domain_cache').upsert({
       registrable_domain: finalRegDomain,
       dns_verified: dnsCheck.safe && dnsCheck.resolved,
-      dns_records: { hasA: dnsCheck.hasA, hasAAAA: dnsCheck.hasAAAA, hasMX: dnsCheck.hasMX, hasSPF: dnsCheck.hasSPF },
+      dns_records: { hasA: dnsCheck.hasA, hasAAAA: dnsCheck.hasAAAA, hasMX: dnsCheck.hasMX, hasSPF: dnsCheck.hasSPF, hasDMARC: dnsCheck.hasDMARC },
       https_reachable: redirectResult.httpsAvailable,
       waf_protected: redirectResult.wafProtected,
       matched_company_id: atsInfo ? null : (directoryMatch.companyId ?? null),
@@ -476,7 +564,36 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Step 7: 5-Tier Evidence Classification
+  // Step 7: Build Evidence Sources list (100% transparent zero-budget attribution)
+  const evidenceSources: EvidenceSourceItem[] = [
+    {
+      id: 'native_dns_tls',
+      name: 'Native DNS (A/AAAA/MX/SPF/DMARC) & TLS Validator',
+      category: 'native',
+      status: dnsResult.status === 'passed' && redirectResult.httpsAvailable && redirectResult.tlsValid !== false ? 'passed' : dnsResult.status,
+      costTier: 'zero_cost',
+      detail: dnsResult.note,
+    },
+    {
+      id: 'html_job_inspector',
+      name: 'Server Redirect, HTML & Schema.org JobPosting Inspector',
+      category: 'native',
+      status: jobPostingInspection.status,
+      costTier: 'zero_cost',
+      detail: jobPostingInspection.note,
+    },
+    {
+      id: 'curated_directory',
+      name: `Opportunity Finder Directory (${dirCompanies.length} Verified Companies)`,
+      category: 'directory',
+      status: directoryMatch.status,
+      costTier: 'zero_cost',
+      detail: directoryMatch.note,
+    },
+    ...reputationResult.sources,
+  ];
+
+  // Step 8: 5-Tier Evidence Classification
   const paymentRequested = typeof sanitizedAnswers.paymentRequested === 'string' ? sanitizedAnswers.paymentRequested : '';
   const hasFeeDemand = Boolean(paymentRequested && paymentRequested !== 'No payment requested');
   const requestedDocs = Array.isArray(sanitizedAnswers.requestedDocuments) ? (sanitizedAnswers.requestedDocuments as string[]) : [];
@@ -552,13 +669,20 @@ Deno.serve(async (req) => {
         finalHostname: finalHost,
         registrableDomain: finalRegDomain,
         httpsAvailable: redirectResult.httpsAvailable,
+        tlsValid: redirectResult.tlsValid,
         officialUrlProvided: Boolean(officialUrl),
         dns: dnsResult,
       },
-      reputation_check: reputationResult,
+      reputation_check: {
+        status: reputationResult.status,
+        provider: reputationResult.provider,
+        threats: reputationResult.threats,
+        note: reputationResult.note,
+      },
       redirect_check: {
         status: redirectResult.status,
         httpsAvailable: redirectResult.httpsAvailable,
+        tlsValid: redirectResult.tlsValid,
         finalUrl: redirectResult.finalUrl,
         finalHostname: finalHost,
         httpStatus: redirectResult.httpStatus,
@@ -574,6 +698,7 @@ Deno.serve(async (req) => {
       job_posting_inspection: jobPostingInspection,
       application_destination: applicationDestination,
       evidence_summary: { classification: serverClassification, riskLevel: serverRiskLevel, reasons: evidenceReasons },
+      evidence_sources: evidenceSources,
       error_message: errorMessage,
       scanned_at: scannedAt,
     }).eq('id', scanId);
@@ -581,11 +706,12 @@ Deno.serve(async (req) => {
 
   return jsonResponse({
     assessmentId, accessToken, scanId: scanId ?? null,
+    deduplicated: false,
     assessmentStatus: scanStatus, scanStatus,
     serverClassification, serverRiskLevel,
     cachedDomainHit: Boolean(cachedDomain),
     createdAt: insertedAssessment.created_at, scannedAt, serverVerified: true,
-    submittedUrl: urlCheck.parsed.toString(),
+    submittedUrl: canonicalSubmittedUrl,
     normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
     finalUrl: redirectResult.finalUrl, finalHostname: finalHost,
     registrableDomain: finalRegDomain, httpsAvailable: redirectResult.httpsAvailable,
@@ -593,6 +719,7 @@ Deno.serve(async (req) => {
     redirectResult: {
       status: redirectResult.status,
       httpsAvailable: redirectResult.httpsAvailable,
+      tlsValid: redirectResult.tlsValid,
       finalUrl: redirectResult.finalUrl,
       finalHostname: finalHost,
       httpStatus: redirectResult.httpStatus,
@@ -604,6 +731,12 @@ Deno.serve(async (req) => {
       note: redirectResult.note,
     },
     companyVerification, jobPostingInspection, applicationDestination,
-    reputationResult, directoryMatch, evidenceReasons,
+    reputationResult: {
+      status: reputationResult.status,
+      provider: reputationResult.provider,
+      threats: reputationResult.threats,
+      note: reputationResult.note,
+    },
+    directoryMatch, evidenceReasons, evidenceSources,
   });
 });

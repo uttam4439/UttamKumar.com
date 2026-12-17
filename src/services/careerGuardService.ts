@@ -6,7 +6,7 @@ import type {
   ServerVerificationResponse,
 } from '../types/careerGuard';
 import { buildCareerGuardAssessment } from '../utils/careerGuardEngine';
-import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
+import { normalizeCanonicalUrl, validateExternalUrlSyntax } from '../utils/careerGuardUrl';
 import {
   getCachedQuery,
   getSupabaseStatus,
@@ -16,6 +16,8 @@ import {
 } from './supabaseClient';
 
 const inFlightVerifications = new Map<string, Promise<CareerGuardAssessmentReport>>();
+const recentVerifications = new Map<string, { report: CareerGuardAssessmentReport; expiresAt: number }>();
+const CLIENT_DEDUP_TTL_MS = 15_000;
 export const CAREER_GUARD_DRAFT_KEY = 'of_careerguard_draft';
 export const CAREER_GUARD_RECEIPT_KEY = 'of_careerguard_last_receipt';
 
@@ -57,6 +59,7 @@ export function getLastAssessmentReceipt(): SavedAssessmentReceipt | null {
 export function clearCareerGuardClientState(): void {
   invalidateQueryCache();
   inFlightVerifications.clear();
+  recentVerifications.clear();
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.removeItem(CAREER_GUARD_DRAFT_KEY);
@@ -102,18 +105,27 @@ export async function runCareerGuardVerification(
     return preliminaryReport;
   }
 
+  const canonicalUrl = syntaxCheck.parsed
+    ? normalizeCanonicalUrl(syntaxCheck.parsed)
+    : answers.submittedUrl.trim();
   const sanitized = sanitizeAnswersForTelemetry(answers);
   const requestSignature = JSON.stringify({
-    url: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
+    url: canonicalUrl,
     officialUrl: answers.officialWebsiteUrl?.trim() || '',
     companyName: answers.companyName?.trim() || '',
     jobTitle: answers.jobTitle?.trim() || '',
     sanitized,
   });
 
-  // Deduplicate identical concurrent submission clicks (skipped if custom fetchImpl injected in tests)
-  if (!options?.fetchImpl && inFlightVerifications.has(requestSignature)) {
-    return inFlightVerifications.get(requestSignature)!;
+  // Deduplicate identical concurrent or immediate repeat submissions cleanly
+  if (!options?.fetchImpl) {
+    if (inFlightVerifications.has(requestSignature)) {
+      return inFlightVerifications.get(requestSignature)!;
+    }
+    const recent = recentVerifications.get(requestSignature);
+    if (recent && Date.now() < recent.expiresAt) {
+      return recent.report;
+    }
   }
 
   const executeVerification = async (): Promise<CareerGuardAssessmentReport> => {
@@ -123,7 +135,7 @@ export async function runCareerGuardVerification(
     }
 
     const requestBody = {
-      submittedUrl: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
+      submittedUrl: canonicalUrl,
       officialUrl: answers.officialWebsiteUrl?.trim() || '',
       companyName: answers.companyName?.trim() || '',
       jobTitle: answers.jobTitle?.trim() || '',
@@ -177,9 +189,19 @@ export async function runCareerGuardVerification(
     return executeVerification();
   }
 
-  const promise = executeVerification().finally(() => {
-    inFlightVerifications.delete(requestSignature);
-  });
+  const promise = executeVerification()
+    .then((resultReport) => {
+      if (resultReport.serverVerified && typeof import.meta === 'undefined' ? true : !import.meta.env?.DEV) {
+        recentVerifications.set(requestSignature, {
+          report: resultReport,
+          expiresAt: Date.now() + CLIENT_DEDUP_TTL_MS,
+        });
+      }
+      return resultReport;
+    })
+    .finally(() => {
+      inFlightVerifications.delete(requestSignature);
+    });
   inFlightVerifications.set(requestSignature, promise);
   return promise;
 }

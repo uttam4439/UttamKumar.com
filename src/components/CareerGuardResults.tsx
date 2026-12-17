@@ -632,7 +632,50 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
         </section>
       </div>
 
-      {/* E. RECOMMENDED NEXT STEPS */}
+      {/* E. EVIDENCE SOURCES (Zero-Budget Transparency) & RECOMMENDED NEXT STEPS */}
+      <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
+          <h2 className="font-display text-base font-bold text-[#344B38]">
+            Evidence Sources (Zero-Cost Verification)
+          </h2>
+          <span className="font-mono text-[11px] text-[#585E53]">
+            Free open feeds &amp; native server checks only
+          </span>
+        </div>
+        <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          {report.evidenceSources.map((src) => {
+            const tone: CheckBadgeTone =
+              src.status === 'passed'
+                ? 'positive'
+                : src.status === 'failed'
+                ? 'critical'
+                : src.status === 'warning'
+                ? 'warning'
+                : 'unavailable';
+            const statusText =
+              src.status === 'passed'
+                ? 'Checked'
+                : src.status === 'failed'
+                ? 'Flagged'
+                : src.status === 'warning'
+                ? 'Notice'
+                : 'Unavailable';
+            return (
+              <li
+                key={src.id}
+                className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 p-3 flex flex-col justify-between gap-1.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-[#344B38]">{src.name}</span>
+                  <ResultTonePill label={statusText} tone={tone} />
+                </div>
+                <p className="text-[11px] text-[#585E53] leading-relaxed">{src.detail}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
         <h2 className="font-display text-base font-bold text-[#344B38] border-b border-[#DDE2CB] pb-3">
           Recommended Next Steps
