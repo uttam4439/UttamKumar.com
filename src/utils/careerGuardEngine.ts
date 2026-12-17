@@ -2,8 +2,9 @@ import type { Company } from '../types/company';
 import type {
   CareerGuardAnswers,
   CareerGuardAssessmentReport,
+  EvidenceVerdictCategory,
   QuestionnaireFinding,
-  RiskClassification,
+  RiskLevelLabel,
   ServerVerificationResponse,
   TechnicalCheckItem,
 } from '../types/careerGuard';
@@ -31,7 +32,6 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
   const findings: QuestionnaireFinding[] = [];
   const requestedDocs = answers.requestedDocuments ?? [];
 
-  // 1. Critical credentials (OTP, UPI PIN, Password, Card info)
   const criticalDocs = requestedDocs.filter((d) => CRITICAL_CREDENTIAL_OPTIONS.has(d));
   if (criticalDocs.length > 0) {
     findings.push({
@@ -44,7 +44,6 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
     });
   }
 
-  // 2. Payment and financial demands (with training-course nuance)
   const paymentType = answers.paymentRequested;
   const hasPaymentRequest = Boolean(paymentType && FEE_LABELS_REQUIRING_WARNING.has(paymentType));
   const trainingDemandedByRecruiter =
@@ -107,7 +106,6 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
     });
   }
 
-  // 3. Unverified recruiter identity & channels
   if (answers.contactChannel === 'Personal Gmail or Outlook address') {
     findings.push({
       id: 'personal_email_recruiter',
@@ -144,13 +142,12 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
       id: 'missing_on_official_site',
       category: 'unverified_recruiter',
       severity: 'medium',
-      title: 'Role or recruiter could not be verified on the company official website',
+      title: 'Role or recruiter could not be confirmed by candidate on official website',
       detail:
-        'When an opening is absent from the official careers page, confirm its authenticity through official company support before proceeding.',
+        'When an opening was not spotted manually, confirm through independent job-page verification below.',
     });
   }
 
-  // 4. Unusual recruitment process & pressure
   if (
     answers.recruitmentProcess === 'Direct selection without an interview' ||
     answers.recruitmentProcess === 'Only document submission'
@@ -203,7 +200,6 @@ export function evaluateQuestionnaireEvidence(answers: CareerGuardAnswers): Ques
     });
   }
 
-  // 5. Premature sensitive identity/banking collection
   const sensitiveDocs = requestedDocs.filter(
     (d) => d === 'Bank account details' || d === 'Government identity document'
   );
@@ -230,9 +226,6 @@ export function buildCareerGuardAssessment(
   serverResult?: ServerVerificationResponse | null,
   persistenceError?: string
 ): CareerGuardAssessmentReport {
-  const companyLabel = answers.companyName?.trim() || 'Unspecified Organization';
-  const opportunityType = answers.opportunityType?.trim() || 'Unspecified Opportunity';
-
   const urlAnalysis = analyzeOpportunityUrl(
     answers.submittedUrl,
     answers.officialWebsiteUrl,
@@ -240,10 +233,38 @@ export function buildCareerGuardAssessment(
     directoryCompanies
   );
 
+  // Use server-discovered directory match if local directory didn't have the final redirected domain
+  const effectiveDirectoryMatch =
+    !urlAnalysis.directoryMatch.matched && serverResult?.directoryMatch?.matched
+      ? {
+          matched: true,
+          companyId: serverResult.directoryMatch.companyId,
+          companyName: serverResult.directoryMatch.companyName,
+          careersUrl: serverResult.directoryMatch.careersUrl,
+          lastVerified: serverResult.directoryMatch.lastVerified,
+          matchBasis:
+            (serverResult.directoryMatch.matchBasis as
+              | 'official_domain'
+              | 'official_ats_portal'
+              | 'recognized_ats_tenant'
+              | undefined) ?? 'official_domain',
+          atsProvider: serverResult.directoryMatch.atsProvider,
+          note: serverResult.directoryMatch.note,
+        }
+      : urlAnalysis.directoryMatch;
+
+  const companyLabel =
+    answers.companyName?.trim() ||
+    serverResult?.companyVerification?.identifiedCompanyName ||
+    effectiveDirectoryMatch.companyName ||
+    'Unspecified Organization';
+  const opportunityType = answers.opportunityType?.trim() || 'Unspecified Opportunity';
+  const userJobTitle = answers.jobTitle?.trim() || undefined;
+
   const questionnaireFindings = evaluateQuestionnaireEvidence(answers);
   const technicalChecks: TechnicalCheckItem[] = [];
 
-  // 1. URL Syntax & SSRF Normalization Check
+  // 1. URL Syntax & SSRF Normalization
   if (!urlAnalysis.valid) {
     technicalChecks.push({
       id: 'url_syntax',
@@ -256,18 +277,37 @@ export function buildCareerGuardAssessment(
       id: 'url_syntax',
       label: 'URL Syntax & Protocol Safety',
       status: 'passed',
-      detail: `Valid ${urlAnalysis.scheme.replace(':', '').toUpperCase()} URL normalized to hostname "${urlAnalysis.normalizedHostname}" (registrable domain: "${urlAnalysis.registrableDomain}").`,
+      detail: `Valid ${urlAnalysis.scheme.replace(':', '').toUpperCase()} URL normalized to "${urlAnalysis.normalizedHostname}" (root domain: "${serverResult?.registrableDomain || urlAnalysis.registrableDomain}").`,
     });
   }
 
-  // 2. Lookalike / Homograph / Subdomain Impersonation
+  // 2. DNS Verification (Server-side)
+  if (urlAnalysis.valid) {
+    if (serverResult?.dnsResult) {
+      technicalChecks.push({
+        id: 'dns_check',
+        label: 'Domain DNS & Routing Verification',
+        status: serverResult.dnsResult.status,
+        detail: serverResult.dnsResult.note,
+      });
+    } else {
+      technicalChecks.push({
+        id: 'dns_check',
+        label: 'Domain DNS & Routing Verification',
+        status: 'unavailable',
+        detail: 'Live DNS resolution could not run because server verification was unavailable.',
+      });
+    }
+  }
+
+  // 3. Lookalike / Homograph / Subdomain Impersonation
   if (urlAnalysis.valid) {
     if (urlAnalysis.hasPunycode) {
       technicalChecks.push({
         id: 'punycode_check',
         label: 'Internationalized Domain (IDN) Spoofing',
         status: 'failed',
-        detail: `Hostname "${urlAnalysis.normalizedHostname}" contains Punycode (xn--) characters, which can disguise lookalike characters.`,
+        detail: `Hostname "${urlAnalysis.normalizedHostname}" contains Punycode (xn--) characters.`,
       });
     } else if (urlAnalysis.lookalikeTarget) {
       technicalChecks.push({
@@ -288,58 +328,63 @@ export function buildCareerGuardAssessment(
         id: 'lookalike_domain',
         label: 'Lookalike & Impersonation Detection',
         status: 'passed',
-        detail: `No obvious typosquatting, Punycode, or impersonating subdomain structure detected on "${urlAnalysis.registrableDomain}".`,
+        detail: `No typosquatting, Punycode, or impersonating subdomain structure detected on "${urlAnalysis.registrableDomain}".`,
       });
     }
   }
 
-  // 3. URL Shortener & Third-Party Forms + Unusual Query Params
+  // 4. Shorteners, Third-Party Forms, Query Params
   if (urlAnalysis.valid) {
-    if (urlAnalysis.isShortener) {
+    if (urlAnalysis.isShortener || serverResult?.redirectResult.shortenerDetected) {
       technicalChecks.push({
         id: 'url_shortener',
         label: 'URL Shortener Detection',
         status: 'warning',
-        detail: `Uses a URL shortener (${urlAnalysis.normalizedHostname}), which hides the true destination domain until resolved.`,
+        detail: `Uses a URL shortener (${urlAnalysis.normalizedHostname}), hiding the destination until resolved.`,
       });
     }
-
-    if (urlAnalysis.isThirdPartyForm) {
+    if (urlAnalysis.isThirdPartyForm || serverResult?.redirectResult.thirdPartyFormDetected) {
       technicalChecks.push({
         id: 'third_party_form',
         label: 'Third-Party Form Hosting',
         status: 'warning',
-        detail: `Points to a third-party form (${urlAnalysis.thirdPartyServiceName || urlAnalysis.normalizedHostname}) instead of a corporate ATS or official company portal.`,
+        detail: `Points to a third-party form (${urlAnalysis.thirdPartyServiceName || urlAnalysis.normalizedHostname}) rather than a corporate careers portal or ATS.`,
       });
     }
-
     if (urlAnalysis.hasUnusualParameters) {
       technicalChecks.push({
         id: 'unusual_params',
         label: 'Query Parameter Inspection',
         status: 'warning',
-        detail: 'URL contains unusual redirect, token, or payment-related query parameters that warrant extra caution.',
+        detail: 'URL contains unusual redirect, token, or payment-related query parameters.',
       });
     }
   }
 
-  // 4. Opportunity Finder Directory & User Official Website Comparison
+  // 5. Company Identity & Official Portal Verification
   if (urlAnalysis.valid) {
-    if (urlAnalysis.directoryMatch.matched) {
+    if (serverResult?.companyVerification) {
       technicalChecks.push({
         id: 'directory_match',
-        label: 'Opportunity Finder Directory Comparison',
+        label: 'Company Identity & Official Portal',
+        status: serverResult.companyVerification.status,
+        detail: serverResult.companyVerification.note,
+      });
+    } else if (effectiveDirectoryMatch.matched) {
+      technicalChecks.push({
+        id: 'directory_match',
+        label: 'Company Identity & Official Portal',
         status: 'passed',
-        detail: urlAnalysis.directoryMatch.note,
+        detail: effectiveDirectoryMatch.note,
       });
     } else {
       const isMismatchWithNamedCompany =
-        Boolean(urlAnalysis.directoryMatch.companyId) && !urlAnalysis.isThirdPartyForm;
+        Boolean(effectiveDirectoryMatch.companyId) && !urlAnalysis.isThirdPartyForm;
       technicalChecks.push({
         id: 'directory_match',
-        label: 'Opportunity Finder Directory Comparison',
+        label: 'Company Identity & Official Portal',
         status: isMismatchWithNamedCompany ? 'failed' : 'warning',
-        detail: urlAnalysis.directoryMatch.note,
+        detail: effectiveDirectoryMatch.note,
       });
     }
 
@@ -349,196 +394,330 @@ export function buildCareerGuardAssessment(
           id: 'official_site_compare',
           label: 'Provided Official Website Comparison',
           status: 'warning',
-          detail: 'The optional official company URL provided could not be parsed cleanly.',
+          detail: 'The optional official company URL entered could not be parsed cleanly.',
         });
       } else if (urlAnalysis.matchesUserOfficialUrl === false) {
         technicalChecks.push({
           id: 'official_site_compare',
           label: 'Provided Official Website Comparison',
           status: 'failed',
-          detail: `Submitted domain "${urlAnalysis.registrableDomain}" does not match the official website domain "${urlAnalysis.officialRegistrableDomain}" you entered.`,
+          detail: `Submitted domain "${urlAnalysis.registrableDomain}" does not match the official website domain "${urlAnalysis.officialRegistrableDomain}" you provided.`,
         });
       } else if (urlAnalysis.matchesUserOfficialUrl === true) {
         technicalChecks.push({
           id: 'official_site_compare',
           label: 'Provided Official Website Comparison',
           status: 'passed',
-          detail: `Submitted domain matches the official website domain "${urlAnalysis.officialRegistrableDomain}" you provided.`,
+          detail: `Submitted domain matches the official website domain "${urlAnalysis.officialRegistrableDomain}" you entered.`,
         });
       }
     }
   }
 
-  // 5. HTTPS Check (Never claim URL is safe solely because HTTPS exists)
+  // 6. HTTPS Connectivity
   if (urlAnalysis.valid) {
     const httpsActive = serverResult ? serverResult.httpsAvailable : urlAnalysis.scheme === 'https:';
     technicalChecks.push({
       id: 'https_check',
-      label: 'HTTPS Transport Check',
+      label: 'HTTPS & TLS Transport',
       status: httpsActive ? 'passed' : 'warning',
       detail: httpsActive
-        ? 'Uses HTTPS encryption (note: HTTPS alone only encrypts transport and does not prove an employer or offer is legitimate).'
-        : urlAnalysis.scheme === 'http:'
-        ? 'Uses unencrypted HTTP instead of HTTPS. Avoid submitting personal data on unencrypted pages.'
-        : 'Submitted URL uses HTTPS syntax, but live TLS/HTTPS reachability could not be verified.',
+        ? 'Uses HTTPS encryption (note: HTTPS encrypts transport; employer identity and job evidence are verified separately).'
+        : 'Uses unencrypted HTTP instead of HTTPS. Avoid submitting personal information.',
     });
   }
 
-  // 6. Server-Side Redirect Destination Inspection
+  // 7. Redirect Inspection
   if (serverResult?.serverVerified) {
     technicalChecks.push({
       id: 'redirect_check',
-      label: 'Server-Side Redirect Chain Inspection',
+      label: 'Server-Side Redirect & Reachability',
       status: serverResult.redirectResult.status,
       detail: serverResult.redirectResult.note,
     });
   } else {
     technicalChecks.push({
       id: 'redirect_check',
-      label: 'Server-Side Redirect Chain Inspection',
+      label: 'Server-Side Redirect & Reachability',
       status: 'unavailable',
-      detail:
-        'Live server-side redirect inspection unavailable (verification endpoint offline or not configured). Shorteners and redirects could not be expanded safely.',
+      detail: 'Live server-side redirect inspection unavailable (endpoint offline or timed out).',
     });
   }
 
-  // 7. Server-Side Known Malicious URL / Threat Intelligence Lookup
+  // 8. Actual Job Posting Inspection
+  const jobInsp = serverResult?.jobPostingInspection;
+  if (urlAnalysis.valid) {
+    if (jobInsp) {
+      technicalChecks.push({
+        id: 'official_posting_confirmation',
+        label: 'Job Posting Content & Status Verification',
+        status: jobInsp.status,
+        detail: jobInsp.note,
+      });
+    } else if (urlAnalysis.looksLikeGenericHomepagePath) {
+      technicalChecks.push({
+        id: 'official_posting_confirmation',
+        label: 'Job Posting Content & Status Verification',
+        status: 'warning',
+        detail: 'URL path appears to be a generic careers hub or company homepage rather than a specific job listing.',
+      });
+    } else {
+      technicalChecks.push({
+        id: 'official_posting_confirmation',
+        label: 'Job Posting Content & Status Verification',
+        status: 'unavailable',
+        detail: 'Live job-posting HTML inspection could not be performed offline.',
+      });
+    }
+  }
+
+  // 9. Application Destination Verification
+  const appDest = serverResult?.applicationDestination;
+  if (urlAnalysis.valid) {
+    if (appDest) {
+      technicalChecks.push({
+        id: 'application_destination',
+        label: 'Application Destination Verification',
+        status: appDest.status,
+        detail: appDest.note,
+      });
+    } else {
+      technicalChecks.push({
+        id: 'application_destination',
+        label: 'Application Destination Verification',
+        status: 'unavailable',
+        detail: 'Live application destination verification requires server-side inspection.',
+      });
+    }
+  }
+
+  // 10. Threat Intelligence Lookup (optional signal; never overrides positive evidence when unavailable)
   if (urlAnalysis.isTestMaliciousHost) {
     technicalChecks.push({
       id: 'reputation_check',
-      label: 'Threat Intelligence & Malicious URL Database',
+      label: 'Threat Intelligence Database',
       status: 'failed',
       detail: `Domain "${urlAnalysis.normalizedHostname}" matched a controlled safe-browsing security test indicator.`,
     });
   } else if (serverResult?.serverVerified) {
     technicalChecks.push({
       id: 'reputation_check',
-      label: 'Threat Intelligence & Malicious URL Database',
+      label: 'Threat Intelligence Database',
       status: serverResult.reputationResult.status,
       detail: serverResult.reputationResult.note,
     });
   } else {
     technicalChecks.push({
       id: 'reputation_check',
-      label: 'Threat Intelligence & Malicious URL Database',
+      label: 'Threat Intelligence Database',
       status: 'unavailable',
-      detail:
-        'Live threat-intelligence lookup unavailable (requires server-side API verification). Unknown URLs are never assumed safe.',
+      detail: 'Live threat-intelligence lookup unavailable offline.',
     });
   }
 
-  // 8. Independent Official Job Posting Confirmation
-  const officialPostingConfirmed =
-    answers.listedOnOfficialSite === 'Yes' && urlAnalysis.directoryMatch.matched
-      ? 'confirmed'
-      : answers.listedOnOfficialSite === 'No' || answers.listedOnOfficialSite === "I couldn't find it"
-      ? 'unconfirmed'
-      : 'unavailable';
-
-  technicalChecks.push({
-    id: 'official_posting_confirmation',
-    label: 'Official Opportunity Posting Verification',
-    status:
-      officialPostingConfirmed === 'confirmed'
-        ? 'passed'
-        : officialPostingConfirmed === 'unconfirmed'
-        ? 'warning'
-        : 'unavailable',
-    detail:
-      officialPostingConfirmed === 'confirmed'
-        ? `Domain matches our directory AND you confirmed finding this listing on ${companyLabel}'s official portal.`
-        : officialPostingConfirmed === 'unconfirmed'
-        ? 'This specific job or internship has not been confirmed on the company’s official careers website.'
-        : 'Specific job-posting verification against a live company ATS index is unavailable automatically—confirm on the employer portal directly.',
-  });
-
-  // Separate passed, failed/warning, and unavailable checks
   const passedChecks = technicalChecks.filter((c) => c.status === 'passed');
   const failedOrWarningChecks = technicalChecks.filter((c) => c.status === 'failed' || c.status === 'warning');
   const unavailableChecks = technicalChecks.filter((c) => c.status === 'unavailable');
 
-  // --- Transparent Multi-Signal Risk Classification ---
-  const highQuestionnaireCount = questionnaireFindings.filter((f) => f.severity === 'high').length;
-  const mediumQuestionnaireCount = questionnaireFindings.filter((f) => f.severity === 'medium').length;
+  // --- Cross-Check User Answers vs Independent Technical Evidence ---
+  const crossChecks: string[] = [];
+  if (answers.companyName?.trim()) {
+    if (serverResult?.companyVerification?.matchesUserCompany === true) {
+      crossChecks.push(
+        `Company cross-check passed: "${answers.companyName.trim()}" matches verified employer identity (${serverResult.companyVerification.identifiedCompanyName || companyLabel}).`
+      );
+    } else if (serverResult?.companyVerification?.matchesUserCompany === false) {
+      crossChecks.push(
+        `Company mismatch: you entered "${answers.companyName.trim()}", whereas the verified domain belongs to "${serverResult.companyVerification.matchedDirectoryCompanyName || serverResult.companyVerification.identifiedCompanyName}".`
+      );
+    } else if (effectiveDirectoryMatch.matched) {
+      crossChecks.push(`Company identity confirmed against official directory (${effectiveDirectoryMatch.companyName}).`);
+    } else {
+      crossChecks.push(`Company "${answers.companyName.trim()}" could not be independently matched to a curated corporate domain.`);
+    }
+  }
+
+  if (userJobTitle) {
+    if (jobInsp?.matchesUserJobTitle === true) {
+      crossChecks.push(`Job title cross-check passed: page lists "${jobInsp.jobTitle}".`);
+    } else if (jobInsp?.matchesUserJobTitle === false) {
+      crossChecks.push(`Job title mismatch: you entered "${userJobTitle}", whereas page shows "${jobInsp.jobTitle}".`);
+    } else {
+      crossChecks.push(`Submitted role "${userJobTitle}" could not be parsed from live HTML (page may be JavaScript-rendered or WAF-protected).`);
+    }
+  }
+
+  if (answers.paymentRequested === 'No payment requested') {
+    if (jobInsp && jobInsp.suspiciousContentSignals.length > 0) {
+      crossChecks.push('Payment contradiction: although no fee was reported in questions, payment/credential terms appeared on the inspected page.');
+    } else {
+      crossChecks.push('No payment demand reported in questionnaire or detected during page text inspection.');
+    }
+  }
+
+  // --- Evidence-Based 5-Category Verdict Classification ---
+  const highQ = questionnaireFindings.filter((f) => f.severity === 'high').length;
+  const mediumQ = questionnaireFindings.filter((f) => f.severity === 'medium').length;
   const hasFailedTech = technicalChecks.some((c) => c.status === 'failed');
   const hasMaliciousOrImpersonation =
     urlAnalysis.isTestMaliciousHost ||
     urlAnalysis.hasPunycode ||
     Boolean(urlAnalysis.lookalikeTarget) ||
     serverResult?.reputationResult.status === 'failed' ||
-    serverResult?.redirectResult.status === 'failed';
-  const hasDomainMismatchWithKnownCompany =
-    Boolean(urlAnalysis.directoryMatch.companyId && !urlAnalysis.directoryMatch.matched) ||
+    serverResult?.redirectResult.status === 'failed' ||
+    serverResult?.dnsResult?.status === 'failed' ||
+    Boolean(jobInsp?.suspiciousContentSignals.length);
+
+  const hasCompanyMismatch =
+    serverResult?.companyVerification?.matchesUserCompany === false ||
+    Boolean(effectiveDirectoryMatch.companyId && !effectiveDirectoryMatch.matched) ||
     urlAnalysis.matchesUserOfficialUrl === false;
-  const hasCriticalCredentialDemand = questionnaireFindings.some((f) => f.id === 'critical_credentials');
-  const hasScamPaymentDemand = questionnaireFindings.some(
+
+  const hasCriticalCreds = questionnaireFindings.some((f) => f.id === 'critical_credentials');
+  const hasScamPayment = questionnaireFindings.some(
     (f) => f.id === 'upfront_payment_demand' || f.id === 'paid_training_job_promise' || f.id === 'personal_payment_channel'
   );
 
-  let classification: RiskClassification = 'Caution – Needs Verification';
+  const companyVerified = Boolean(
+    effectiveDirectoryMatch.matched ||
+      serverResult?.companyVerification?.status === 'passed' ||
+      urlAnalysis.matchesUserOfficialUrl === true
+  );
+  const dnsPassed = serverResult ? serverResult.dnsResult?.status === 'passed' : false;
+  const httpsPassed = serverResult ? serverResult.httpsAvailable : urlAnalysis.scheme === 'https:';
+  const isHomepageOrGeneric = Boolean(
+    jobInsp?.isHomepageOrGenericPortal ?? (urlAnalysis.looksLikeGenericHomepagePath && !jobInsp?.isActualJobPosting)
+  );
+  const isExpiredOrRemoved = jobInsp?.postingLifecycle === 'expired' || jobInsp?.postingLifecycle === 'removed';
+  const appDestClean = appDest
+    ? appDest.status === 'passed' && !appDest.unexpectedExternalRedirect
+    : false;
+  const redirectUnexpected = Boolean(appDest?.unexpectedExternalRedirect);
+
+  // Exclude manual "I couldn't find it" caution if backend independently confirmed actual active job listing on official domain
+  const effectiveMediumWarnings = questionnaireFindings.filter((f) => {
+    if (f.severity !== 'medium') return false;
+    if (f.id === 'missing_on_official_site' && jobInsp?.isActualJobPosting && companyVerified) return false;
+    return true;
+  }).length;
+
+  let classification: EvidenceVerdictCategory = 'NEEDS CAUTION';
+  let riskLevelLabel: RiskLevelLabel = 'Medium';
 
   if (
     hasMaliciousOrImpersonation ||
-    hasCriticalCredentialDemand ||
-    (hasScamPaymentDemand && (highQuestionnaireCount >= 1 || mediumQuestionnaireCount >= 1 || hasDomainMismatchWithKnownCompany || !urlAnalysis.directoryMatch.matched)) ||
-    highQuestionnaireCount >= 2 ||
-    (hasFailedTech && (highQuestionnaireCount >= 1 || mediumQuestionnaireCount >= 1))
+    hasCriticalCreds ||
+    (hasScamPayment && (highQ >= 1 || mediumQ >= 1 || hasCompanyMismatch || !companyVerified)) ||
+    highQ >= 2 ||
+    (hasFailedTech && (companyVerified === false || highQ >= 1 || mediumQ >= 1 || hasCompanyMismatch))
   ) {
-    classification = 'High Risk – Suspicious Activity';
+    classification = 'HIGH RISK';
+    riskLevelLabel = 'High';
   } else if (
-    urlAnalysis.valid &&
-    urlAnalysis.scheme === 'https:' &&
-    urlAnalysis.directoryMatch.matched &&
-    answers.listedOnOfficialSite === 'Yes' &&
-    answers.emailDomainMatchesOfficial !== 'No' &&
-    !urlAnalysis.isShortener &&
-    !urlAnalysis.isThirdPartyForm &&
-    !hasFailedTech &&
-    highQuestionnaireCount === 0 &&
-    mediumQuestionnaireCount === 0 &&
-    serverResult?.serverVerified &&
-    serverResult.reputationResult.status === 'passed' &&
-    serverResult.redirectResult.status === 'passed'
+    !urlAnalysis.valid ||
+    (!serverResult?.serverVerified && highQ === 0 && !urlAnalysis.isThirdPartyForm && !urlAnalysis.isShortener)
   ) {
-    classification = 'Lower Risk – Verified Source';
+    classification = 'UNABLE TO VERIFY';
+    riskLevelLabel = 'Inconclusive';
+  } else if (
+    serverResult?.serverVerified &&
+    serverResult.dnsResult?.resolved === false &&
+    !companyVerified
+  ) {
+    classification = 'UNABLE TO VERIFY';
+    riskLevelLabel = 'Inconclusive';
+  } else if (
+    serverResult?.serverVerified &&
+    companyVerified &&
+    dnsPassed &&
+    httpsPassed &&
+    jobInsp?.isActualJobPosting &&
+    appDestClean &&
+    !redirectUnexpected &&
+    highQ === 0 &&
+    effectiveMediumWarnings === 0 &&
+    !hasFailedTech &&
+    jobInsp.matchesUserJobTitle !== false &&
+    answers.emailDomainMatchesOfficial !== 'No' &&
+    answers.listedOnOfficialSite !== 'No'
+  ) {
+    classification = 'LEGITIMATE OPPORTUNITY';
+    riskLevelLabel = 'Low';
+  } else if (
+    serverResult?.serverVerified &&
+    companyVerified &&
+    dnsPassed &&
+    httpsPassed &&
+    !isHomepageOrGeneric &&
+    !isExpiredOrRemoved &&
+    !redirectUnexpected &&
+    highQ === 0 &&
+    effectiveMediumWarnings === 0 &&
+    !hasFailedTech &&
+    jobInsp?.matchesUserJobTitle !== false &&
+    answers.emailDomainMatchesOfficial !== 'No' &&
+    answers.listedOnOfficialSite !== 'No' &&
+    urlAnalysis.looksLikeJobDetailPath &&
+    (Boolean(serverResult.redirectResult.wafProtected) || jobInsp?.postingLifecycle === 'unconfirmed')
+  ) {
+    classification = 'LIKELY LEGITIMATE';
+    riskLevelLabel = 'Low';
+  } else {
+    classification = 'NEEDS CAUTION';
+    riskLevelLabel = 'Medium';
   }
 
-  // Construct clear human-readable reasons
+  // Group reasons for clear Evidence breakdown UI
+  const positiveReasons = passedChecks.map((c) => c.detail);
+  const criticalReasons: string[] = [
+    ...questionnaireFindings.filter((f) => f.severity === 'high').map((f) => f.title),
+    ...technicalChecks.filter((c) => c.status === 'failed').map((c) => c.detail),
+    ...(jobInsp?.suspiciousContentSignals ?? []),
+  ];
+  const warningReasons: string[] = [
+    ...questionnaireFindings.filter((f) => f.severity === 'medium').map((f) => f.title),
+    ...technicalChecks.filter((c) => c.status === 'warning').map((c) => c.detail),
+  ];
+  const unverifiedReasons: string[] = unavailableChecks.map((c) => c.detail);
+
   const reasons: string[] = [];
-  for (const f of questionnaireFindings) {
-    reasons.push(f.title + '.');
-  }
-  for (const c of failedOrWarningChecks) {
-    reasons.push(c.detail);
-  }
-  if (classification === 'Caution – Needs Verification' && unavailableChecks.length > 0) {
+  if (classification === 'LEGITIMATE OPPORTUNITY') {
     reasons.push(
-      'One or more live server checks (redirect expansion or threat-intelligence lookup) could not be completed, so the source cannot be verified as Lower Risk.'
+      `Company identity (${effectiveDirectoryMatch.companyName || companyLabel}), active job listing${jobInsp?.jobTitle ? ` ("${jobInsp.jobTitle}")` : ''}, DNS, HTTPS, and application destination all verified cleanly.`
     );
-  }
-  if (classification === 'Lower Risk – Verified Source' && reasons.length === 0) {
+  } else if (classification === 'LIKELY LEGITIMATE') {
     reasons.push(
-      `The submitted domain matches ${urlAnalysis.directoryMatch.companyName || companyLabel} in Opportunity Finder's verified directory, passed live server redirect and reputation checks, and showed no suspicious questionnaire warning signs.`
+      `Verified official employer domain/ATS (${effectiveDirectoryMatch.companyName || companyLabel}), DNS, and HTTPS transport with no warning signs; some job-page HTML details could not be parsed automatically.`
     );
+  } else {
+    reasons.push(...criticalReasons, ...warningReasons);
+    if (reasons.length === 0 && unverifiedReasons.length > 0) {
+      reasons.push(...unverifiedReasons);
+    }
   }
 
-  // Tailored & actionable next steps
   const recommendations: string[] = [
-    'Never pay registration fees, security deposits, onboarding charges, or training fees tied to job placement without independent official verification.',
-    'Contact the employer directly using official email addresses or career pages found on their verified corporate website—not phone numbers or links sent in unsolicited messages.',
-    'Never share OTPs, UPI PINs, passwords, or bank/card credentials with any recruiter or form.',
-    'Confirm the specific job opening exists on the official company career portal before submitting resumes or identity documents.',
+    'Never pay registration fees, security deposits, onboarding charges, or training fees tied to job placement.',
+    'Confirm official recruiter communications come from verified company email domains rather than personal webmail or chat apps.',
+    'Never share OTPs, UPI PINs, passwords, or bank/card credentials during an application process.',
   ];
 
-  if (classification === 'High Risk – Suspicious Activity') {
+  if (isHomepageOrGeneric) {
+    recommendations.unshift(
+      'Paste the direct URL of the specific job opening rather than a company homepage so CareerGuard can verify the job listing itself.'
+    );
+  } else if (isExpiredOrRemoved) {
+    recommendations.unshift(
+      'This listing appears expired or removed. Check the employer’s active careers portal directly before continuing.'
+    );
+  } else if (classification === 'HIGH RISK') {
     recommendations.push(
-      'If you have already shared financial details or transferred money, contact your bank immediately and report cyber financial fraud via cybercrime.gov.in (Helpline 1930 in India) or your national cybercrime portal.'
+      'If you have already shared financial details or transferred money, contact your bank immediately and report cyber fraud via cybercrime.gov.in (Helpline 1930 in India) or your national cybercrime portal.'
     );
   }
 
-  let assessmentStatus = serverResult?.assessmentStatus;
   let scanStatus = serverResult?.scanStatus;
-
+  let assessmentStatus = serverResult?.assessmentStatus;
   if (!serverResult || !serverResult.serverVerified) {
     scanStatus = urlAnalysis.valid ? 'inconclusive' : 'failed';
     assessmentStatus = urlAnalysis.valid ? 'inconclusive' : 'failed';
@@ -553,34 +732,57 @@ export function buildCareerGuardAssessment(
     assessedAt: serverResult?.createdAt?.slice(0, 10) || new Date().toISOString().slice(0, 10),
     scannedAt: serverResult?.scannedAt,
     persistenceError,
-    classification:
-      serverResult?.serverRiskLevel && classification === 'Lower Risk – Verified Source' && serverResult.scanStatus !== 'completed'
-        ? serverResult.serverRiskLevel
-        : classification,
-    companyName: companyLabel,
+    classification,
+    riskLevelLabel,
+    companyName: effectiveDirectoryMatch.companyName || companyLabel,
+    verifiedJobTitle: jobInsp?.jobTitle,
+    userSubmittedJobTitle: userJobTitle,
+    jobLocation: jobInsp?.location,
+    employmentType: jobInsp?.employmentType,
+    postingLifecycle: jobInsp?.postingLifecycle,
     opportunityType,
     submittedUrl: urlAnalysis.valid ? urlAnalysis.submittedUrl : answers.submittedUrl.trim(),
     normalizedHostname: urlAnalysis.normalizedHostname,
-    registrableDomain: urlAnalysis.registrableDomain,
+    registrableDomain: serverResult?.registrableDomain || urlAnalysis.registrableDomain,
     finalDestinationUrl: serverResult?.finalUrl,
+    finalApplicationUrl: appDest?.applyButtonUrl || appDest?.finalUrl || serverResult?.finalUrl,
+    atsProvider: appDest?.atsName || effectiveDirectoryMatch.atsProvider || urlAnalysis.recognizedAtsName,
+    cachedDomainHit: serverResult?.cachedDomainHit,
     questionnaireFindings,
     technicalChecks,
     passedChecks,
     failedOrWarningChecks,
     unavailableChecks,
+    evidenceSummary: {
+      positive: positiveReasons,
+      warnings: warningReasons,
+      critical: criticalReasons,
+      unverified: unverifiedReasons,
+      crossChecks,
+    },
     reasons,
     recommendations,
     verificationTiers: {
-      directoryMatched: urlAnalysis.directoryMatch.matched,
-      officialOpportunityConfirmed: officialPostingConfirmed,
-      urlReputationChecked: urlAnalysis.isTestMaliciousHost || serverResult?.reputationResult.status === 'failed'
-        ? 'flagged'
-        : serverResult?.serverVerified && serverResult.reputationResult.status === 'passed'
-        ? 'checked_clean'
-        : 'unavailable',
+      directoryMatched: effectiveDirectoryMatch.matched,
+      dnsVerified: dnsPassed,
+      companyVerified,
+      jobPostingVerified: Boolean(jobInsp?.isActualJobPosting),
+      applicationDestinationVerified: appDestClean,
+      officialOpportunityConfirmed:
+        jobInsp?.isActualJobPosting && companyVerified
+          ? 'confirmed'
+          : isHomepageOrGeneric || isExpiredOrRemoved || answers.listedOnOfficialSite === 'No'
+          ? 'unconfirmed'
+          : 'unavailable',
+      urlReputationChecked:
+        urlAnalysis.isTestMaliciousHost || serverResult?.reputationResult.status === 'failed'
+          ? 'flagged'
+          : serverResult?.serverVerified && serverResult.reputationResult.status === 'passed'
+          ? 'checked_clean'
+          : 'unavailable',
       questionnaireEvidenceCount: questionnaireFindings.length,
     },
-    directoryMatch: urlAnalysis.directoryMatch,
+    directoryMatch: effectiveDirectoryMatch,
     serverVerified: Boolean(serverResult?.serverVerified),
   };
 }

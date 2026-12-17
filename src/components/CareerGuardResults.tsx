@@ -48,50 +48,69 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
   }
 
   const urlSyntax = byId.get('url_syntax');
-  const redirectCheck = byId.get('redirect_check');
+  const dnsCheck = byId.get('dns_check');
   const httpsCheck = byId.get('https_check');
+  const redirectCheck = byId.get('redirect_check');
   const lookalikeCheck = byId.get('lookalike_domain');
   const punycodeCheck = byId.get('punycode_check');
   const subdomainCheck = byId.get('suspicious_subdomain');
   const directoryCheck = byId.get('directory_match');
   const officialSiteCheck = byId.get('official_site_compare');
   const postingCheck = byId.get('official_posting_confirmation');
+  const appDestCheck = byId.get('application_destination');
   const reputationCheck = byId.get('reputation_check');
   const shortenerCheck = byId.get('url_shortener');
   const thirdPartyCheck = byId.get('third_party_form');
   const unusualParamsCheck = byId.get('unusual_params');
 
-  // 1. URL format
   const urlFormatRow: StructuredCheckRow = {
     id: 'url-format',
-    check: 'URL format',
+    check: 'URL format & SSRF safety',
     resultLabel: urlSyntax?.status === 'passed' ? 'Valid' : 'Warning',
     tone: urlSyntax?.status === 'passed' ? 'positive' : 'critical',
-    explanation:
-      urlSyntax?.detail || 'Submitted web address syntax could not be validated cleanly.',
+    explanation: urlSyntax?.detail || 'Submitted URL syntax could not be validated cleanly.',
   };
 
-  // 2. Website availability
-  let availLabel = 'Unavailable';
-  let availTone: CheckBadgeTone = 'unavailable';
-  if (redirectCheck?.status === 'passed') {
-    availLabel = 'Reachable';
-    availTone = 'positive';
-  } else if (redirectCheck?.status === 'failed' || redirectCheck?.status === 'warning') {
-    availLabel = 'Unreachable';
-    availTone = redirectCheck.status === 'failed' ? 'critical' : 'warning';
-  }
+  const dnsRow: StructuredCheckRow = {
+    id: 'dns-verification',
+    check: 'DNS & server routing',
+    resultLabel:
+      dnsCheck?.status === 'passed'
+        ? 'Resolved'
+        : dnsCheck?.status === 'failed'
+        ? 'Blocked'
+        : 'Unavailable',
+    tone:
+      dnsCheck?.status === 'passed'
+        ? 'positive'
+        : dnsCheck?.status === 'failed'
+        ? 'critical'
+        : 'unavailable',
+    explanation: dnsCheck?.detail || 'Live DNS resolution could not be completed.',
+  };
+
   const websiteAvailRow: StructuredCheckRow = {
     id: 'website-availability',
-    check: 'Website availability',
-    resultLabel: availLabel,
-    tone: availTone,
-    explanation:
-      redirectCheck?.detail ||
-      'Live reachability check could not be completed—availability remains unverified.',
+    check: 'HTTPS & redirect inspection',
+    resultLabel:
+      redirectCheck?.status === 'passed' && httpsCheck?.status === 'passed'
+        ? 'Verified'
+        : redirectCheck?.status === 'failed'
+        ? 'Blocked'
+        : redirectCheck?.status === 'warning' || httpsCheck?.status === 'warning'
+        ? 'Caution'
+        : 'Unavailable',
+    tone:
+      redirectCheck?.status === 'passed' && httpsCheck?.status === 'passed'
+        ? 'positive'
+        : redirectCheck?.status === 'failed'
+        ? 'critical'
+        : redirectCheck?.status === 'warning' || httpsCheck?.status === 'warning'
+        ? 'warning'
+        : 'unavailable',
+    explanation: [httpsCheck?.detail, redirectCheck?.detail].filter(Boolean).join(' ') || 'Live HTTP inspection unavailable.',
   };
 
-  // 3. Domain identity
   const hasDomainFailure =
     punycodeCheck?.status === 'failed' ||
     lookalikeCheck?.status === 'failed' ||
@@ -100,11 +119,10 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
   const hasDomainMatch =
     directoryCheck?.status === 'passed' || officialSiteCheck?.status === 'passed';
 
-  let domainLabel = 'Unknown';
+  let domainLabel = 'Unconfirmed';
   let domainTone: CheckBadgeTone = 'warning';
   let domainExplanation =
-    directoryCheck?.detail ||
-    'Submitted domain did not match a known corporate careers portal in our directory.';
+    directoryCheck?.detail || 'Submitted domain did not match a verified employer record.';
 
   if (hasDomainFailure) {
     domainLabel = 'Mismatch';
@@ -120,46 +138,61 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
     domainTone = 'positive';
     domainExplanation =
       (directoryCheck?.status === 'passed' ? directoryCheck.detail : officialSiteCheck?.detail) ||
-      'Domain matched official employer records.';
-  } else if (subdomainCheck?.status === 'warning') {
-    domainLabel = 'Unknown';
-    domainTone = 'warning';
-    domainExplanation = subdomainCheck.detail;
+      'Domain matched verified employer records.';
   }
 
-  const domainIdentityRow: StructuredCheckRow = {
-    id: 'domain-identity',
-    check: 'Domain identity',
+  const companyRow: StructuredCheckRow = {
+    id: 'company-identity',
+    check: 'Company identity & official portal',
     resultLabel: domainLabel,
     tone: domainTone,
     explanation: domainExplanation,
   };
 
-  // 4. HTTPS security
-  const httpsSecure = httpsCheck?.status === 'passed';
-  const httpsRow: StructuredCheckRow = {
-    id: 'https-security',
-    check: 'HTTPS security',
-    resultLabel: httpsSecure ? 'Secure' : 'Not detected',
-    tone: httpsSecure ? 'positive' : 'warning',
-    explanation: httpsSecure
-      ? 'Connection uses HTTPS encryption (HTTPS protects data in transit, though scam sites can also use HTTPS).'
-      : httpsCheck?.detail || 'HTTPS encryption was not detected on this address.',
+  const jobPostingRow: StructuredCheckRow = {
+    id: 'job-posting-inspection',
+    check: 'Job posting content & status',
+    resultLabel:
+      postingCheck?.status === 'passed'
+        ? 'Verified Listing'
+        : postingCheck?.status === 'warning'
+        ? 'Needs Attention'
+        : postingCheck?.status === 'failed'
+        ? 'Flagged'
+        : 'Unparsed',
+    tone:
+      postingCheck?.status === 'passed'
+        ? 'positive'
+        : postingCheck?.status === 'failed'
+        ? 'critical'
+        : postingCheck?.status === 'warning'
+        ? 'warning'
+        : 'unavailable',
+    explanation: postingCheck?.detail || 'Job posting details could not be automatically parsed.',
   };
 
-  // 5. Official company connection
-  const companyConfirmed = postingCheck?.status === 'passed';
-  const officialConnectionRow: StructuredCheckRow = {
-    id: 'official-company-connection',
-    check: 'Official company connection',
-    resultLabel: companyConfirmed ? 'Confirmed' : 'Not confirmed',
-    tone: companyConfirmed ? 'positive' : 'warning',
-    explanation:
-      postingCheck?.detail ||
-      'We could not independently confirm that this specific opening is published on the employer’s official careers page.',
+  const appDestRow: StructuredCheckRow = {
+    id: 'application-destination',
+    check: 'Application destination',
+    resultLabel:
+      appDestCheck?.status === 'passed'
+        ? 'Consistent'
+        : appDestCheck?.status === 'failed'
+        ? 'Suspicious Redirect'
+        : appDestCheck?.status === 'warning'
+        ? 'External / Caution'
+        : 'Unavailable',
+    tone:
+      appDestCheck?.status === 'passed'
+        ? 'positive'
+        : appDestCheck?.status === 'failed'
+        ? 'critical'
+        : appDestCheck?.status === 'warning'
+        ? 'warning'
+        : 'unavailable',
+    explanation: appDestCheck?.detail || 'Final application destination requires manual confirmation.',
   };
 
-  // 6. Suspicious URL indicators
   const indicatorIssues = [
     reputationCheck,
     shortenerCheck,
@@ -170,18 +203,18 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
     subdomainCheck,
   ].filter((c): c is TechnicalCheckItem => Boolean(c && (c.status === 'failed' || c.status === 'warning')));
 
-  let indicatorsLabel = 'Unavailable';
+  let indicatorsLabel = 'Unchecked (Optional)';
   let indicatorsTone: CheckBadgeTone = 'unavailable';
   let indicatorsExplanation =
     reputationCheck?.detail ||
-    'No obvious lookalike pattern was found locally, though live threat-intelligence checks were unavailable.';
+    'No lookalike pattern detected; external threat-intelligence API was unavailable.';
 
   if (indicatorIssues.length > 0) {
     indicatorsLabel = 'Detected';
     indicatorsTone = indicatorIssues.some((i) => i.status === 'failed') ? 'critical' : 'warning';
     indicatorsExplanation = indicatorIssues.map((i) => i.detail).join(' ');
   } else if (reputationCheck?.status === 'passed') {
-    indicatorsLabel = 'Not detected';
+    indicatorsLabel = 'Clean';
     indicatorsTone = 'positive';
     indicatorsExplanation =
       'No URL shorteners, lookalike tricks, unusual redirect tokens, or known threat flags were detected.';
@@ -189,7 +222,7 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
 
   const suspiciousIndicatorsRow: StructuredCheckRow = {
     id: 'suspicious-url-indicators',
-    check: 'Suspicious URL indicators',
+    check: 'URL spoofing & threat reputation',
     resultLabel: indicatorsLabel,
     tone: indicatorsTone,
     explanation: indicatorsExplanation,
@@ -197,10 +230,11 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
 
   return [
     urlFormatRow,
+    dnsRow,
     websiteAvailRow,
-    domainIdentityRow,
-    httpsRow,
-    officialConnectionRow,
+    companyRow,
+    jobPostingRow,
+    appDestRow,
     suspiciousIndicatorsRow,
   ];
 }
@@ -246,58 +280,70 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const hasMediumWarnings =
-    report.questionnaireFindings.some((f) => f.severity === 'medium') ||
-    report.technicalChecks.some((c) => c.status === 'warning');
-
-  // Determine exact main verdict & plain-English Risk Level
   const verdict = useMemo(() => {
-    if (report.classification === 'Lower Risk – Verified Source') {
-      return {
-        statusTitle: 'Verified source',
-        riskLevel: 'Low',
-        accentBar: 'border-l-[#344B38]',
-        badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F]',
-        text: 'text-[#2F6B3F]',
-        Icon: ShieldCheck,
-        summary:
-          'The URL matches a verified employer domain through available checks and no scam indicators appeared in your answers. Remember: automated domain checks cannot prove a job offer is 100% genuine—confirm the role directly on the company portal.',
-      };
+    switch (report.classification) {
+      case 'LEGITIMATE OPPORTUNITY':
+        return {
+          statusTitle: 'LEGITIMATE OPPORTUNITY',
+          riskLevel: 'Low',
+          accentBar: 'border-l-[#344B38]',
+          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F]',
+          text: 'text-[#2F6B3F]',
+          Icon: ShieldCheck,
+          summary: `Independent checks verified ${report.companyName}’s official portal${report.verifiedJobTitle ? `, the active job listing ("${report.verifiedJobTitle}")` : ', active job listing details'}, DNS/HTTPS security, and a consistent application destination—with zero warning indicators.`,
+        };
+      case 'LIKELY LEGITIMATE':
+        return {
+          statusTitle: 'LIKELY LEGITIMATE',
+          riskLevel: 'Low',
+          accentBar: 'border-l-[#567254]',
+          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F]',
+          text: 'text-[#344B38]',
+          Icon: ShieldCheck,
+          summary: `Verified ${report.companyName}’s official domain${report.atsProvider ? ` (${report.atsProvider})` : ''}, DNS routing, and HTTPS connectivity with no suspicious signs. Some automated HTML job details could not be parsed due to firewall or client rendering.`,
+        };
+      case 'HIGH RISK':
+        return {
+          statusTitle: 'HIGH RISK',
+          riskLevel: 'High',
+          accentBar: 'border-l-[#99342C]',
+          badge: 'border-[#E2A29C] bg-[#FCEAE8] text-[#99342C]',
+          text: 'text-[#99342C]',
+          Icon: ShieldAlert,
+          summary:
+            'Strong warning indicators were detected across domain spoofing, reputation flags, upfront fee requests, or sensitive credential demands. Do not share OTPs, banking details, or transfer money.',
+        };
+      case 'UNABLE TO VERIFY':
+        return {
+          statusTitle: 'UNABLE TO VERIFY',
+          riskLevel: 'Inconclusive',
+          accentBar: 'border-l-[#585E53]',
+          badge: 'border-[#C9D0B6] bg-[#EEF1DF] text-[#344B38]',
+          text: 'text-[#344B38]',
+          Icon: HelpCircle,
+          summary:
+            'Critical technical checks could not reach the submitted destination or resolve public DNS records. Do not assume an unreachable or unverified link is safe.',
+        };
+      case 'NEEDS CAUTION':
+      default:
+        return {
+          statusTitle: 'NEEDS CAUTION',
+          riskLevel: report.riskLevelLabel || 'Medium',
+          accentBar: 'border-l-[#8A5A14]',
+          badge: 'border-[#D6B265] bg-[#FBF5E6] text-[#8A5A14]',
+          text: 'text-[#8A5A14]',
+          Icon: AlertTriangle,
+          summary:
+            report.postingLifecycle === 'expired' || report.postingLifecycle === 'removed'
+              ? 'This job posting appears expired or removed, so it should not be relied upon without checking active openings directly on the employer’s careers portal.'
+              : 'Important details remain unconfirmed—such as a generic company homepage instead of a specific job listing, an external redirect, or an unverified domain.',
+        };
     }
-
-    if (report.classification === 'High Risk – Suspicious Activity') {
-      return {
-        statusTitle: 'Suspicious source',
-        riskLevel: 'High',
-        accentBar: 'border-l-[#99342C]',
-        badge: 'border-[#E2A29C] bg-[#FCEAE8] text-[#99342C]',
-        text: 'text-[#99342C]',
-        Icon: ShieldAlert,
-        summary:
-          'One or more significant warning signs were detected across your recruitment answers or URL inspection. Pause before replying, sharing sensitive documents, or transferring any money.',
-      };
-    }
-
-    const isStrictlyInconclusive =
-      !hasMediumWarnings && report.unavailableChecks.length > 0 && report.scanStatus !== 'completed';
-
-    return {
-      statusTitle: 'Unable to verify',
-      riskLevel: isStrictlyInconclusive ? 'Inconclusive' : 'Medium',
-      accentBar: 'border-l-[#8A5A14]',
-      badge: 'border-[#D6B265] bg-[#FBF5E6] text-[#8A5A14]',
-      text: 'text-[#8A5A14]',
-      Icon: AlertTriangle,
-      summary: isStrictlyInconclusive
-        ? 'Live server checks were unavailable or timed out, and there is not enough verified evidence to confirm whether this source is safe or risky. Do not assume an unverified URL is legitimate.'
-        : 'Important details remain unconfirmed or rely on an unverified channel (such as a third-party form, personal email, or unconfirmed careers listing). Verify independently before applying.',
-    };
-  }, [report.classification, report.unavailableChecks.length, report.scanStatus, hasMediumWarnings]);
+  }, [report]);
 
   const VerdictIcon = verdict.Icon;
   const checkedRows = useMemo(() => buildWhatWeCheckedRows(report), [report]);
 
-  // Categorize "Why this result?" into clearly separated human-readable groups
   const criticalRedFlags = [
     ...report.questionnaireFindings
       .filter((f) => f.severity === 'high')
@@ -316,34 +362,38 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       .map((c) => ({ id: c.id, title: c.label, detail: c.detail })),
   ];
 
-  const positiveSignals = [
-    ...report.technicalChecks
-      .filter((c) => c.status === 'passed')
-      .map((c) => ({ id: c.id, title: c.label, detail: c.detail })),
-    ...report.questionnaireFindings
-      .filter((f) => f.severity === 'info')
-      .map((f) => ({ id: f.id, title: f.title, detail: f.detail })),
-  ];
+  const positiveSignals = report.passedChecks.map((c) => ({
+    id: c.id,
+    title: c.label,
+    detail: c.detail,
+  }));
 
-  const unverifiedItems = report.technicalChecks
-    .filter((c) => c.status === 'unavailable')
-    .map((c) => ({ id: c.id, title: c.label, detail: c.detail }));
+  const unverifiedItems = report.unavailableChecks.map((c) => ({
+    id: c.id,
+    title: c.label,
+    detail: c.detail,
+  }));
 
   const canSafelyLinkSubmittedUrl =
-    isValidHttpUrl(report.submittedUrl) && report.classification !== 'High Risk – Suspicious Activity';
+    isValidHttpUrl(report.submittedUrl) &&
+    (report.classification === 'LEGITIMATE OPPORTUNITY' ||
+      report.classification === 'LIKELY LEGITIMATE' ||
+      (report.classification === 'NEEDS CAUTION' && criticalRedFlags.length === 0));
 
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (reportSubmitting) return;
     setReportSubmitting(true);
     setReportFeedback(null);
+
     const res = await submitCareerGuardReport({
       assessmentId: report.assessmentId,
       accessToken: report.accessToken,
       reportCategory,
       description: reportNote,
-      evidenceReference: report.registrableDomain || report.submittedUrl,
+      evidenceReference: report.submittedUrl,
     });
+
     setReportSubmitting(false);
     setReportFeedback({ ok: res.success, text: res.message });
     if (res.success) {
@@ -375,7 +425,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   Risk Level: {verdict.riskLevel}
                 </span>
                 <span className="inline-flex items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-0.5 font-mono text-[11px] text-[#344B38]">
-                  {report.passedChecks.length} verified • {criticalRedFlags.length + warningSigns.length} warning{criticalRedFlags.length + warningSigns.length === 1 ? '' : 's'}
+                  {report.passedChecks.length} verified • {criticalRedFlags.length + warningSigns.length} warning{criticalRedFlags.length + warningSigns.length === 1 ? '' : 's'} • {unverifiedItems.length} unverified
                 </span>
               </div>
 
@@ -405,11 +455,11 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           </button>
         </div>
 
-        {/* Summary Context Pills */}
+        {/* Evidence Context Summary */}
         <dl className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#DDE2CB] pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
             <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
-              Company
+              Company Name
             </dt>
             <dd className="mt-0.5 font-display text-sm font-bold text-[#344B38] break-words">
               {report.companyName}
@@ -417,23 +467,24 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           </div>
           <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
             <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
-              Opportunity
+              Job Title
             </dt>
-            <dd className="mt-0.5 font-mono text-xs font-semibold text-[#344B38]">
-              {report.opportunityType}
+            <dd className="mt-0.5 font-mono text-xs font-semibold text-[#344B38] break-words">
+              {report.verifiedJobTitle || report.userSubmittedJobTitle || 'Not detected on page'}
             </dd>
           </div>
           <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
             <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
-              Submitted Domain
+              Verified Domain
             </dt>
             <dd className="mt-0.5 font-mono text-xs font-bold text-[#344B38] break-all">
               {report.registrableDomain || report.normalizedHostname || 'Unavailable'}
+              {report.atsProvider ? ` (${report.atsProvider})` : ''}
             </dd>
           </div>
           <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
             <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
-              Assessment Date
+              Verification Date
             </dt>
             <dd className="mt-0.5 font-mono text-xs font-semibold text-[#344B38]">
               {formatDisplayDate(report.assessedAt)}
@@ -444,11 +495,10 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
       {/* C. WHAT WE CHECKED & D. WHY THIS RESULT */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* C. What We Checked */}
         <section className="lg:col-span-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
           <div className="flex items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
             <h2 className="font-display text-base font-bold text-[#344B38]">
-              What We Checked
+              Verified &amp; Unverified Checks
             </h2>
             <span className="font-mono text-[11px] text-[#585E53]">
               Scan status: {report.scanStatus}
@@ -472,13 +522,26 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           </ul>
         </section>
 
-        {/* D. Why This Result? */}
         <section className="lg:col-span-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 space-y-4 shadow-xs">
           <h2 className="font-display text-base font-bold text-[#344B38] border-b border-[#DDE2CB] pb-3">
-            Why This Result?
+            Supporting Evidence &amp; Cross-Checks
           </h2>
 
-          {/* Critical Red Flags */}
+          {report.evidenceSummary.crossChecks.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#344B38]">
+                User Context vs. Independent Verification
+              </h3>
+              <ul className="space-y-1.5 text-xs text-[#292D29]">
+                {report.evidenceSummary.crossChecks.map((note, idx) => (
+                  <li key={idx} className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] px-3 py-2 leading-relaxed">
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {criticalRedFlags.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#99342C]">
@@ -501,7 +564,6 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             </div>
           )}
 
-          {/* Warning Signs */}
           {warningSigns.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#8A5A14]">
@@ -524,11 +586,10 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             </div>
           )}
 
-          {/* Positive Signals */}
           {positiveSignals.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2F6B3F]">
-                Positive Signals ({positiveSignals.length})
+                Verified Checks ({positiveSignals.length})
               </h3>
               <ul className="space-y-2">
                 {positiveSignals.map((item) => (
@@ -547,11 +608,10 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             </div>
           )}
 
-          {/* Unverified Information */}
           {unverifiedItems.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#585E53]">
-                Unverified Information ({unverifiedItems.length})
+                Unverified Checks ({unverifiedItems.length})
               </h3>
               <ul className="space-y-2">
                 {unverifiedItems.map((item) => (
@@ -592,19 +652,18 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
         </ul>
       </section>
 
-      {/* F. URL DETAILS (Submitted URL vs Independently Verified Official URL) */}
+      {/* F. URL DETAILS (Submitted URL + Final Application URL vs Verified Directory) */}
       <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 space-y-4 shadow-xs">
         <div className="flex items-center gap-2 border-b border-[#DDE2CB] pb-3">
           <Link2 className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
           <h2 className="font-display text-base font-bold text-[#344B38]">
-            URL Details
+            Submitted &amp; Final Application URL Details
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Submitted URL */}
           <div className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/80 p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1.5 min-w-0">
+            <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53]">
                   Submitted URL
@@ -618,24 +677,30 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               <p className="font-mono text-xs text-[#292D29] break-all select-all">
                 {report.submittedUrl || 'None'}
               </p>
-              {report.finalDestinationUrl && report.finalDestinationUrl !== report.submittedUrl && (
-                <p className="font-mono text-[11px] text-[#8A5A14] break-all">
-                  Resolved destination: {report.finalDestinationUrl}
-                </p>
+              {report.finalApplicationUrl && report.finalApplicationUrl !== report.submittedUrl && (
+                <div className="border-t border-[#DDE2CB] pt-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53] block">
+                    Final Application URL
+                  </span>
+                  <p className="mt-0.5 font-mono text-xs text-[#344B38] break-all select-all">
+                    {report.finalApplicationUrl}
+                  </p>
+                </div>
               )}
             </div>
 
             <div>
               {canSafelyLinkSubmittedUrl ? (
                 <a
-                  href={report.submittedUrl}
+                  href={report.finalApplicationUrl || report.submittedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-semibold text-[#344B38] hover:border-[#344B38] transition-colors"
                 >
                   <span>
-                    {report.classification === 'Lower Risk – Verified Source'
-                      ? 'Open Submitted URL'
+                    {report.classification === 'LEGITIMATE OPPORTUNITY' ||
+                    report.classification === 'LIKELY LEGITIMATE'
+                      ? 'Open Verified Destination'
                       : 'Open Submitted URL (Unverified)'}
                   </span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -674,7 +739,6 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             </div>
           </div>
 
-          {/* Independently Verified Official Company Entry */}
           <div className="rounded-sm border border-[#A9B99B] bg-[#E5E8CE] p-4 flex flex-col justify-between gap-3">
             {report.directoryMatch.companyId ? (
               <>
@@ -807,7 +871,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               required
               value={reportNote}
               onChange={(e) => setReportNote(e.target.value)}
-              placeholder="Describe the suspicious pattern without personal information..."
+              placeholder="e.g., Recruiter emailed from a lookalike domain asking for ₹2,000 onboarding security fee..."
               className="w-full rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 p-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
             />
           </div>
@@ -816,14 +880,15 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             <button
               type="submit"
               disabled={reportSubmitting}
-              className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center rounded-sm px-5 py-2.5 font-mono text-xs font-bold disabled:opacity-60 cursor-pointer"
+              className="btn-sage-primary inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 py-2 font-mono text-xs font-bold disabled:opacity-60 cursor-pointer"
             >
-              {reportSubmitting ? 'Submitting...' : 'Submit Report'}
+              {reportSubmitting ? 'Saving Report...' : 'Submit Community Report'}
             </button>
+
             {reportFeedback && (
               <span
-                role={reportFeedback.ok ? 'status' : 'alert'}
-                className={`font-mono text-xs font-semibold ${reportFeedback.ok ? 'text-[#2F6B3F]' : 'text-[#99342C]'}`}
+                role="status"
+                className={`font-mono text-xs ${reportFeedback.ok ? 'text-[#2F6B3F]' : 'text-[#99342C]'}`}
               >
                 {reportFeedback.text}
               </span>

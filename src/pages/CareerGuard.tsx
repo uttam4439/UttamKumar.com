@@ -94,6 +94,7 @@ export function CareerGuard() {
   const [urlError, setUrlError] = useState<string | null>(null);
   const [officialUrlError, setOfficialUrlError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [verifyStageIdx, setVerifyStageIdx] = useState(0);
   const [notesOpen, setNotesOpen] = useState(false);
   const [report, setReport] = useState<CareerGuardAssessmentReport | null>(null);
 
@@ -239,8 +240,13 @@ export function CareerGuard() {
     setOfficialUrlError(null);
 
     setIsVerifying(true);
+    setVerifyStageIdx(0);
+    const stageInterval = window.setInterval(() => {
+      setVerifyStageIdx((prev) => (prev < 4 ? prev + 1 : prev));
+    }, 650);
     try {
       const assessmentReport = await runCareerGuardVerification(answers);
+      setVerifyStageIdx(5);
       setReport(assessmentReport);
       try {
         window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -250,6 +256,7 @@ export function CareerGuard() {
       setStage('results');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
+      window.clearInterval(stageInterval);
       setIsVerifying(false);
     }
   };
@@ -769,30 +776,91 @@ export function CareerGuard() {
                       )}
                     </div>
 
-                    <div className="min-w-0">
-                      <label htmlFor="cg-official-url" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
-                        Official Company Website URL <span className="text-[#585E53] font-normal">(Optional)</span>
-                      </label>
-                      <input
-                        id="cg-official-url"
-                        type="url"
-                        value={answers.officialWebsiteUrl || ''}
-                        onChange={(e) => {
-                          setAnswers((prev) => ({ ...prev, officialWebsiteUrl: e.target.value }));
-                          if (officialUrlError) setOfficialUrlError(null);
-                        }}
-                        placeholder="https://company.com"
-                        className={`h-11 w-full min-w-0 rounded-sm border ${
-                          officialUrlError ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-                        } bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
-                      />
-                      {officialUrlError && (
-                        <p role="alert" className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#99342C]">
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>{officialUrlError}</span>
-                        </p>
-                      )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                      <div className="min-w-0">
+                        <label htmlFor="cg-job-title-input" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                          Expected Job Title <span className="text-[#585E53] font-normal">(Optional)</span>
+                        </label>
+                        <input
+                          id="cg-job-title-input"
+                          type="text"
+                          maxLength={160}
+                          value={answers.jobTitle || ''}
+                          onChange={(e) =>
+                            setAnswers((prev) => ({ ...prev, jobTitle: e.target.value }))
+                          }
+                          placeholder="e.g. Software Engineer"
+                          className="h-11 w-full min-w-0 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="min-w-0">
+                        <label htmlFor="cg-official-url" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                          Official Company URL <span className="text-[#585E53] font-normal">(Optional)</span>
+                        </label>
+                        <input
+                          id="cg-official-url"
+                          type="url"
+                          value={answers.officialWebsiteUrl || ''}
+                          onChange={(e) => {
+                            setAnswers((prev) => ({ ...prev, officialWebsiteUrl: e.target.value }));
+                            if (officialUrlError) setOfficialUrlError(null);
+                          }}
+                          placeholder="https://company.com"
+                          className={`h-11 w-full min-w-0 rounded-sm border ${
+                            officialUrlError ? 'border-[#99342C]' : 'border-[#C9D0B6]'
+                          } bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
+                        />
+                        {officialUrlError && (
+                          <p role="alert" className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#99342C]">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{officialUrlError}</span>
+                          </p>
+                        )}
+                      </div>
                     </div>
+
+                    {isVerifying && (
+                      <div
+                        aria-live="polite"
+                        className="rounded-sm border border-[#9EC4A2] bg-[#EEF1DF] p-4 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold text-[#344B38]">
+                          <span className="inline-flex items-center gap-2">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#567254] shrink-0" aria-hidden="true" />
+                            <span>Running Background Verification...</span>
+                          </span>
+                          <span className="text-[11px] text-[#585E53]">Step {verifyStageIdx + 1} of 6</span>
+                        </div>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                          {[
+                            'Checking submitted URL',
+                            'Verifying company identity',
+                            'Inspecting job posting',
+                            'Checking application destination',
+                            'Evaluating evidence',
+                            'Preparing assessment result',
+                          ].map((label, idx) => (
+                            <li
+                              key={label}
+                              className={`flex items-center gap-2 rounded-xs px-2 py-1 ${
+                                idx === verifyStageIdx
+                                  ? 'bg-[#344B38] text-[#F7F7EF] font-semibold'
+                                  : idx < verifyStageIdx
+                                  ? 'text-[#2F6B3F]'
+                                  : 'text-[#777D72]'
+                              }`}
+                            >
+                              <span className="shrink-0">{idx < verifyStageIdx ? '•' : `0${idx + 1}`}</span>
+                              <span className="truncate">{label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="font-mono text-[10px] text-[#585E53]">
+                          Only confirmed checks will be marked verified in your final report.
+                        </p>
+                      </div>
+                    )}
 
                     {/* Optional Expandable Additional Context Textarea */}
                     <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/55 p-3.5">

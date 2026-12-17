@@ -73,6 +73,7 @@ export function clearCareerGuardClientState(): void {
 export function sanitizeAnswersForTelemetry(answers: CareerGuardAnswers) {
   return {
     opportunityType: answers.opportunityType || null,
+    jobTitle: answers.jobTitle?.trim().slice(0, 200) || null,
     discoverySource: answers.discoverySource || null,
     contactChannel: answers.contactChannel || null,
     emailDomainMatchesOfficial: answers.emailDomainMatchesOfficial || null,
@@ -106,6 +107,7 @@ export async function runCareerGuardVerification(
     url: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
     officialUrl: answers.officialWebsiteUrl?.trim() || '',
     companyName: answers.companyName?.trim() || '',
+    jobTitle: answers.jobTitle?.trim() || '',
     sanitized,
   });
 
@@ -124,6 +126,7 @@ export async function runCareerGuardVerification(
       submittedUrl: syntaxCheck.parsed?.toString() ?? answers.submittedUrl.trim(),
       officialUrl: answers.officialWebsiteUrl?.trim() || '',
       companyName: answers.companyName?.trim() || '',
+      jobTitle: answers.jobTitle?.trim() || '',
       opportunityType: answers.opportunityType || '',
       source: answers.discoverySource || '',
       clientRiskLevel: preliminaryReport.classification,
@@ -154,7 +157,7 @@ export async function runCareerGuardVerification(
       const { data, error } = await invokeEdgeFunction<ServerVerificationResponse>(
         'career-guard-verify',
         requestBody,
-        options
+        { timeoutMs: 16000, ...options }
       );
       if (data && data.serverVerified) {
         serverResponse = data;

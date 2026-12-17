@@ -4,10 +4,24 @@ export type CheckStatus = 'passed' | 'warning' | 'failed' | 'unavailable';
 
 export type AssessmentStatus = 'pending' | 'completed' | 'failed' | 'inconclusive';
 
-export type RiskClassification =
+export type EvidenceVerdictCategory =
+  | 'LEGITIMATE OPPORTUNITY'
+  | 'LIKELY LEGITIMATE'
+  | 'NEEDS CAUTION'
+  | 'HIGH RISK'
+  | 'UNABLE TO VERIFY';
+
+export type RiskLevelLabel = 'Low' | 'Medium' | 'High' | 'Inconclusive';
+
+/**
+ * Legacy classification strings kept as a compatible subset so stored records and older callers normalize cleanly.
+ */
+export type LegacyRiskClassification =
   | 'Lower Risk – Verified Source'
   | 'Caution – Needs Verification'
   | 'High Risk – Suspicious Activity';
+
+export type RiskClassification = EvidenceVerdictCategory | LegacyRiskClassification;
 
 export type ReportCategory =
   | 'phishing_impersonation'
@@ -20,6 +34,7 @@ export interface CareerGuardAnswers {
   // Step 1: Opportunity Information
   opportunityType?: string;
   companyName?: string;
+  jobTitle?: string;
   discoverySource?: string;
   // Step 2: Recruiter Verification
   contactChannel?: string;
@@ -73,7 +88,63 @@ export interface DirectoryMatchResult {
   companyName?: string;
   careersUrl?: string;
   lastVerified?: string;
-  matchBasis?: 'official_domain' | 'official_ats_portal' | 'none';
+  matchBasis?: 'official_domain' | 'official_ats_portal' | 'recognized_ats_tenant' | 'none';
+  atsProvider?: string;
+  note: string;
+}
+
+export interface DnsVerificationResult {
+  status: CheckStatus;
+  resolved: boolean;
+  hasA: boolean;
+  hasAAAA: boolean;
+  hasMX: boolean;
+  hasSPF: boolean;
+  ipsCount: number;
+  note: string;
+}
+
+export interface CompanyVerificationResult {
+  status: CheckStatus;
+  identifiedCompanyName?: string;
+  matchedDirectoryCompanyId?: string;
+  matchedDirectoryCompanyName?: string;
+  matchedCareersUrl?: string;
+  authorizedPlatform: boolean;
+  platformName?: string;
+  pageOrganizationName?: string;
+  matchesUserCompany?: boolean;
+  note: string;
+}
+
+export interface JobPostingInspectionResult {
+  status: CheckStatus;
+  isActualJobPosting: boolean;
+  isHomepageOrGenericPortal: boolean;
+  postingLifecycle: 'active' | 'expired' | 'removed' | 'restricted_by_waf' | 'unconfirmed';
+  jobTitle?: string;
+  companyName?: string;
+  location?: string;
+  employmentType?: string;
+  descriptionPresent: boolean;
+  structuredDataFound: boolean;
+  matchesUserJobTitle?: boolean;
+  suspiciousContentSignals: string[];
+  note: string;
+}
+
+export interface ApplicationDestinationResult {
+  status: CheckStatus;
+  finalUrl: string;
+  finalHostname: string;
+  registrableDomain: string;
+  applyButtonUrl?: string;
+  applyDestinationHost?: string;
+  isOfficialDomain: boolean;
+  isRecognizedAts: boolean;
+  atsName?: string;
+  unexpectedExternalRedirect: boolean;
+  wafProtected: boolean;
   note: string;
 }
 
@@ -90,6 +161,10 @@ export interface UrlAnalysisSummary {
   isShortener: boolean;
   isThirdPartyForm: boolean;
   thirdPartyServiceName?: string;
+  recognizedAtsName?: string;
+  atsTenantSlug?: string;
+  looksLikeJobDetailPath: boolean;
+  looksLikeGenericHomepagePath: boolean;
   isTestMaliciousHost: boolean;
   lookalikeTarget?: string;
   suspiciousSubdomainReason?: string;
@@ -105,7 +180,10 @@ export interface ServerVerificationResponse {
   scanId?: string | null;
   assessmentStatus?: AssessmentStatus;
   scanStatus?: AssessmentStatus;
-  serverRiskLevel?: RiskClassification;
+  serverClassification?: EvidenceVerdictCategory;
+  serverRiskLevel?: RiskLevelLabel;
+  legacyRiskLevel?: RiskClassification;
+  cachedDomainHit?: boolean;
   createdAt?: string;
   scannedAt?: string;
   serverVerified: boolean;
@@ -115,17 +193,23 @@ export interface ServerVerificationResponse {
   finalHostname: string;
   registrableDomain: string;
   httpsAvailable: boolean;
+  dnsResult?: DnsVerificationResult;
   redirectResult: {
     status: CheckStatus;
     httpsAvailable: boolean;
     finalUrl: string;
     finalHostname: string;
+    httpStatus?: number;
+    wafProtected?: boolean;
     redirectChain: Array<{ url: string; status: number }>;
     shortenerDetected: boolean;
     thirdPartyFormDetected: boolean;
     pageTitle?: string;
     note: string;
   };
+  companyVerification?: CompanyVerificationResult;
+  jobPostingInspection?: JobPostingInspectionResult;
+  applicationDestination?: ApplicationDestinationResult;
   reputationResult: {
     status: 'passed' | 'failed' | 'unavailable';
     provider: string;
@@ -139,12 +223,19 @@ export interface ServerVerificationResponse {
     companyName?: string;
     careersUrl?: string;
     lastVerified?: string;
+    matchBasis?: string;
+    atsProvider?: string;
     note: string;
   };
+  evidenceReasons?: string[];
 }
 
 export interface VerificationTierSummary {
   directoryMatched: boolean;
+  dnsVerified: boolean;
+  companyVerified: boolean;
+  jobPostingVerified: boolean;
+  applicationDestinationVerified: boolean;
   officialOpportunityConfirmed: 'confirmed' | 'unconfirmed' | 'unavailable';
   urlReputationChecked: 'checked_clean' | 'flagged' | 'unavailable';
   questionnaireEvidenceCount: number;
@@ -159,18 +250,34 @@ export interface CareerGuardAssessmentReport {
   assessedAt: string;
   scannedAt?: string;
   persistenceError?: string;
-  classification: RiskClassification;
+  classification: EvidenceVerdictCategory;
+  riskLevelLabel: RiskLevelLabel;
   companyName: string;
+  verifiedJobTitle?: string;
+  userSubmittedJobTitle?: string;
+  jobLocation?: string;
+  employmentType?: string;
+  postingLifecycle?: 'active' | 'expired' | 'removed' | 'restricted_by_waf' | 'unconfirmed';
   opportunityType: string;
   submittedUrl: string;
   normalizedHostname: string;
   registrableDomain: string;
   finalDestinationUrl?: string;
+  finalApplicationUrl?: string;
+  atsProvider?: string;
+  cachedDomainHit?: boolean;
   questionnaireFindings: QuestionnaireFinding[];
   technicalChecks: TechnicalCheckItem[];
   passedChecks: TechnicalCheckItem[];
   failedOrWarningChecks: TechnicalCheckItem[];
   unavailableChecks: TechnicalCheckItem[];
+  evidenceSummary: {
+    positive: string[];
+    warnings: string[];
+    critical: string[];
+    unverified: string[];
+    crossChecks: string[];
+  };
   reasons: string[];
   recommendations: string[];
   verificationTiers: VerificationTierSummary;
