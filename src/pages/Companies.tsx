@@ -19,6 +19,8 @@ import { CompanyCard } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
 import { SelectDropdown } from '../components/SelectDropdown';
 import { ALL_COMPANIES } from '../data/companiesRepository';
+import { getCompanyPath } from '../utils/companySlug';
+import { buildCompaniesDirectorySeoData } from '../utils/seoMetadata';
 import {
   AI_SEARCH_SUGGESTIONS,
   clearAiSearchHistory,
@@ -42,7 +44,6 @@ import {
   resolveCountryStateChange,
 } from '../utils/locationUtils';
 import { usePageSeo } from '../hooks/usePageSeo';
-import seoRoutes from '../data/seoRoutes.json';
 
 const CATEGORY_EDITORIAL_HEADINGS: Record<string, { tagline: string; description: string }> = {
   'Software Development': {
@@ -158,12 +159,12 @@ export function Companies() {
 
   const hasQueryParams = searchParams.toString().length > 0;
 
-  usePageSeo({
-    title: seoRoutes.companies.title,
-    description: seoRoutes.companies.description,
-    canonicalPath: '/companies',
-    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
-  });
+  const companiesSeo = useMemo(
+    () => buildCompaniesDirectorySeoData(ALL_COMPANIES, hasQueryParams),
+    [hasQueryParams],
+  );
+
+  usePageSeo(companiesSeo);
 
   const filterOptions = useMemo(() => getUniqueCompanyFilters(ALL_COMPANIES), []);
 
@@ -990,7 +991,7 @@ export function Companies() {
                         <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
                         <div>
                           <Link
-                            to={`/companies/${company.id}`}
+                            to={getCompanyPath(company)}
                             className="font-display font-bold text-sm text-[#344B38] hover:underline block"
                           >
                             {company.name}

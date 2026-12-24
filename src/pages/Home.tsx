@@ -1,20 +1,24 @@
+import { useMemo } from 'react';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
 import { TrustTransparency } from '../components/TrustTransparency';
 import { PopularCompanies } from '../components/PopularCompanies';
+import { PopularCategoriesSection } from '../components/PopularCategoriesSection';
 import { RecentlyAddedCompanies } from '../components/RecentlyAddedCompanies';
 import { CareerGuardSection } from '../components/CareerGuardSection';
 import { BrandStatement } from '../components/BrandStatement';
 import { ALL_COMPANIES } from '../data/companiesRepository';
-import seoRoutes from '../data/seoRoutes.json';
+import { getPublishedCategoryPages } from '../data/categoryPages';
+import { buildHomeSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 
 export function Home() {
-  usePageSeo({
-    title: seoRoutes.home.title,
-    description: seoRoutes.home.description,
-    canonicalPath: '/',
-  });
+  const homeSeo = useMemo(() => {
+    const publishedCount = getPublishedCategoryPages(ALL_COMPANIES).length;
+    return buildHomeSeoData(ALL_COMPANIES.length, publishedCount);
+  }, []);
+
+  usePageSeo(homeSeo);
 
   return (
     <div className="flex flex-col bg-[#E5E8CE] text-[#292D29]">
@@ -49,6 +53,8 @@ export function Home() {
 
       {/* 4. Featured Companies: "COMPANIES WORTH EXPLORING." (Charcoal Canvas) */}
       <PopularCompanies />
+
+      <PopularCategoriesSection />
 
       {/* 6. Recently Added: "FRESH ON THE RADAR." */}
       <RecentlyAddedCompanies />

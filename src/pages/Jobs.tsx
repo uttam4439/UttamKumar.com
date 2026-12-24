@@ -20,6 +20,7 @@ import {
   parseLocation,
   resolveCountryStateChange,
 } from '../utils/locationUtils';
+import { buildStaticPageSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import seoRoutes from '../data/seoRoutes.json';
 
@@ -29,12 +30,15 @@ export function Jobs() {
 
   const hasQueryParams = searchParams.toString().length > 0;
 
-  usePageSeo({
-    title: seoRoutes.jobs.title,
-    description: seoRoutes.jobs.description,
-    canonicalPath: '/jobs',
-    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
-  });
+  usePageSeo(
+    buildStaticPageSeoData({
+      path: '/jobs',
+      name: 'Explore Opportunities',
+      title: seoRoutes.jobs.title,
+      description: seoRoutes.jobs.description,
+      robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
+    }),
+  );
 
   const filterOptions = useMemo(() => getUniqueFilterOptions(ALL_JOBS), []);
 

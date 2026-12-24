@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Building2 } from 'lucide-react';
+import { getCompanyPath } from '../utils/companySlug';
 import { CompanyBadge } from './CompanyBadge';
 
 export interface ShowcaseCompany {
   id: string;
+  slug?: string;
   name: string;
   metric: string;
   tagline: string;
@@ -157,7 +159,7 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
               return (
                 <Link
                   key={`${dupIndex}-${company.id}`}
-                  to={`/companies/${company.id}`}
+                  to={getCompanyPath(company)}
                   aria-hidden={isClone ? 'true' : undefined}
                   tabIndex={isClone ? -1 : undefined}
                   className="group w-[232px] min-[375px]:w-[250px] sm:w-[272px] shrink-0 flex flex-col justify-between rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#789575] hover:shadow-md"

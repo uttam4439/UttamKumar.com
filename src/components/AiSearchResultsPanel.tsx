@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AiSearchResponse } from '../services/aiSearchService';
+import { getCompanyPath } from '../utils/companySlug';
 import { formatDisplayDate, isValidHttpUrl } from '../utils/jobValidation';
 import { CompanyBadge } from './CompanyBadge';
 
@@ -241,12 +242,12 @@ export function AiSearchResultsPanel({
                   <div>
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex items-start gap-3 min-w-0">
-                        <Link to={`/companies/${company.id}`} className="shrink-0">
+                        <Link to={getCompanyPath(company)} className="shrink-0">
                           <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
                         </Link>
                         <div className="min-w-0">
                           <h3 className="font-display text-base font-bold leading-snug text-[#344B38] group-hover:text-[#27392A] transition-colors break-words">
-                            <Link to={`/companies/${company.id}`} className="hover:underline">
+                            <Link to={getCompanyPath(company)} className="hover:underline">
                               {company.name}
                             </Link>
                           </h3>
@@ -326,7 +327,7 @@ export function AiSearchResultsPanel({
                       </a>
                     ) : (
                       <Link
-                        to={`/companies/${company.id}`}
+                        to={getCompanyPath(company)}
                         className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-[11px] font-bold text-[#344B38]"
                       >
                         <span>Details</span>

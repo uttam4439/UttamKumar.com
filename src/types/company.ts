@@ -43,6 +43,7 @@ export type CareerCategory = (typeof ALL_KNOWN_CATEGORIES)[number];
 
 export interface Company {
   id: string;
+  slug?: string;
   name: string;
   logoUrl?: string;
   description: string;

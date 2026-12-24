@@ -16,6 +16,7 @@ import {
   getPublishedCategoryPages,
 } from '../data/categoryPages';
 import { sortCompanies } from '../utils/companyFilters';
+import { buildCategoryLandingSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { NotFound } from './NotFound';
 
@@ -40,16 +41,19 @@ export function CategoryLanding() {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  usePageSeo({
-    title: categoryData
-      ? categoryData.seoTitle
-      : 'Category Not Found — Opportunity Finder',
-    description: categoryData
-      ? categoryData.seoDescription
-      : 'The requested career category does not exist in our verified directory.',
-    canonicalPath: categoryData ? `/categories/${categoryData.slug}` : '/categories',
-    robots: categoryData ? 'index, follow' : 'noindex, follow',
-  });
+  const categorySeo = useMemo(() => {
+    if (!categoryData) {
+      return {
+        title: 'Category Not Found | Opportunity Finder',
+        description: 'The requested career category does not exist in our verified directory.',
+        canonicalPath: '/categories',
+        robots: 'noindex, follow',
+      };
+    }
+    return buildCategoryLandingSeoData(categoryData, categoryData.companies);
+  }, [categoryData]);
+
+  usePageSeo(categorySeo);
 
   if (!categoryData) {
     return <NotFound />;

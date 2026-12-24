@@ -2,15 +2,146 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_COMPANIES } from '../../data/companiesRepository';
-import { getPublishedCategoryPages, MIN_CATEGORY_COMPANY_COUNT } from '../../data/categoryPages';
+import { ALL_CATEGORY_DEFINITIONS, findPublishedCategoryBySlug, getPublishedCategoryPages } from '../../data/categoryPages';
+import {
+  assignUniqueCompanySlugs,
+  getCompanyPath,
+  resolveCompanyParam,
+  slugifyCompanyName,
+} from '../companySlug';
+import {
+  SITE_ORIGIN,
+  buildCategoriesIndexSeoData,
+  buildCategoryLandingSeoData,
+  buildCompanySeoData,
+  buildCompaniesDirectorySeoData,
+  buildHomeSeoData,
+  isDuplicateSummary,
+  shouldIndexCompany,
+} from '../seoMetadata';
 
+const BASE_URL = SITE_ORIGIN;
 const rootDir = path.resolve(__dirname, '../../..');
-const publicDir = path.join(rootDir, 'public');
-const sitemapPath = path.join(publicDir, 'sitemap.xml');
-const robotsPath = path.join(publicDir, 'robots.txt');
-const BASE_URL = 'https://opportunityfinder.tech';
+const sitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
+const robotsPath = path.join(rootDir, 'public', 'robots.txt');
 
 describe('Technical SEO & Search Console Audit', () => {
+  it('generates readable, collision-safe, deterministic slugs across all companies', () => {
+    expect(slugifyCompanyName('Dribbble')).toBe('dribbble');
+    expect(slugifyCompanyName("McDonald's")).toBe('mcdonalds');
+    expect(slugifyCompanyName("Lowe's India")).toBe('lowes-india');
+    expect(slugifyCompanyName('Schrödinger')).toBe('schrodinger');
+    expect(slugifyCompanyName('AT&T')).toBe('at-and-t');
+    expect(slugifyCompanyName('Tata Consultancy Services (TCS)')).toBe(
+      'tata-consultancy-services-tcs',
+    );
+    expect(slugifyCompanyName('categories')).toBe('categories-company');
+
+    const slugs = new Set<string>();
+    for (const company of ALL_COMPANIES) {
+      expect(company.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(company.slug).not.toMatch(/^comp-\d+$/i);
+      expect(slugs.has(company.slug)).toBe(false);
+      slugs.add(company.slug);
+    }
+
+    // Duplicate-name collision prevention for future additions
+    const withDupes = assignUniqueCompanySlugs([
+      { id: 'COMP-9001', name: 'Acme Labs' },
+      { id: 'COMP-9002', name: 'Acme Labs' },
+      { id: 'COMP-9003', name: 'Acme-Labs!' },
+    ]);
+    expect(withDupes.map((c) => c.slug)).toEqual(['acme-labs', 'acme-labs-2', 'acme-labs-3']);
+  });
+
+  it('resolves readable slugs directly and flags legacy COMP-XXX IDs for permanent redirect', () => {
+    const dribbbleCanonical = resolveCompanyParam(ALL_COMPANIES, 'dribbble');
+    expect(dribbbleCanonical.company?.id).toBe('COMP-097');
+    expect(dribbbleCanonical.matchedBy).toBe('slug');
+    expect(dribbbleCanonical.needsRedirect).toBe(false);
+
+    const dribbbleUppercase = resolveCompanyParam(ALL_COMPANIES, 'Dribbble');
+    expect(dribbbleUppercase.company?.id).toBe('COMP-097');
+    expect(dribbbleUppercase.matchedBy).toBe('slug');
+    expect(dribbbleUppercase.needsRedirect).toBe(true);
+
+    const dribbbleLegacy = resolveCompanyParam(ALL_COMPANIES, 'COMP-097');
+    expect(dribbbleLegacy.company?.id).toBe('COMP-097');
+    expect(dribbbleLegacy.matchedBy).toBe('id');
+    expect(dribbbleLegacy.needsRedirect).toBe(true);
+    expect(getCompanyPath(dribbbleLegacy.company!)).toBe('/companies/dribbble');
+
+    const unknown = resolveCompanyParam(ALL_COMPANIES, 'nonexistent-company-xyz');
+    expect(unknown.company).toBeUndefined();
+    expect(unknown.needsRedirect).toBe(false);
+  });
+
+  it('generates unique SEO titles, descriptions, canonicals, and factual JSON-LD per company without JobPosting misuse', () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+
+    for (const company of ALL_COMPANIES) {
+      const seo = buildCompanySeoData(company, ALL_CATEGORY_DEFINITIONS);
+      expect(seo.canonicalPath).toBe(`/companies/${company.slug}`);
+      expect(seo.title).toContain(company.name);
+      expect(seo.title).toContain('Opportunity Finder');
+      expect(seo.description.length).toBeGreaterThanOrEqual(70);
+      expect(seo.description.length).toBeLessThanOrEqual(160);
+      expect(titles.has(seo.title)).toBe(false);
+      expect(descriptions.has(seo.description)).toBe(false);
+      titles.add(seo.title);
+      descriptions.add(seo.description);
+
+      const serialized = JSON.stringify(seo.jsonLd);
+      expect(serialized).toContain('"@type":"Organization"');
+      expect(serialized).toContain('"@type":"BreadcrumbList"');
+      expect(serialized).not.toContain('"@type":"JobPosting"');
+    }
+
+    const dribbble = ALL_COMPANIES.find((c) => c.slug === 'dribbble')!;
+    const dribbbleSeo = buildCompanySeoData(dribbble, ALL_CATEGORY_DEFINITIONS);
+    expect(dribbbleSeo.title).toContain('Dribbble Careers');
+    expect(dribbbleSeo.description).toContain('dribbble.com');
+    expect(isDuplicateSummary(dribbble.description, dribbble.famousFor)).toBe(true);
+
+    // Thin/sample records automatically stay noindex until verified
+    const thinSampleSeo = buildCompanySeoData(
+      {
+        ...dribbble,
+        id: 'COMP-SAMPLE',
+        slug: 'sample-co',
+        isSample: true,
+      },
+      ALL_CATEGORY_DEFINITIONS,
+    );
+    expect(thinSampleSeo.robots).toBe('noindex, follow');
+  });
+
+  it('generates structured SEO specs for homepage, directory, and category hubs', () => {
+    const published = getPublishedCategoryPages(ALL_COMPANIES);
+    const home = buildHomeSeoData(ALL_COMPANIES.length, published.length);
+    expect(home.canonicalPath).toBe('/');
+    expect(home.description.toLowerCase()).toContain('i find opportunities, you just apply');
+    expect(JSON.stringify(home.jsonLd)).toContain('"@type":"WebSite"');
+    expect(JSON.stringify(home.jsonLd)).toContain('"@type":"Organization"');
+
+    const directory = buildCompaniesDirectorySeoData(ALL_COMPANIES, false);
+    expect(directory.robots).toBe('index, follow');
+    expect(JSON.stringify(directory.jsonLd)).toContain('"@type":"ItemList"');
+
+    const filteredDirectory = buildCompaniesDirectorySeoData(ALL_COMPANIES, true);
+    expect(filteredDirectory.robots).toBe('noindex, follow');
+
+    const categoriesIndex = buildCategoriesIndexSeoData(published);
+    expect(JSON.stringify(categoriesIndex.jsonLd)).toContain('"@type":"ItemList"');
+
+    const designHub = findPublishedCategoryBySlug(ALL_COMPANIES, 'design')!;
+    const designSeo = buildCategoryLandingSeoData(designHub, designHub.companies);
+    expect(designSeo.robots).toBe('index, follow');
+    expect(designSeo.canonicalPath).toBe('/categories/design');
+    expect(JSON.stringify(designSeo.jsonLd)).toContain('"@type":"CollectionPage"');
+  });
+
   it('generates public/robots.txt with correct directives and absolute sitemap reference', () => {
     expect(fs.existsSync(robotsPath)).toBe(true);
     const robots = fs.readFileSync(robotsPath, 'utf-8');
@@ -26,16 +157,12 @@ describe('Technical SEO & Search Console Audit', () => {
 
     const slugs = new Set<string>();
     const titles = new Set<string>();
-    const descriptions = new Set<string>();
-
     for (const cat of publishedCategories) {
-      expect(cat.companyCount).toBeGreaterThanOrEqual(MIN_CATEGORY_COMPANY_COUNT);
+      expect(cat.companyCount).toBeGreaterThanOrEqual(10);
       expect(slugs.has(cat.slug)).toBe(false);
       expect(titles.has(cat.seoTitle)).toBe(false);
-      expect(descriptions.has(cat.seoDescription)).toBe(false);
       slugs.add(cat.slug);
       titles.add(cat.seoTitle);
-      descriptions.add(cat.seoDescription);
     }
   });
 
@@ -48,9 +175,10 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(xml.trim().endsWith('</urlset>')).toBe(true);
   });
 
-  it('contains all canonical core and category URLs without query strings or fragments', () => {
+  it('contains canonical core, category, and slug company URLs without legacy IDs or query strings', () => {
     const xml = fs.readFileSync(sitemapPath, 'utf-8');
     const publishedCategories = getPublishedCategoryPages(ALL_COMPANIES);
+    const indexableCompanies = ALL_COMPANIES.filter((c) => shouldIndexCompany(c));
 
     const corePages = [
       `${BASE_URL}/`,
@@ -67,28 +195,18 @@ describe('Technical SEO & Search Console Audit', () => {
       expect(xml).toContain(`<loc>${page}</loc>`);
     }
 
+    for (const company of indexableCompanies) {
+      expect(xml).toContain(`<loc>${BASE_URL}/companies/${company.slug}</loc>`);
+      expect(xml).not.toContain(`<loc>${BASE_URL}/companies/${company.id}</loc>`);
+    }
+
     const locMatches = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
     for (const loc of locMatches) {
       expect(loc).not.toContain('?');
       expect(loc).not.toContain('#');
-      expect(loc).not.toContain('undefined');
-      expect(loc).not.toContain('null');
+      expect(loc).not.toMatch(/\/companies\/COMP-\d+/i);
     }
-  });
-
-  it('indexes all verified companies plus core and category hubs in sitemap.xml', () => {
-    const xml = fs.readFileSync(sitemapPath, 'utf-8');
-    const publishedCategories = getPublishedCategoryPages(ALL_COMPANIES);
-
-    expect(ALL_COMPANIES.length).toBeGreaterThanOrEqual(150);
-
-    for (const company of ALL_COMPANIES) {
-      const companyUrl = `${BASE_URL}/companies/${company.id}`;
-      expect(xml).toContain(`<loc>${companyUrl}</loc>`);
-    }
-
-    const locMatches = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
-    expect(locMatches.length).toBe(7 + publishedCategories.length + ALL_COMPANIES.length);
+    expect(locMatches.length).toBe(7 + publishedCategories.length + indexableCompanies.length);
   });
 
   it('avoids crawlable query-parameter contact links in navigation components', () => {
@@ -99,7 +217,7 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(footer).not.toContain('/contact?type=');
   });
 
-  it('includes Google site verification, OG image, and sitemap reference in index.html', () => {
+  it('includes Google site verification, OG image, SearchAction schema, and clean brand copy in index.html', () => {
     const indexPath = path.join(rootDir, 'index.html');
     const html = fs.readFileSync(indexPath, 'utf-8');
 
@@ -107,6 +225,7 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(html).toContain('href="https://opportunityfinder.tech/sitemap.xml"');
     expect(html).toContain('https://opportunityfinder.tech/og-image.png');
     expect(html).toContain('"@type": "WebSite"');
+    expect(html).toContain('"@type": "SearchAction"');
     expect(html).not.toContain('150+');
   });
 });

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Briefcase, CheckCheck, ExternalLink, MapPin } from 'lucide-react';
 import type { Company } from '../types/company';
+import { getCompanyPath } from '../utils/companySlug';
 import { formatDisplayDate, isValidHttpUrl } from '../utils/jobValidation';
 import { CompanyBadge } from './CompanyBadge';
 
@@ -80,7 +81,7 @@ export function CompanyCard({
           <div className="mt-2 min-w-0">
             <h3 className="font-display text-[13.5px] sm:text-[14.5px] font-bold leading-snug text-[#344B38] group-hover:text-[#27392A] transition-colors line-clamp-2 break-words">
               <Link
-                to={`/companies/${company.id}`}
+                to={getCompanyPath(company)}
                 aria-label={`${company.name} — ${displayIndustry}. View company profile`}
                 className="after:absolute after:inset-0 after:z-0 focus:outline-none"
               >
@@ -171,7 +172,7 @@ export function CompanyCard({
         {/* Row 2: Logo + Full Company Name */}
         <div className="mt-3.5 flex items-start gap-3.5">
           <Link
-            to={`/companies/${company.id}`}
+            to={getCompanyPath(company)}
             className="group/logo shrink-0 rounded-sm p-1 bg-[#EEF1DF] border border-[#C9D0B6] transition-all duration-200 group-hover:border-[#789575]"
           >
             <div className="transform transition-transform duration-200 group-hover/logo:scale-105">
@@ -183,7 +184,7 @@ export function CompanyCard({
             <h3
               className={`font-display font-bold leading-snug text-[#344B38] group-hover:text-[#27392A] transition-colors break-words ${titleSizeClass}`}
             >
-              <Link to={`/companies/${company.id}`} className="hover:underline">
+              <Link to={getCompanyPath(company)} className="hover:underline">
                 {company.name}
               </Link>
             </h3>

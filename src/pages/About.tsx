@@ -12,15 +12,19 @@ import {
   Youtube,
 } from 'lucide-react';
 
+import { buildStaticPageSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import seoRoutes from '../data/seoRoutes.json';
 
 export function About() {
-  usePageSeo({
-    title: seoRoutes.about.title,
-    description: seoRoutes.about.description,
-    canonicalPath: '/about',
-  });
+  usePageSeo(
+    buildStaticPageSeoData({
+      path: '/about',
+      name: 'About Opportunity Finder',
+      title: seoRoutes.about.title,
+      description: seoRoutes.about.description,
+    }),
+  );
 
   const baseUrl = import.meta.env.BASE_URL ?? '/';
   const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;

@@ -32,12 +32,13 @@ export function JobDetails() {
 
   usePageSeo({
     title: job
-      ? `${job.role} at ${job.company} — Opportunity Finder`
-      : 'Opportunity Not Found — Opportunity Finder',
+      ? `${job.role} at ${job.company} | Opportunity Finder`
+      : 'Opportunity Not Found | Opportunity Finder',
     description: job
-      ? `Apply for ${job.role} at ${job.company} (${job.location} • ${job.workMode}). Direct employer application link.`
+      ? `Sample role reference for ${job.role} at ${job.company} (${job.location} · ${job.workMode}). Check ${job.company}'s official career portal for live openings.`
       : 'The requested opportunity could not be found.',
     canonicalPath: job ? `/jobs/${job.id}` : '/jobs',
+    robots: job && !job.isSample ? 'index, follow' : 'noindex, follow',
   });
 
   useEffect(() => {

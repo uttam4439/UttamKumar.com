@@ -46,7 +46,7 @@ export function App() {
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/jobs/:id" element={<JobDetails />} />
               <Route path="/companies" element={<Companies />} />
-              <Route path="/companies/:id" element={<CompanyDetails />} />
+              <Route path="/companies/:slug" element={<CompanyDetails />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/categories/:slug" element={<CategoryLanding />} />
               <Route path="/about" element={<About />} />

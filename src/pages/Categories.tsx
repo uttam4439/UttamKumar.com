@@ -24,9 +24,9 @@ import {
 import type { ElementType } from 'react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getPublishedCategoryPages } from '../data/categoryPages';
-import seoRoutes from '../data/seoRoutes.json';
 import { CAREER_CATEGORIES, type CanonicalCareerCategory } from '../types/company';
 import { getCategoryCounts } from '../utils/companyFilters';
+import { buildCategoriesIndexSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 
 const CATEGORY_TO_SEO_SLUG: Partial<Record<CanonicalCareerCategory, string>> = {
@@ -173,14 +173,11 @@ const CATEGORY_META: Record<
 };
 
 export function Categories() {
-  usePageSeo({
-    title: seoRoutes.categories.title,
-    description: seoRoutes.categories.description,
-    canonicalPath: '/categories',
-  });
-
   const counts = getCategoryCounts(ALL_COMPANIES);
   const publishedHubs = getPublishedCategoryPages(ALL_COMPANIES);
+  const categoriesSeo = buildCategoriesIndexSeoData(publishedHubs);
+
+  usePageSeo(categoriesSeo);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">

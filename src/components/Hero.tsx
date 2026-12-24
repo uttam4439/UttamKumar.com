@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
+import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import { extractLocationHierarchy, parseLocation } from '../utils/locationUtils';
 import { FEATURE_FLAGS } from '../config/features';
 import { CompanyBadge } from './CompanyBadge';
@@ -158,7 +159,10 @@ export function Hero() {
       </div>
 
       <Link
-        to={`/companies/${company.id}`}
+        to={(() => {
+          const matched = resolveCompanyParam(ALL_COMPANIES, company.id).company;
+          return matched ? getCompanyPath(matched) : getCompanyPath(company);
+        })()}
         style={
           {
             '--hang-tilt': `${tiltDeg}deg`,
@@ -282,8 +286,11 @@ export function Hero() {
           </span>
         </div>
 
-        {/* 1. MAIN HERO: PAY ₹ 0 TO GET A JOB */}
-        <h1 className="mt-4 sm:mt-10 flex flex-col items-center select-none w-full">
+        {/* 1. MAIN HERO: PAY ₹ 0 TO GET A JOB (Display Motif) */}
+        <div
+          aria-label="Pay 0 rupees to get a job"
+          className="mt-4 sm:mt-10 flex flex-col items-center select-none w-full"
+        >
           <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(2rem,8.5vw,4.25rem)] leading-none mb-1 sm:mb-4 md:mb-5 hero-subhead-reveal">
             PAY
           </span>
@@ -300,18 +307,20 @@ export function Hero() {
           <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.9rem,7.5vw,4.25rem)] leading-none mt-1.5 sm:mt-5 md:mt-6 hero-subhead-reveal">
             TO GET A JOB
           </span>
-        </h1>
+        </div>
 
-        {/* 2. BRAND MESSAGE */}
+        {/* 2. BRAND MESSAGE & PRIMARY H1 */}
         <div className="mt-4 sm:mt-10 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
-          <h2 className="font-display text-[clamp(1.125rem,4.6vw,1.875rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#567254] text-balance">
+          <h1 className="font-display text-[clamp(1.125rem,4.6vw,1.875rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#567254] text-balance">
             <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
             <span className="inline-block text-[#344B38]">YOU JUST APPLY.</span>
-          </h2>
+          </h1>
           <p className="mt-2 sm:mt-4 text-[13px] sm:text-[clamp(0.95rem,2vw,1.125rem)] leading-[1.5] text-[#292D29] max-w-[54ch] mx-auto text-pretty">
-            <span className="sm:hidden">743 verified employers. Direct links. Zero fees.</span>
+            <span className="sm:hidden">
+              {ALL_COMPANIES.length} verified company career pages. Direct links. Zero fees.
+            </span>
             <span className="hidden sm:inline">
-              Discover companies, explore career opportunities and apply directly through their official career pages. No middlemen. No application fees.
+              Opportunity Finder helps job seekers discover {ALL_COMPANIES.length}+ verified company career pages and apply directly through official company websites. No middlemen. No application fees.
             </span>
           </p>
         </div>
@@ -445,7 +454,12 @@ export function Hero() {
         </div>
 
         {/* Underrated Giants Logo & Scale Sliding Showcase */}
-        <SlidingCompanyShowcase companies={ALL_UNDERRATED_GIANTS} />
+        <SlidingCompanyShowcase
+          companies={ALL_UNDERRATED_GIANTS.map((item) => {
+            const matched = resolveCompanyParam(ALL_COMPANIES, item.id).company;
+            return matched ? { ...item, slug: matched.slug } : item;
+          })}
+        />
 
       </div>
     </section>

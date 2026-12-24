@@ -1,21 +1,22 @@
 import type { Company } from '../types/company';
+import { resolveCompanyParam } from './companySlug';
 
 /**
- * Searches companies by matching all whitespace-separated query tokens against
- * company name, industry, categories, description, and locations.
+ * Performs case-insensitive search filtering across all curated company metadata fields.
  */
 export function searchCompanies(companies: Company[], rawQuery: string): Company[] {
-  const normalizedQuery = rawQuery.trim().toLowerCase();
-  if (!normalizedQuery) return companies;
+  const query = rawQuery.trim().toLowerCase();
+  if (!query) return companies;
 
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  const terms = query.split(/\s+/).filter(Boolean);
 
   return companies.filter((company) => {
-    const searchableCorpus = [
+    const searchableContent = [
       company.name,
-      company.industry,
+      company.slug ?? '',
       company.description,
-      company.famousFor || '',
+      company.famousFor ?? '',
+      company.industry,
       ...company.categories,
       ...company.locations,
       ...company.workModes,
@@ -23,15 +24,13 @@ export function searchCompanies(companies: Company[], rawQuery: string): Company
       .join(' ')
       .toLowerCase();
 
-    return tokens.every((token) => searchableCorpus.includes(token));
+    return terms.every((term) => searchableContent.includes(term));
   });
 }
 
 /**
- * Finds a single company by its unique ID (case-insensitive).
+ * Finds a single company by either its canonical slug or legacy ID (case-insensitive).
  */
-export function findCompanyById(companies: Company[], id?: string): Company | undefined {
-  if (!id) return undefined;
-  const target = id.trim().toLowerCase();
-  return companies.find((c) => c.id.toLowerCase() === target);
+export function findCompanyById(companies: Company[], idOrSlug?: string): Company | undefined {
+  return resolveCompanyParam(companies, idOrSlug).company;
 }

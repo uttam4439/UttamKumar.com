@@ -22,7 +22,9 @@ import type {
   ReportCategory,
   TechnicalCheckItem,
 } from '../types/careerGuard';
+import { ALL_COMPANIES } from '../data/companiesRepository';
 import { submitCareerGuardReport } from '../services/careerGuardService';
+import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import { formatDisplayDate, isValidHttpUrl } from '../utils/jobValidation';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -861,7 +863,12 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
-                    to={`/companies/${report.directoryMatch.companyId}`}
+                    to={(() => {
+                      const matched = resolveCompanyParam(ALL_COMPANIES, report.directoryMatch.companyId).company;
+                      return matched
+                        ? getCompanyPath(matched)
+                        : `/companies/${report.directoryMatch.companyId}`;
+                    })()}
                     className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors"
                   >
                     <span>View Official Profile</span>

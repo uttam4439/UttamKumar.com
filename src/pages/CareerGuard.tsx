@@ -26,6 +26,7 @@ import {
   type CareerGuardStageIcon,
 } from '../data/careerGuardQuestions';
 import seoRoutes from '../data/seoRoutes.json';
+import { buildStaticPageSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { runCareerGuardVerification } from '../services/careerGuardService';
 import type { CareerGuardAnswers, CareerGuardAssessmentReport } from '../types/careerGuard';
@@ -78,11 +79,14 @@ function loadDraftAnswers(): CareerGuardAnswers | null {
 }
 
 export function CareerGuard() {
-  usePageSeo({
-    title: seoRoutes.careerGuard.title,
-    description: seoRoutes.careerGuard.description,
-    canonicalPath: '/career-guard',
-  });
+  usePageSeo(
+    buildStaticPageSeoData({
+      path: '/career-guard',
+      name: 'CareerGuard (Beta)',
+      title: seoRoutes.careerGuard.title,
+      description: seoRoutes.careerGuard.description,
+    }),
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });

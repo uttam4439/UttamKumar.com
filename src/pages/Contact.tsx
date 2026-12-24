@@ -16,6 +16,7 @@ import {
 import { isValidHttpUrl } from '../utils/jobValidation';
 import { submitOpportunity, type SubmissionResponse } from '../services/submissionService';
 import { SelectDropdown } from '../components/SelectDropdown';
+import { buildStaticPageSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import seoRoutes from '../data/seoRoutes.json';
 
@@ -57,12 +58,15 @@ export function Contact() {
 
   const hasQueryParams = Boolean(location.search);
 
-  usePageSeo({
-    title: seoRoutes.contact.title,
-    description: seoRoutes.contact.description,
-    canonicalPath: '/contact',
-    robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
-  });
+  usePageSeo(
+    buildStaticPageSeoData({
+      path: '/contact',
+      name: 'Contact & Submit Opportunity',
+      title: seoRoutes.contact.title,
+      description: seoRoutes.contact.description,
+      robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
+    }),
+  );
 
   useEffect(() => {
     const state = (location.state as ContactLocationState | null) ?? null;

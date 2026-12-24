@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, CheckCheck } from 'lucide-react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { sortCompanies } from '../utils/companyFilters';
+import { getCompanyPath } from '../utils/companySlug';
 import { formatDisplayDate, isValidHttpUrl } from '../utils/jobValidation';
 import { CompanyBadge } from './CompanyBadge';
 
@@ -58,7 +59,7 @@ export function RecentlyAddedCompanies() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-display text-base sm:text-lg font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
-                        <Link to={`/companies/${company.id}`} className="hover:underline">
+                        <Link to={getCompanyPath(company)} className="hover:underline">
                           {company.name}
                         </Link>
                       </h3>

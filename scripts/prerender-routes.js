@@ -1,267 +1,283 @@
 /**
- * scripts/prerender-routes.js
- * Generates static HTML files for all indexable SPA routes in dist/
- * ensuring GitHub Pages returns HTTP 200 OK directly to search engine crawlers
- * with synchronized route metadata, canonical URLs, Open Graph tags, and Schema.org JSON-LD.
+ * Post-build Static Route Prerenderer & Legacy Redirect Generator for GitHub Pages
+ *
+ * Emits:
+ * 1. Canonical HTML entrypoints for Home, Core Pages, Category Hubs, and Slug Company Pages
+ *    with exact synchronized `<title>`, `<meta>`, `<link rel="canonical">`, OG/Twitter, and JSON-LD.
+ * 2. One-hop permanent-intent HTML redirect files for legacy `/companies/COMP-XXX` URLs
+ *    (`noindex, follow` + canonical -> `/companies/<slug>` + meta refresh + instant location.replace)
+ *    with ZERO redirect chains or loops on static GitHub Pages.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assignUniqueCompanySlugs } from '../src/utils/companySlug.ts';
+import {
+  DEFAULT_OG_IMAGE,
+  MIN_PUBLISHED_CATEGORY_SIZE,
+  SITE_ORIGIN,
+  buildCategoriesIndexSeoData,
+  buildCategoryLandingSeoData,
+  buildCompaniesDirectorySeoData,
+  buildCompanySeoData,
+  buildHomeSeoData,
+  buildStaticPageSeoData,
+  shouldIndexCompany,
+} from '../src/utils/seoMetadata.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
-const BASE_URL = 'https://opportunityfinder.tech';
-const MIN_CATEGORY_COMPANIES = 10;
 
 if (!fs.existsSync(distDir)) {
-  console.error('[SEO Prerender] dist/ directory not found! Run vite build first.');
+  console.error('dist directory not found. Run `vite build` before running prerender.');
   process.exit(1);
 }
 
 const templatePath = path.join(distDir, 'index.html');
 if (!fs.existsSync(templatePath)) {
-  console.error('[SEO Prerender] dist/index.html not found!');
+  console.error('dist/index.html not found.');
   process.exit(1);
 }
+
 const templateHtml = fs.readFileSync(templatePath, 'utf-8');
 
-const companies = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'data', 'companies.json'), 'utf-8'));
-const seoRoutes = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'data', 'seoRoutes.json'), 'utf-8'));
-const categoryDefs = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoryDefinitions.json'), 'utf-8'));
+const rawCompanies = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'companies.json'), 'utf-8'),
+);
+const companies = assignUniqueCompanySlugs(rawCompanies);
+const seoRoutes = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'seoRoutes.json'), 'utf-8'),
+);
+const categoryDefs = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoryDefinitions.json'), 'utf-8'),
+);
 
 function matchesCategoryRule(company, rule = {}) {
-  if (
-    Array.isArray(rule.categories) &&
-    rule.categories.some((cat) => Array.isArray(company.categories) && company.categories.includes(cat))
-  ) {
-    return true;
+  if (Array.isArray(rule.categories) && rule.categories.length > 0) {
+    if (company.categories.some((c) => rule.categories.includes(c))) return true;
   }
-  if (Array.isArray(rule.industries) && rule.industries.includes(company.industry)) {
-    return true;
+  if (Array.isArray(rule.industries) && rule.industries.length > 0) {
+    if (rule.industries.includes(company.industry)) return true;
   }
-  if (
-    Array.isArray(rule.workModes) &&
-    rule.workModes.some((mode) => Array.isArray(company.workModes) && company.workModes.includes(mode))
-  ) {
-    return true;
+  if (Array.isArray(rule.workModes) && rule.workModes.length > 0) {
+    if (company.workModes.some((w) => rule.workModes.includes(w))) return true;
   }
   return false;
 }
 
-const routes = [
-  {
-    route: '/companies',
-    title: seoRoutes.companies.title,
-    description: seoRoutes.companies.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'Verified Company Career Directory',
-      url: `${BASE_URL}/companies`,
-      description: seoRoutes.companies.description,
-    },
-  },
-  {
-    route: '/categories',
-    title: seoRoutes.categories.title,
-    description: seoRoutes.categories.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'Career Categories & Verified Employer Hubs',
-      url: `${BASE_URL}/categories`,
-      description: seoRoutes.categories.description,
-    },
-  },
-  {
-    route: '/jobs',
-    title: seoRoutes.jobs.title,
-    description: seoRoutes.jobs.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'Sample Opportunities & Direct Portal Guide',
-      url: `${BASE_URL}/jobs`,
-      description: seoRoutes.jobs.description,
-    },
-  },
-  {
-    route: '/about',
-    title: seoRoutes.about.title,
-    description: seoRoutes.about.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'AboutPage',
-      name: 'About Opportunity Finder',
-      url: `${BASE_URL}/about`,
-      description: seoRoutes.about.description,
-    },
-  },
-  {
-    route: '/contact',
-    title: seoRoutes.contact.title,
-    description: seoRoutes.contact.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'ContactPage',
-      name: 'Submit an Official Career Page & Contact',
-      url: `${BASE_URL}/contact`,
-      description: seoRoutes.contact.description,
-    },
-  },
-  {
-    route: '/career-guard',
-    title: seoRoutes.careerGuard.title,
-    description: seoRoutes.careerGuard.description,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'CareerGuard (Beta) by Opportunity Finder',
-      applicationCategory: 'SecurityApplication',
-      operatingSystem: 'All',
-      url: `${BASE_URL}/career-guard`,
-      description: seoRoutes.careerGuard.description,
-    },
-  },
-];
-
-// Add published non-thin Category SEO hub pages
-for (const def of categoryDefs) {
-  const matchedCompanies = companies.filter((c) => matchesCategoryRule(c, def.matchRule));
-  if (matchedCompanies.length < MIN_CATEGORY_COMPANIES) continue;
-
-  routes.push({
-    route: `/categories/${def.slug}`,
-    title: def.seoTitle,
-    description: def.seoDescription,
-    schema: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          name: def.h1,
-          url: `${BASE_URL}/categories/${def.slug}`,
-          description: def.seoDescription,
-          numberOfItems: matchedCompanies.length,
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Categories', item: `${BASE_URL}/categories` },
-            { '@type': 'ListItem', position: 3, name: def.name, item: `${BASE_URL}/categories/${def.slug}` },
-          ],
-        },
-      ],
-    },
-  });
-}
-
-// Add all verified companies
-for (const company of companies) {
-  const locStr = Array.isArray(company.locations) ? company.locations.slice(0, 3).join(', ') : 'India & Global';
-  const desc = `Direct official career portal and verification details for ${company.name} (${locStr}). ${company.famousFor || company.description || 'Apply directly on the official employer portal.'}`;
-  routes.push({
-    route: `/companies/${company.id}`,
-    title: `${company.name} Careers & Official Career Portal — Opportunity Finder`,
-    description: desc.slice(0, 160),
-    schema: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Organization',
-          name: company.name,
-          url: `${BASE_URL}/companies/${company.id}`,
-          description: company.description || company.famousFor,
-          sameAs: [company.careersUrl],
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Companies', item: `${BASE_URL}/companies` },
-            { '@type': 'ListItem', position: 3, name: company.name, item: `${BASE_URL}/companies/${company.id}` },
-          ],
-        },
-      ],
-    },
-  });
-}
+const publishedCategoriesWithCounts = categoryDefs
+  .map((def) => ({
+    ...def,
+    companies: companies.filter((c) => shouldIndexCompany(c) && matchesCategoryRule(c, def.matchRule)),
+  }))
+  .filter((entry) => entry.companies.length >= MIN_PUBLISHED_CATEGORY_SIZE)
+  .map((entry) => ({
+    ...entry,
+    companyCount: entry.companies.length,
+  }));
 
 function escapeAttr(value) {
-  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }
 
-function customizeHtml(template, meta) {
-  const canonicalUrl = `${BASE_URL}${meta.route}`;
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function customizeHtml(template, seo) {
+  const cleanPath = seo.canonicalPath.startsWith('/') ? seo.canonicalPath : `/${seo.canonicalPath}`;
+  const canonicalUrl = cleanPath === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${cleanPath}`;
+  const titleEscaped = escapeHtml(seo.title);
+  const titleAttr = escapeAttr(seo.title);
+  const descAttr = escapeAttr(seo.description);
+  const robotsAttr = escapeAttr(seo.robots || 'index, follow');
+  const ogImage = escapeAttr(seo.ogImage || DEFAULT_OG_IMAGE);
+  const ogImageAlt = escapeAttr(seo.ogImageAlt || seo.title);
+
   let html = template;
 
-  html = html.replace(/<title>.*?<\/title>/i, () => `<title>${meta.title}</title>`);
-
+  html = html.replace(/<title>.*?<\/title>/is, `<title>${titleEscaped}</title>`);
   html = html.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta name="description" content="${escapeAttr(meta.description)}" />`
+    /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="description" content="${descAttr}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="robots"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="robots" content="${robotsAttr}" />`,
+  );
+  html = html.replace(
+    /<link\s+rel="canonical"[\s\S]*?href="[^"]*"\s*\/>/i,
+    `<link rel="canonical" href="${canonicalUrl}" />`,
   );
 
+  // Open Graph & Twitter
   html = html.replace(
-    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-    () => `<link rel="canonical" href="${canonicalUrl}" />`
+    /<meta\s+property="og:url"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta property="og:url" content="${canonicalUrl}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta property="og:title" content="${titleAttr}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta property="og:description" content="${descAttr}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:image"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta property="og:image" content="${ogImage}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:image:alt"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta property="og:image:alt" content="${ogImageAlt}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:url"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:url" content="${canonicalUrl}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:title"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:title" content="${titleAttr}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:description" content="${descAttr}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:image" content="${ogImage}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image:alt"[\s\S]*?content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:image:alt" content="${ogImageAlt}" />`,
   );
 
-  html = html.replace(
-    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:title" content="${escapeAttr(meta.title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:url" content="${canonicalUrl}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:description" content="${escapeAttr(meta.description)}" />`
-  );
-
-  html = html.replace(
-    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta name="twitter:url" content="${canonicalUrl}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`
-  );
-
-  if (meta.schema) {
-    const jsonLd = `<script type="application/ld+json">\n      ${JSON.stringify(meta.schema, null, 2).split('\n').join('\n      ')}\n    </script>`;
-    html = html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i, () => jsonLd);
+  if (seo.jsonLd) {
+    const serialized = JSON.stringify(seo.jsonLd, null, 2).split('\n').join('\n    ');
+    const jsonLdTag = `<script type="application/ld+json" data-seo-managed="true">\n    ${serialized}\n    </script>`;
+    html = html.replace(
+      /<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/i,
+      jsonLdTag,
+    );
   }
 
   return html;
 }
 
-let generatedCount = 0;
-for (const item of routes) {
-  const customized = customizeHtml(templateHtml, item);
+function buildLegacyRedirectHtml(company, targetPath) {
+  const targetUrl = `${SITE_ORIGIN}${targetPath}`;
+  const safeName = escapeHtml(company.name);
+  const safeTargetUrl = escapeAttr(targetUrl);
 
-  const dirPath = path.join(distDir, ...item.route.split('/').filter(Boolean));
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
-  }
-  fs.writeFileSync(path.join(dirPath, 'index.html'), customized, 'utf-8');
-
-  const routeHtmlPath = path.join(distDir, `${item.route.replace(/^\//, '')}.html`);
-  const routeHtmlDir = path.dirname(routeHtmlPath);
-  if (!fs.existsSync(routeHtmlDir)) {
-    fs.mkdirSync(routeHtmlDir, { recursive: true });
-  }
-  fs.writeFileSync(routeHtmlPath, customized, 'utf-8');
-
-  generatedCount++;
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${safeName} Careers — Moved Permanently | Opportunity Finder</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="${safeTargetUrl}" />
+    <meta http-equiv="refresh" content="0;url=${safeTargetUrl}" />
+    <script>window.location.replace(${JSON.stringify(targetUrl)});</script>
+  </head>
+  <body style="font-family:system-ui,-apple-system,sans-serif;background:#E5E8CE;color:#292D29;padding:2rem;">
+    <main style="max-width:600px;margin:2rem auto;background:#F7F7EF;border:1px solid #C9D0B6;padding:1.5rem;border-radius:6px;">
+      <h1 style="color:#344B38;font-size:1.25rem;margin-top:0;">${safeName} Careers</h1>
+      <p>This company profile has moved permanently to a cleaner URL:</p>
+      <p><a href="${safeTargetUrl}" style="color:#344B38;font-weight:700;">${escapeHtml(targetUrl)}</a></p>
+    </main>
+  </body>
+</html>
+`;
 }
 
-console.log(`[SEO Prerender] Successfully generated static HTML files for ${generatedCount} routes in dist/`);
+// 1. Update dist/index.html with live company/category counts & WebSite+Organization graph
+const homeSeo = buildHomeSeoData(companies.length, publishedCategoriesWithCounts.length);
+fs.writeFileSync(templatePath, customizeHtml(templateHtml, homeSeo), 'utf-8');
+
+// 2. Collect all routes to prerender
+const routeSpecs = [
+  buildCompaniesDirectorySeoData(companies, false),
+  buildCategoriesIndexSeoData(publishedCategoriesWithCounts),
+  buildStaticPageSeoData({
+    path: '/about',
+    name: 'About Opportunity Finder',
+    title: seoRoutes.about.title,
+    description: seoRoutes.about.description,
+  }),
+  buildStaticPageSeoData({
+    path: '/contact',
+    name: 'Contact & Submit Opportunity',
+    title: seoRoutes.contact.title,
+    description: seoRoutes.contact.description,
+  }),
+  buildStaticPageSeoData({
+    path: '/career-guard',
+    name: 'CareerGuard (Beta)',
+    title: seoRoutes.careerGuard.title,
+    description: seoRoutes.careerGuard.description,
+  }),
+  buildStaticPageSeoData({
+    path: '/jobs',
+    name: 'Explore Opportunities',
+    title: seoRoutes.jobs.title,
+    description: seoRoutes.jobs.description,
+  }),
+  ...publishedCategoriesWithCounts.map((entry) =>
+    buildCategoryLandingSeoData(entry, entry.companies),
+  ),
+  ...companies.map((company) => buildCompanySeoData(company, categoryDefs)),
+];
+
+for (const spec of routeSpecs) {
+  const customized = customizeHtml(templateHtml, spec);
+  const segments = spec.canonicalPath.split('/').filter(Boolean);
+  const dirPath = path.join(distDir, ...segments);
+  fs.mkdirSync(dirPath, { recursive: true });
+  fs.writeFileSync(path.join(dirPath, 'index.html'), customized, 'utf-8');
+
+  const routeHtmlPath = path.join(distDir, `${spec.canonicalPath.replace(/^\//, '')}.html`);
+  fs.mkdirSync(path.dirname(routeHtmlPath), { recursive: true });
+  fs.writeFileSync(routeHtmlPath, customized, 'utf-8');
+}
+
+// 3. Emit 1-hop legacy redirect files for old `/companies/COMP-XXX` URLs
+let legacyRedirectCount = 0;
+for (const company of companies) {
+  const targetPath = `/companies/${company.slug}`;
+  if (targetPath === `/companies/${company.id}`) continue;
+
+  const redirectHtml = buildLegacyRedirectHtml(company, targetPath);
+
+  const legacyDir = path.join(distDir, 'companies', company.id);
+  fs.mkdirSync(legacyDir, { recursive: true });
+  fs.writeFileSync(path.join(legacyDir, 'index.html'), redirectHtml, 'utf-8');
+
+  const legacyFile = path.join(distDir, 'companies', `${company.id}.html`);
+  fs.writeFileSync(legacyFile, redirectHtml, 'utf-8');
+  legacyRedirectCount += 1;
+}
+
+// 4. Ensure fallback dist/404.html carries noindex, follow so unmapped paths never index
+const notFoundPath = path.join(distDir, '404.html');
+if (fs.existsSync(notFoundPath)) {
+  const notFoundHtml = fs.readFileSync(notFoundPath, 'utf-8');
+  fs.writeFileSync(
+    notFoundPath,
+    notFoundHtml.replace(
+      /<meta\s+name="robots"[\s\S]*?content="[^"]*"\s*\/>/i,
+      '<meta name="robots" content="noindex, follow" />',
+    ),
+    'utf-8',
+  );
+}
+
+console.log(
+  `✓ Prerendered ${routeSpecs.length + 1} canonical routes + ${legacyRedirectCount} legacy one-hop redirects in ${distDir}`,
+);
