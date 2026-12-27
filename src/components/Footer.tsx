@@ -62,7 +62,7 @@ export function Footer() {
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
               <li>
-                <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
+                <Link to="/companies" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
                   Company Directory
                 </Link>
               </li>

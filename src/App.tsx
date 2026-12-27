@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { Home } from './pages/Home';
@@ -26,6 +26,11 @@ function RouteLoadingFallback() {
   );
 }
 
+function DiscoverToCompaniesRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/companies${search}`} replace />;
+}
+
 export function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -46,6 +51,7 @@ export function App() {
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/jobs/:id" element={<JobDetails />} />
               <Route path="/companies" element={<Companies />} />
+              <Route path="/discover" element={<DiscoverToCompaniesRedirect />} />
               <Route path="/companies/:slug" element={<CompanyDetails />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/categories/:slug" element={<CategoryLanding />} />

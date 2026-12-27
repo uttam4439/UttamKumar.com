@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -17,6 +17,10 @@ import { CompanyBadge } from '../components/CompanyBadge';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS } from '../data/categoryPages';
 import { ALL_JOBS } from '../data/jobsRepository';
+import {
+  fetchCompanyVerifiedOpportunities,
+  type VerifiedOpportunityRecord,
+} from '../services/opportunityDiscoveryService';
 import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import {
   buildCompanySeoData,
@@ -52,6 +56,27 @@ export function CompanyDetails() {
   }, [company]);
 
   usePageSeo(seoSpec);
+
+  const [verifiedOpenings, setVerifiedOpenings] = useState<VerifiedOpportunityRecord[]>([]);
+  const [openingsLoading, setOpeningsLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!company?.id || resolution.needsRedirect) {
+      setVerifiedOpenings([]);
+      return;
+    }
+    setOpeningsLoading(true);
+    void fetchCompanyVerifiedOpportunities(company.id).then(({ opportunities }) => {
+      if (!cancelled) {
+        setVerifiedOpenings(opportunities);
+        setOpeningsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [company?.id, resolution.needsRedirect]);
 
   // Permanent client-side canonicalization for legacy /companies/COMP-XXX or mixed-case slugs
   if (resolution.needsRedirect && company) {
@@ -425,6 +450,90 @@ export function CompanyDetails() {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* Verified Active Opportunities (Live Database) */}
+        <section
+          aria-labelledby="verified-openings-heading"
+          className="mt-7 border-b border-[#DDE2CB] pb-7"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 id="verified-openings-heading" className="font-display text-lg font-bold text-[#344B38]">
+                Verified Active Opportunities at {company.name}
+              </h2>
+              <p className="mt-1 text-xs text-[#585E53]">
+                {openingsLoading
+                  ? 'Checking currently verified openings...'
+                  : verifiedOpenings.length > 0
+                    ? `${verifiedOpenings.length} active verified ${verifiedOpenings.length === 1 ? 'opening' : 'openings'} linked directly to official application portals.`
+                    : 'Career page available — no active opening is currently indexed directly here; check the official careers link above for live roles.'}
+              </p>
+            </div>
+          </div>
+
+          {!openingsLoading && verifiedOpenings.length > 0 && (
+            <div className="mt-4 space-y-3">
+              {verifiedOpenings.map((opp) => {
+                const applyUrl = isValidHttpUrl(opp.officialApplicationUrl)
+                  ? opp.officialApplicationUrl
+                  : hasValidCareersUrl
+                    ? company.careersUrl
+                    : '';
+                const locationText =
+                  opp.locationRaw ||
+                  [opp.city, opp.country].filter(Boolean).join(', ') ||
+                  'Listed on portal';
+
+                return (
+                  <div
+                    key={opp.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-sm border border-[#C9D0B6] bg-[#FAFBF5] p-4 transition-colors hover:border-[#789575]"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display font-bold text-sm sm:text-base text-[#344B38]">
+                        {opp.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[11px] text-[#585E53]">
+                        {[
+                          locationText,
+                          opp.workMode,
+                          opp.opportunityType || opp.experienceLevel,
+                          opp.compensationRaw,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      {opp.requiredSkills && opp.requiredSkills.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {opp.requiredSkills.slice(0, 6).map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded-sm border border-[#DCE1C4] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] text-[#344B38]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {applyUrl && (
+                      <a
+                        href={applyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-sage-primary inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-bold"
+                      >
+                        <span>Apply Directly</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* Sample / Reference Opportunities (if matched in sample dataset) */}

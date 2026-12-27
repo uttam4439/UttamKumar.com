@@ -74,8 +74,8 @@ export function Navbar() {
                 setMobileOpen(false);
                 navigate('/companies');
               }}
-              aria-label="Search directory"
-              title="Search companies and opportunities"
+              aria-label="Search companies and opportunities"
+              title="Search companies and verified opportunities"
               className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#E5E8CE]"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -454,5 +454,82 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  if (action === 'embed_pending_opportunities') {
+    const requestedBatch = Number.isFinite(body.batchSize) ? Number(body.batchSize) : 35;
+    const batchSize = Math.max(1, Math.min(requestedBatch, MAX_BATCH_SIZE));
+    const statuses = body.forceReindexFailed ? ['pending', 'failed', 'processing'] : ['pending', 'failed'];
+
+    const { data: oppRows, error: fetchErr } = await adminClient
+      .from('opportunities')
+      .select('id, title, company_name, search_document')
+      .in('embedding_status', statuses)
+      .order('last_verified_at', { ascending: false })
+      .limit(batchSize);
+
+    if (fetchErr) {
+      return jsonResponse({ error: `Failed to load pending opportunities: ${fetchErr.message}` }, 500);
+    }
+
+    if (!oppRows || oppRows.length === 0) {
+      return jsonResponse({
+        action: 'embed_pending_opportunities',
+        processed: 0,
+        succeeded: 0,
+        failed: 0,
+        message: 'All opportunity embeddings are up to date.',
+      });
+    }
+
+    // @ts-expect-error Supabase.ai is provided by Supabase Edge Runtime
+    const session = new Supabase.ai.Session('gte-small');
+    let succeeded = 0;
+    let failed = 0;
+    const errors: Array<{ id: string; error: string }> = [];
+
+    for (const row of oppRows) {
+      const doc = typeof row.search_document === 'string' && row.search_document.trim()
+        ? row.search_document.trim()
+        : `${row.title || ''} at ${row.company_name || ''}`;
+      try {
+        const vectorLiteral = await generateEmbeddingWithRetry(session, doc, 3);
+        const { error: updErr } = await adminClient
+          .from('opportunities')
+          .update({
+            embedding: vectorLiteral,
+            embedding_status: 'completed',
+            embedding_model: EMBEDDING_MODEL,
+            embedded_at: new Date().toISOString(),
+          })
+          .eq('id', row.id);
+        if (updErr) throw new Error(updErr.message);
+        succeeded++;
+      } catch (err) {
+        failed++;
+        const msg = err instanceof Error ? err.message : 'Unknown embedding error';
+        errors.push({ id: row.id, error: msg.slice(0, 200) });
+        await adminClient
+          .from('opportunities')
+          .update({ embedding_status: 'failed' })
+          .eq('id', row.id);
+      }
+    }
+
+    const { count: remainingPending } = await adminClient
+      .from('opportunities')
+      .select('id', { count: 'exact', head: true })
+      .in('embedding_status', ['pending', 'failed']);
+
+    return jsonResponse({
+      action: 'embed_pending_opportunities',
+      model: EMBEDDING_MODEL,
+      dimensions: EMBEDDING_DIMENSIONS,
+      processed: oppRows.length,
+      succeeded,
+      failed,
+      remainingPending: remainingPending ?? 0,
+      errors: errors.slice(0, 5),
+    });
+  }
+
   return jsonResponse({ error: `Unsupported action: ${action}` }, 400);
 });

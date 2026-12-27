@@ -1,0 +1,55 @@
+name: Discover and Verify Official Career Opportunities
+
+on:
+  schedule:
+    # Runs every 12 hours within free GitHub Actions limits
+    - cron: '15 */12 * * *'
+  workflow_dispatch:
+    inputs:
+      company_limit:
+        description: 'Number of companies to inspect during discovery'
+        required: false
+        default: '40'
+      source_limit:
+        description: 'Number of supported career sources to scrape'
+        required: false
+        default: '25'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discover-opportunities
+  cancel-in-progress: true
+
+jobs:
+  discover-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install scraper dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Run Python scraper & verifier unit tests
+        run: python -m unittest discover -s scraper/tests -v
+
+      - name: Run background official source discovery, extraction & verification
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OF_SCRAPER_TIMEOUT_SEC: '10'
+          OF_SCRAPER_RATE_LIMIT_SEC: '1.0'
+          OF_MAX_JOBS_PER_SOURCE: '35'
+        run: |
+          python -m scraper.cli discover --limit "${{ github.event.inputs.company_limit || '40' }}"
+          python -m scraper.cli scrape --limit "${{ github.event.inputs.source_limit || '25' }}" --trigger github_actions
+          python -m scraper.cli verify --limit 80 --trigger github_actions

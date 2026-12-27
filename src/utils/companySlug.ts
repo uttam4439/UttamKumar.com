@@ -171,5 +171,18 @@ export function resolveCompanyParam<
     };
   }
 
+  // Also resolve database-suffixed slugs like "sarvam-ai-comp-596" to canonical "/companies/sarvam-ai"
+  const suffixedIdMatch = normalized.match(/-(comp-\d+)$/i);
+  if (suffixedIdMatch) {
+    const recovered = byId.get(suffixedIdMatch[1].toLowerCase());
+    if (recovered) {
+      return {
+        company: recovered,
+        matchedBy: 'id',
+        needsRedirect: true,
+      };
+    }
+  }
+
   return { company: undefined, matchedBy: null, needsRedirect: false };
 }

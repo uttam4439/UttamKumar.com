@@ -13,22 +13,21 @@ import {
   Table,
   X,
 } from 'lucide-react';
-import { FEATURE_FLAGS } from '../config/features';
-import { AiSearchResultsPanel } from '../components/AiSearchResultsPanel';
 import { CompanyCard } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
 import { SelectDropdown } from '../components/SelectDropdown';
+import { UnifiedCompanyResultCard } from '../components/UnifiedCompanyResultCard';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getCompanyPath } from '../utils/companySlug';
 import { buildCompaniesDirectorySeoData } from '../utils/seoMetadata';
 import {
-  AI_SEARCH_SUGGESTIONS,
-  clearAiSearchHistory,
-  executeAiHybridSearch,
-  loadAiSearchHistory,
-  saveAiSearchHistory,
-  type AiSearchResponse,
-} from '../services/aiSearchService';
+  clearDiscoveryHistory,
+  executeUnifiedDirectorySearch,
+  loadDiscoveryHistory,
+  saveDiscoveryHistory,
+  UNIFIED_SEARCH_SUGGESTIONS,
+  type UnifiedCompanySearchResult,
+} from '../services/opportunityDiscoveryService';
 import { CAREER_CATEGORIES, type CompanyFilterState, type CompanySortOption } from '../types/company';
 import {
   DEFAULT_COMPANY_FILTER_STATE,
@@ -133,29 +132,13 @@ export function Companies() {
   );
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
-
-  const searchMode: 'keyword' | 'ai' =
-    FEATURE_FLAGS.AI_SEARCH &&
-    (searchParams.get('mode') === 'ai' || searchParams.get('ai') === '1')
-      ? 'ai'
-      : 'keyword';
-
-  // Ensure legacy or manual ?mode=ai / ?ai=1 URLs resolve cleanly to standard keyword mode when AI Search is hidden
-  useEffect(() => {
-    if (FEATURE_FLAGS.AI_SEARCH) return;
-    if (searchParams.has('mode') || searchParams.has('ai')) {
-      const next = new URLSearchParams(searchParams);
-      next.delete('mode');
-      next.delete('ai');
-      setSearchParams(next, { replace: true });
-    }
-  }, [searchParams, setSearchParams]);
-  const [aiDraftQuery, setAiDraftQuery] = useState<string>(() => searchParams.get('q') ?? '');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiResponse, setAiResponse] = useState<AiSearchResponse | null>(null);
-  const [aiHistory, setAiHistory] = useState<string[]>(() => loadAiSearchHistory());
-  const lastAiKeyRef = useRef<string>('');
+  const [unifiedVisibleCount, setUnifiedVisibleCount] = useState(12);
+  const [draftQuery, setDraftQuery] = useState<string>(() => searchParams.get('q') ?? '');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchResult, setSearchResult] = useState<UnifiedCompanySearchResult | null>(null);
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => loadDiscoveryHistory());
+  const lastSearchKeyRef = useRef<string>('');
 
   const hasQueryParams = searchParams.toString().length > 0;
 
@@ -225,39 +208,58 @@ export function Companies() {
     [filterOptions.locationHierarchy, filters.country]
   );
 
-  const updateUrlParams = (
-    nextFilters: CompanyFilterState,
-    nextSort: CompanySortOption = sortBy,
-    nextMode: 'keyword' | 'ai' = searchMode,
-  ) => {
-    setVisibleCount(PAGE_BATCH_SIZE);
-    const params = new URLSearchParams();
-    if (nextFilters.query.trim()) params.set('q', nextFilters.query);
-    if (nextFilters.category !== 'All') params.set('category', nextFilters.category);
-    if (nextFilters.country && nextFilters.country !== 'All') params.set('country', nextFilters.country);
-    if (nextFilters.state && nextFilters.state !== 'All') params.set('state', nextFilters.state);
-    if (nextFilters.location && nextFilters.location !== 'All') params.set('location', nextFilters.location);
-    if (nextFilters.workMode !== 'All') params.set('workMode', nextFilters.workMode);
-    if (nextFilters.industry !== 'All') params.set('industry', nextFilters.industry);
-    if (nextSort !== 'featured') params.set('sort', nextSort);
-    if (FEATURE_FLAGS.AI_SEARCH && nextMode === 'ai') params.set('mode', 'ai');
-    setSearchParams(params, { replace: true });
-  };
+  const updateUrlParams = useCallback(
+    (nextFilters: CompanyFilterState, nextSort: CompanySortOption = sortBy) => {
+      setVisibleCount(PAGE_BATCH_SIZE);
+      setUnifiedVisibleCount(12);
+      const params = new URLSearchParams();
+      if (nextFilters.query.trim()) params.set('q', nextFilters.query.trim());
+      if (nextFilters.category !== 'All') params.set('category', nextFilters.category);
+      if (nextFilters.country && nextFilters.country !== 'All') params.set('country', nextFilters.country);
+      if (nextFilters.state && nextFilters.state !== 'All') params.set('state', nextFilters.state);
+      if (nextFilters.location && nextFilters.location !== 'All') params.set('location', nextFilters.location);
+      if (nextFilters.workMode !== 'All') params.set('workMode', nextFilters.workMode);
+      if (nextFilters.industry !== 'All') params.set('industry', nextFilters.industry);
+      if (nextSort !== 'featured') params.set('sort', nextSort);
+      setSearchParams(params, { replace: true });
+    },
+    [setSearchParams, sortBy],
+  );
 
-  const runAiSearch = useCallback(
-    async (queryToRun: string, explicitFilters = filters) => {
-      if (!FEATURE_FLAGS.AI_SEARCH) return;
+  // Cleanly remove deprecated ?mode=ai or ?ai=1 URL params into the single unified directory view
+  useEffect(() => {
+    if (searchParams.has('mode') || searchParams.has('ai')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('mode');
+      next.delete('ai');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  // Keep draftQuery synchronized when navigating externally (e.g., from Homepage search or Popular chips)
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') ?? '';
+    setDraftQuery((prev) => (prev === urlQuery ? prev : urlQuery));
+  }, [searchParams]);
+
+  // Debounce draft typing cleanly into ?q=
+  useEffect(() => {
+    const cleanDraft = draftQuery.trim();
+    const cleanUrl = (searchParams.get('q') ?? '').trim();
+    if (cleanDraft === cleanUrl) return;
+    const timer = window.setTimeout(() => {
+      updateUrlParams({ ...filters, query: cleanDraft }, sortBy);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [draftQuery, filters, sortBy, searchParams, updateUrlParams]);
+
+  const runUnifiedSearch = useCallback(
+    async (queryToRun: string, explicitFilters = filters, persistHistory = false) => {
       const clean = queryToRun.trim();
-      const hasAnyExplicit =
-        explicitFilters.category !== 'All' ||
-        (explicitFilters.country && explicitFilters.country !== 'All') ||
-        (explicitFilters.state && explicitFilters.state !== 'All') ||
-        explicitFilters.industry !== 'All' ||
-        explicitFilters.workMode !== 'All';
-
-      if (!clean && !hasAnyExplicit) {
-        setAiResponse(null);
-        setAiError(null);
+      if (!clean) {
+        setSearchResult(null);
+        setSearchError(null);
+        setSearchLoading(false);
         return;
       }
 
@@ -269,16 +271,20 @@ export function Companies() {
         cat: explicitFilters.category,
         w: explicitFilters.workMode,
       });
-      lastAiKeyRef.current = runKey;
 
-      setAiLoading(true);
-      setAiError(null);
+      if (runKey === lastSearchKeyRef.current && searchResult) {
+        return;
+      }
+      lastSearchKeyRef.current = runKey;
 
-      if (clean) {
-        setAiHistory(saveAiSearchHistory(clean));
+      setSearchLoading(true);
+      setSearchError(null);
+
+      if (persistHistory) {
+        setSearchHistory(saveDiscoveryHistory(clean));
       }
 
-      const { data, error } = await executeAiHybridSearch({
+      const { data, error } = await executeUnifiedDirectorySearch({
         query: clean,
         filters: {
           country: explicitFilters.country,
@@ -290,23 +296,27 @@ export function Companies() {
         limit: 24,
       });
 
-      setAiLoading(false);
+      setSearchLoading(false);
       if (error || !data) {
-        setAiError(error || 'Unable to execute AI search right now.');
-        setAiResponse(null);
+        setSearchError(error || 'Unable to execute directory search right now.');
+        setSearchResult(null);
         return;
       }
-      setAiResponse(data);
+      setSearchResult(data);
     },
-    [filters],
+    [filters, searchResult],
   );
 
   useEffect(() => {
-    if (searchMode !== 'ai') return;
     const urlQuery = (searchParams.get('q') ?? '').trim();
-    if (urlQuery && urlQuery !== aiDraftQuery.trim() && !aiResponse) {
-      setAiDraftQuery(urlQuery);
+    if (!urlQuery) {
+      lastSearchKeyRef.current = '';
+      setSearchResult(null);
+      setSearchError(null);
+      setSearchLoading(false);
+      return;
     }
+
     const currentKey = JSON.stringify({
       q: urlQuery.toLowerCase(),
       c: filters.country ?? 'All',
@@ -315,47 +325,31 @@ export function Companies() {
       cat: filters.category,
       w: filters.workMode,
     });
-    const hasFilter =
-      filters.category !== 'All' ||
-      (filters.country && filters.country !== 'All') ||
-      (filters.state && filters.state !== 'All') ||
-      filters.industry !== 'All' ||
-      filters.workMode !== 'All';
 
-    if ((urlQuery || (aiResponse && hasFilter)) && currentKey !== lastAiKeyRef.current) {
-      void runAiSearch(urlQuery, filters);
+    if (currentKey !== lastSearchKeyRef.current) {
+      void runUnifiedSearch(urlQuery, filters, true);
     }
-  }, [searchMode, searchParams, filters, aiResponse, aiDraftQuery, runAiSearch]);
+  }, [searchParams, filters, runUnifiedSearch]);
 
-  const handleAiSubmit = (e?: React.FormEvent, overrideQuery?: string) => {
+  const handleSearchSubmit = (e?: React.FormEvent, overrideQuery?: string) => {
     if (e) e.preventDefault();
-    if (!FEATURE_FLAGS.AI_SEARCH) return;
-    const targetQuery = overrideQuery !== undefined ? overrideQuery : aiDraftQuery;
-    setAiDraftQuery(targetQuery);
-    updateUrlParams({ ...filters, query: targetQuery }, sortBy, 'ai');
-    void runAiSearch(targetQuery, { ...filters, query: targetQuery });
-  };
-
-  const handleModeSwitch = (nextMode: 'keyword' | 'ai') => {
-    setAiError(null);
-    if (nextMode === 'ai' && FEATURE_FLAGS.AI_SEARCH) {
-      const carryQuery = (aiDraftQuery || filters.query).trim();
-      setAiDraftQuery(carryQuery);
-      updateUrlParams({ ...filters, query: carryQuery }, sortBy, 'ai');
-      if (carryQuery) {
-        void runAiSearch(carryQuery, filters);
-      }
+    const targetQuery = (overrideQuery !== undefined ? overrideQuery : draftQuery).trim();
+    setDraftQuery(targetQuery);
+    updateUrlParams({ ...filters, query: targetQuery }, sortBy);
+    if (targetQuery) {
+      lastSearchKeyRef.current = '';
+      void runUnifiedSearch(targetQuery, { ...filters, query: targetQuery }, true);
     } else {
-      updateUrlParams(filters, sortBy, 'keyword');
+      handleClearSearch();
     }
   };
 
-  const handleClearAiSearch = () => {
-    setAiDraftQuery('');
-    setAiResponse(null);
-    setAiError(null);
-    lastAiKeyRef.current = '';
-    updateUrlParams({ ...filters, query: '' }, sortBy, searchMode);
+  const handleClearSearch = () => {
+    setDraftQuery('');
+    setSearchResult(null);
+    setSearchError(null);
+    lastSearchKeyRef.current = '';
+    updateUrlParams({ ...filters, query: '' }, sortBy);
   };
 
   const handleCountryChange = (nextCountry: string) => {
@@ -397,11 +391,11 @@ export function Companies() {
   }, [filters]);
 
   const handleClearFilters = () => {
-    setAiDraftQuery('');
-    setAiResponse(null);
-    setAiError(null);
-    lastAiKeyRef.current = '';
-    updateUrlParams({ ...DEFAULT_COMPANY_FILTER_STATE, query: '' }, sortBy, searchMode);
+    setDraftQuery('');
+    setSearchResult(null);
+    setSearchError(null);
+    lastSearchKeyRef.current = '';
+    updateUrlParams({ ...DEFAULT_COMPANY_FILTER_STATE, query: '' }, sortBy);
   };
 
   const handleRemoveChip = (key: keyof CompanyFilterState) => {
@@ -484,108 +478,42 @@ export function Companies() {
         {/* Unified Compact Search, Quick Filters & Collapsible Advanced Tray */}
         <div className="mt-2.5 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-2 sm:p-2.5 shadow-xs space-y-2">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-            {/* Search Input + Optional Mode Switcher */}
-            <div className="flex flex-1 min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-              {FEATURE_FLAGS.AI_SEARCH && (
-                <div
-                  role="tablist"
-                  aria-label="Search Mode"
-                  className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto h-10 shrink-0 items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-0.5"
-                >
+            {/* Single Unified Search Bar (Companies + Roles + Skills + Locations) */}
+            <form onSubmit={(e) => handleSearchSubmit(e)} className="flex flex-1 min-w-0 gap-1.5">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#567254] shrink-0"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={draftQuery}
+                  onChange={(e) => setDraftQuery(e.target.value)}
+                  placeholder="Search companies, roles, skills, or locations (e.g. 'Remote Java developer jobs')..."
+                  aria-label="Search companies, roles, skills, or locations"
+                  className={`h-10 w-full rounded-sm border border-[#A9B99B] bg-[#FAFBF5] pl-9 ${draftQuery ? 'pr-9' : 'pr-3'} text-[13px] text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:outline-none text-ellipsis`}
+                />
+                {draftQuery && (
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={searchMode === 'keyword'}
-                    onClick={() => handleModeSwitch('keyword')}
-                    className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
-                      searchMode === 'keyword'
-                        ? 'bg-[#344B38] text-[#F7F7EF]'
-                        : 'text-[#585E53] hover:text-[#344B38]'
-                    }`}
+                    onClick={handleClearSearch}
+                    aria-label="Clear search query"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-[#777D72] hover:text-[#344B38] transition-colors cursor-pointer"
                   >
-                    <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Keyword</span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={searchMode === 'ai'}
-                    onClick={() => handleModeSwitch('ai')}
-                    className={`inline-flex h-[34px] justify-center items-center gap-1.5 rounded-xs px-2.5 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
-                      searchMode === 'ai'
-                        ? 'bg-[#344B38] text-[#F7F7EF]'
-                        : 'text-[#585E53] hover:text-[#344B38]'
-                    }`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${searchMode === 'ai' ? 'bg-[#E5E8CE]' : 'bg-[#789575]'}`} aria-hidden="true" />
-                    <span>AI Search</span>
-                  </button>
-                </div>
-              )}
-
-              {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' ? (
-                <form onSubmit={(e) => handleAiSubmit(e)} className="flex-1 min-w-0 flex gap-1.5">
-                  <div className="relative flex-1 min-w-0">
-                    <Search
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#567254] shrink-0"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      value={aiDraftQuery}
-                      onChange={(e) => setAiDraftQuery(e.target.value)}
-                      placeholder="Ask naturally, e.g. 'iOS startups in India'..."
-                      aria-label="Ask AI Hybrid Search in natural language"
-                      className={`h-10 w-full rounded-sm border border-[#A9B99B] bg-[#FAFBF5] pl-9 ${aiDraftQuery ? 'pr-9' : 'pr-3'} text-[13px] text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:outline-none text-ellipsis`}
-                    />
-                    {aiDraftQuery && (
-                      <button
-                        type="button"
-                        onClick={handleClearAiSearch}
-                        aria-label="Clear AI search query"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-[#777D72] hover:text-[#344B38] transition-colors cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={aiLoading}
-                    className="btn-sage-primary inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3.5 font-mono text-[11px] font-bold disabled:opacity-60 cursor-pointer"
-                  >
-                    <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="hidden sm:inline">{aiLoading ? 'Searching...' : 'Ask AI'}</span>
-                    <span className="sm:hidden">{aiLoading ? '...' : 'Go'}</span>
-                  </button>
-                </form>
-              ) : (
-                <div className="relative flex-1 min-w-0">
-                  <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777D72] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={filters.query}
-                    onChange={(e) => updateUrlParams({ ...filters, query: e.target.value })}
-                    placeholder="Search 743 companies, skills, or roles..."
-                    aria-label="Search companies by name, category, famous for, or technology"
-                    className={`h-10 w-full rounded-sm border border-[#A9B99B] bg-[#FAFBF5] pl-9 ${filters.query ? 'pr-9' : 'pr-3'} text-[13px] text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:outline-none text-ellipsis`}
-                  />
-                  {filters.query && (
-                    <button
-                      type="button"
-                      onClick={() => updateUrlParams({ ...filters, query: '' })}
-                      aria-label="Clear search query"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-[#777D72] hover:text-[#344B38] transition-colors cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={searchLoading}
+                className="btn-sage-primary inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3.5 font-mono text-[11px] font-bold disabled:opacity-60 cursor-pointer"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{searchLoading ? 'Searching...' : 'Search'}</span>
+                <span className="sm:hidden">{searchLoading ? '...' : 'Go'}</span>
+              </button>
+            </form>
 
             {/* Common Compact Dropdowns + Collapsible Filters Toggle */}
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-nowrap sm:items-center sm:gap-1.5 shrink-0">
@@ -621,7 +549,7 @@ export function Companies() {
                 ))}
               </SelectDropdown>
 
-              {searchMode === 'keyword' && (
+              {!filters.query.trim() && (
                 <SelectDropdown
                   leftIcon={ArrowUpDown}
                   value={sortBy}
@@ -643,7 +571,7 @@ export function Companies() {
                 aria-expanded={advancedFiltersOpen}
                 aria-controls="advanced-directory-filters"
                 className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border px-3 font-mono text-[11px] font-bold transition-colors ${
-                  searchMode === 'ai' ? 'col-span-2 sm:col-span-1 w-full sm:w-auto' : 'w-full sm:w-auto'
+                  filters.query.trim() ? 'col-span-2 sm:col-span-1 w-full sm:w-auto' : 'w-full sm:w-auto'
                 } ${
                   advancedFiltersOpen || activeChips.length > 0
                     ? 'border-[#344B38] bg-[#EEF1DF] text-[#344B38]'
@@ -667,63 +595,50 @@ export function Companies() {
             </div>
           </div>
 
-          {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' ? (
-            <div className="space-y-1.5 pt-0.5">
+          <div className="space-y-1.5 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#585E53] mr-0.5">
+                Popular searches:
+              </span>
+              {UNIFIED_SEARCH_SUGGESTIONS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleSearchSubmit(undefined, item.query)}
+                  className="inline-flex min-h-[26px] items-center rounded-sm border border-[#C9D0B6] bg-[#FAFBF5] px-2 py-0.5 font-mono text-[10px] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {searchHistory.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#585E53] mr-0.5">
-                  Try:
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#585E53] mr-0.5">
+                  <History className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  Recent:
                 </span>
-                {AI_SEARCH_SUGGESTIONS.map((item) => (
+                {searchHistory.map((item) => (
                   <button
-                    key={item.label}
+                    key={item}
                     type="button"
-                    onClick={() => handleAiSubmit(undefined, item.query)}
-                    className="inline-flex min-h-[26px] items-center rounded-sm border border-[#C9D0B6] bg-[#FAFBF5] px-2 py-0.5 font-mono text-[10px] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+                    onClick={() => handleSearchSubmit(undefined, item)}
+                    className="inline-flex min-h-[26px] max-w-full sm:max-w-[240px] truncate items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] text-[#344B38] hover:border-[#789575] hover:bg-[#F7F7EF] transition-colors cursor-pointer"
+                    title={item}
                   >
-                    {item.label}
+                    {item}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setSearchHistory(clearDiscoveryHistory())}
+                  className="font-mono text-[10px] text-[#585E53] hover:text-[#344B38] underline ml-1 cursor-pointer"
+                >
+                  Clear history
+                </button>
               </div>
-
-              {aiHistory.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#585E53] mr-0.5">
-                    <History className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    Recent:
-                  </span>
-                  {aiHistory.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => handleAiSubmit(undefined, item)}
-                      className="inline-flex min-h-[26px] max-w-full sm:max-w-[240px] truncate items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] text-[#344B38] hover:border-[#789575] hover:bg-[#F7F7EF] transition-colors cursor-pointer"
-                      title={item}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setAiHistory(clearAiSearchHistory())}
-                    className="font-mono text-[10px] text-[#585E53] hover:text-[#344B38] underline ml-1 cursor-pointer"
-                  >
-                    Clear history
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : FEATURE_FLAGS.AI_SEARCH && filters.query.trim().split(/\s+/).length >= 3 ? (
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#585E53]">
-              <span>Searching natural language?</span>
-              <button
-                type="button"
-                onClick={() => handleAiSubmit(undefined, filters.query)}
-                className="inline-flex items-center gap-1 font-bold text-[#344B38] hover:underline cursor-pointer"
-              >
-                <span>Run with AI Hybrid Search</span>
-              </button>
-            </div>
-          ) : null}
+            )}
+          </div>
 
           {/* Collapsible Advanced Filters Tray */}
           {advancedFiltersOpen && (
@@ -866,15 +781,167 @@ export function Companies() {
       <div className="mt-3.5">
         <h2 className="sr-only">Verified Company Career Portals Directory</h2>
 
-        {FEATURE_FLAGS.AI_SEARCH && searchMode === 'ai' && (aiLoading || aiError || aiResponse) ? (
-          <AiSearchResultsPanel
-            loading={aiLoading}
-            error={aiError}
-            response={aiResponse}
-            onRetry={() => void runAiSearch(aiDraftQuery || filters.query, filters)}
-            onSwitchToKeyword={() => handleModeSwitch('keyword')}
-            onClearAiSearch={handleClearAiSearch}
-          />
+        {filters.query.trim() ? (
+          <div className="space-y-4">
+            {/* Unified Search Header & Extracted Intent Summary */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] px-3.5 py-2.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <p className="font-mono text-xs text-[#585E53]">
+                  {searchLoading ? (
+                    <span>Searching directory &amp; verified opportunities for &ldquo;{filters.query.trim()}&rdquo;...</span>
+                  ) : searchResult ? (
+                    <>
+                      Showing{' '}
+                      <span className="font-bold text-[#344B38]">
+                        {Math.min(unifiedVisibleCount, searchResult.results.length)}
+                      </span>
+                      {searchResult.results.length > unifiedVisibleCount && (
+                        <span> of {searchResult.results.length}</span>
+                      )}{' '}
+                      relevant {searchResult.results.length === 1 ? 'company' : 'companies'}
+                      {searchResult.totalMatchingOpportunities > 0 && (
+                        <span>
+                          {' · '}
+                          <strong className="text-[#344B38]">
+                            {searchResult.totalMatchingOpportunities}
+                          </strong>{' '}
+                          verified active{' '}
+                          {searchResult.totalMatchingOpportunities === 1 ? 'opening' : 'openings'}
+                        </span>
+                      )}
+                    </>
+                  ) : null}
+                </p>
+
+                {searchResult?.intent && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {[
+                      searchResult.intent.jobRole,
+                      searchResult.intent.category &&
+                      searchResult.intent.category !== searchResult.intent.jobRole
+                        ? searchResult.intent.category
+                        : null,
+                      ...(searchResult.intent.requiredSkills ?? []),
+                      searchResult.intent.city,
+                      searchResult.intent.country &&
+                      searchResult.intent.country !== 'Global'
+                        ? searchResult.intent.country
+                        : null,
+                      searchResult.intent.workMode,
+                      searchResult.intent.opportunityType,
+                      searchResult.intent.experienceLevel,
+                    ]
+                      .filter((val): val is string => Boolean(val))
+                      .filter((val, idx, arr) => arr.indexOf(val) === idx)
+                      .slice(0, 6)
+                      .map((chip) => (
+                        <span
+                          key={chip}
+                          className="rounded-sm border border-[#DCE1C4] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] font-medium text-[#344B38]"
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="font-mono text-[11px] font-bold text-[#344B38] underline hover:text-[#567254] cursor-pointer shrink-0"
+              >
+                Reset search
+              </button>
+            </div>
+
+            {searchError ? (
+              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 text-center space-y-3">
+                <p className="text-sm font-medium text-[#344B38]">{searchError}</p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      lastSearchKeyRef.current = '';
+                      void runUnifiedSearch(filters.query, filters, false);
+                    }}
+                    className="btn-sage-primary rounded-sm px-4 py-2 font-mono text-xs font-bold cursor-pointer"
+                  >
+                    Retry Search
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-4 py-2 font-mono text-xs font-bold text-[#344B38] cursor-pointer"
+                  >
+                    Browse Full Directory
+                  </button>
+                </div>
+              </div>
+            ) : searchLoading && !searchResult ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-52 animate-pulse rounded-md border border-[#DCE1C4] bg-[#F7F7EF] p-4"
+                  />
+                ))}
+              </div>
+            ) : searchResult && searchResult.conflictNotices.length > 0 ? (
+              <div className="rounded-md border border-[#C9A65C] bg-[#FAF6E8] p-4 space-y-2">
+                <h3 className="font-display text-sm font-bold text-[#5C4310]">
+                  Conflicting search preferences detected
+                </h3>
+                <ul className="list-disc pl-5 text-xs text-[#5C4310] space-y-1">
+                  {searchResult.conflictNotices.map((msg) => (
+                    <li key={msg}>{msg}</li>
+                  ))}
+                </ul>
+                <p className="text-xs text-[#585E53]">
+                  Remove contradictory terms (for example, choosing either Remote or Onsite) to view matching companies.
+                </p>
+              </div>
+            ) : searchResult && searchResult.results.length === 0 ? (
+              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-6 text-center space-y-3">
+                <p className="font-display text-base font-bold text-[#344B38]">
+                  No matching companies or verified openings found
+                </p>
+                <p className="mx-auto max-w-md text-xs text-[#585E53]">
+                  Try broadening your keywords, adjusting filters, or browsing the complete directory below.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="btn-sage-primary inline-flex min-h-[38px] items-center justify-center rounded-sm px-4 py-2 font-mono text-xs font-bold cursor-pointer"
+                >
+                  Clear Search &amp; Filters
+                </button>
+              </div>
+            ) : searchResult ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {searchResult.results.slice(0, unifiedVisibleCount).map((item) => (
+                    <UnifiedCompanyResultCard key={item.company.id} item={item} />
+                  ))}
+                </div>
+
+                {searchResult.results.length > unifiedVisibleCount && (
+                  <div className="mt-6 flex justify-center border-t border-[#C9D0B6] pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setUnifiedVisibleCount((prev) => prev + 12)}
+                      className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
+                    >
+                      <span>
+                        Load {Math.min(12, searchResult.results.length - unifiedVisibleCount)} More Companies
+                      </span>
+                      <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : null}
+          </div>
         ) : (
         <>
         {/* Slim Status, Active Filter Chips & View Switcher */}

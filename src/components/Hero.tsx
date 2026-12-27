@@ -4,18 +4,17 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import { extractLocationHierarchy, parseLocation } from '../utils/locationUtils';
-import { FEATURE_FLAGS } from '../config/features';
 import { CompanyBadge } from './CompanyBadge';
 import { SelectDropdown } from './SelectDropdown';
 import { SlidingCompanyShowcase } from './SlidingCompanyShowcase';
 
 const SEARCH_SUGGESTIONS = [
-  { label: 'iOS & Swift', q: 'iOS Development' },
-  { label: 'AI & Machine Learning', q: 'Artificial Intelligence & Machine Learning' },
-  { label: 'UI/UX Design', q: 'UI/UX Design' },
-  { label: 'Cloud & DevOps', q: 'Cloud & DevOps' },
-  { label: 'Internships', q: 'Internships' },
-  { label: 'Freshers', q: 'Graduate & Fresher Opportunities' },
+  { label: 'iOS internships for freshers', q: 'iOS internships for freshers' },
+  { label: 'Remote Java developer jobs', q: 'Remote Java developer jobs' },
+  { label: 'React companies in India', q: 'React companies hiring in India' },
+  { label: 'AI/ML companies in India', q: 'AI/ML companies in India' },
+  { label: 'UI/UX internships in Bangalore', q: 'UI/UX internships in Bangalore' },
+  { label: 'Data analyst jobs for graduates', q: 'Data analyst jobs for graduates' },
 ];
 
 interface UnderratedGiant {
@@ -96,7 +95,6 @@ const ALL_UNDERRATED_GIANTS: UnderratedGiant[] = [
 export function Hero() {
   const [query, setQuery] = useState('');
   const [location, setLocation] = useState('All');
-  const [aiSearchMode, setAiSearchMode] = useState<boolean>(FEATURE_FLAGS.AI_SEARCH);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const navigate = useNavigate();
 
@@ -104,9 +102,9 @@ export function Hero() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = query.trim();
     const params = new URLSearchParams();
-    if (query.trim()) params.set('q', query.trim());
-    if (FEATURE_FLAGS.AI_SEARCH && aiSearchMode && query.trim()) params.set('mode', 'ai');
+    if (trimmed) params.set('q', trimmed);
 
     if (location === 'Remote') {
       params.set('workMode', 'Remote');
@@ -124,8 +122,8 @@ export function Hero() {
     navigate(`/companies${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const handleSuggestionClick = (keyword: string) => {
-    navigate(`/companies?category=${encodeURIComponent(keyword)}`);
+  const handleSuggestionClick = (suggestionQuery: string) => {
+    navigate(`/companies?q=${encodeURIComponent(suggestionQuery)}`);
   };
 
   const handleScrollToHowItWorks = () => {
@@ -355,8 +353,8 @@ export function Hero() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label={FEATURE_FLAGS.AI_SEARCH ? 'Search companies, roles, or natural language queries' : 'Search companies, roles, or skills'}
-                placeholder={FEATURE_FLAGS.AI_SEARCH && aiSearchMode ? "Ask AI, e.g. 'iOS companies in India' or 'Remote internships'..." : 'Search companies, roles, skills...'}
+                aria-label="Search companies, roles, skills, location, or natural-language requirements"
+                placeholder="Search role, skills, domain, or company (e.g. 'Remote Java developer jobs')..."
                 className={`h-11 sm:h-10 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#292D29] placeholder:text-[#777D72] focus:outline-none font-medium text-ellipsis`}
               />
               {query && (
@@ -372,28 +370,7 @@ export function Hero() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#DDE2CB] pt-2 sm:border-t-0 sm:border-l sm:pl-2.5 sm:pt-0 shrink-0">
-              <div className={FEATURE_FLAGS.AI_SEARCH ? 'grid grid-cols-[auto_1fr] sm:flex items-center gap-2 min-w-0' : 'flex items-center gap-2 min-w-0'}>
-                {FEATURE_FLAGS.AI_SEARCH && (
-                  <button
-                    type="button"
-                    onClick={() => setAiSearchMode((prev) => !prev)}
-                    aria-pressed={aiSearchMode}
-                    title="Toggle AI Hybrid Search vs Keyword Filter"
-                    className={`inline-flex h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm border px-3 sm:px-2.5 font-mono text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
-                      aiSearchMode
-                        ? 'border-[#789575] bg-[#E5E8CE] text-[#344B38]'
-                        : 'border-[#C9D0B6] bg-[#EEF1DF] text-[#585E53] hover:text-[#344B38]'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                        aiSearchMode ? 'bg-[#344B38]' : 'bg-[#777D72]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>AI</span>
-                  </button>
-                )}
+              <div className="flex items-center gap-2 min-w-0">
 
                 <SelectDropdown
                   value={location}
