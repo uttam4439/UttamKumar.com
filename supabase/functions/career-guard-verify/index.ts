@@ -1,13 +1,14 @@
 /**
  * Supabase Edge Function: career-guard-verify
  *
- * Zero-Budget Intelligent Job Verification Pipeline:
- * - Canonical URL normalization & 30s server-side request deduplication
- * - SSRF-safe DNS (`A`/`AAAA`/`MX`/`SPF`/`DMARC`), TLS/HTTPS, and redirect chain inspection
- * - Company & recognized ATS tenant matching against Supabase directory
- * - Live HTML / JSON-LD JobPosting inspection (vs generic hubs & expired listings)
- * - Zero-cost community threat intelligence (`Phishing.Database` MIT feed, optional free URLhaus / PhishTank / Google Safe Browsing v4 non-commercial)
- * - Explicit evidence source attribution & 5-tier verdict calculation
+ * Evidence-Based 6-Layer Job URL Verification Pipeline:
+ * - Layer A: URL validation, canonical normalization, PSL-aware domain parsing, & SSRF IP blocking
+ * - Layer B: Company identity & recognized ATS verification (+ reverse corporate website backlink check)
+ * - Layer C: SSRF-rechecked multi-hop redirect chain & destination inspection
+ * - Layer D: Granular accessibility classification (200, redirect, 403, CAPTCHA, 429, 503, timeout, 404, network_error)
+ * - Layer E: Free reputation & infrastructure APIs (URLhaus, Google Web Risk, urlscan.io search, Google DoH DNS, RDAP)
+ * - Layer F: Job-page metadata extraction (Job Title, Job ID, Hiring Organization, Apply CTA)
+ * - Separated transparent positive/negative/missing evidence scoring & 4-verdict decision engine
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import {
@@ -17,21 +18,30 @@ import {
   checkPersistentRateLimit,
   detectAtsFromUrl,
   detectServerLookalikeOrSpoof,
+  extractJobIdFromUrl,
   generateCapabilityToken,
   getAdminClient,
   getAllowedPublicKeys,
-  getRegistrableDomain,
   inspectUrlWithRedirects,
+  isAccessRestrictedStatus,
   isBlockedHostname,
+  isSharedAtsHost,
+  lookupRdapInfo,
   normalizeCanonicalUrl,
   normalizeCompanyToken,
+  parseDomainWithPsl,
   resolveDnsProfile,
+  RESTRICTED_ACCESS_MESSAGE,
   sha256Hex,
   SHORTENER_HOSTS,
   stringsMatchLoosely,
   THIRD_PARTY_FORM_HOSTS,
   validateExternalUrl,
+  verifyCompanyWebsiteToAtsLink,
+  type AccessibilityStatus,
   type CheckStatus,
+  type EvidenceBreakdown,
+  type EvidenceItem,
   type EvidenceSourceItem,
   type EvidenceVerdict,
   type RiskLevelLabel,
@@ -54,6 +64,23 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS, 'Content-Type': 'application/json' },
   });
+}
+
+function normalizeStoredVerdict(raw?: string | null): EvidenceVerdict {
+  switch (raw) {
+    case 'VERIFIED LEGITIMATE':
+    case 'LEGITIMATE OPPORTUNITY':
+    case 'Lower Risk – Verified Source':
+      return 'VERIFIED LEGITIMATE';
+    case 'LIKELY LEGITIMATE':
+      return 'LIKELY LEGITIMATE';
+    case 'SUSPICIOUS / POTENTIALLY UNSAFE':
+    case 'HIGH RISK':
+    case 'High Risk – Suspicious Activity':
+      return 'SUSPICIOUS / POTENTIALLY UNSAFE';
+    default:
+      return 'NEEDS MANUAL VERIFICATION';
+  }
 }
 
 Deno.serve(async (req) => {
@@ -102,13 +129,15 @@ Deno.serve(async (req) => {
       : 'Unspecified Opportunity';
   const source = typeof payload.source === 'string' ? payload.source.trim().slice(0, 100) : '';
 
+  // Layer A: Strict URL validation & PSL domain parsing
   const urlCheck = validateExternalUrl(submittedUrl);
   if (!urlCheck.valid || !urlCheck.parsed) {
     return jsonResponse({ error: urlCheck.reason || 'Submitted URL is invalid or blocked.' }, 400);
   }
 
   const canonicalSubmittedUrl = normalizeCanonicalUrl(urlCheck.parsed);
-  const submittedRegDomain = getRegistrableDomain(urlCheck.parsed.hostname);
+  const submittedPsl = parseDomainWithPsl(urlCheck.parsed.hostname);
+  const submittedRegDomain = submittedPsl.registrableDomain;
   const sanitizedAnswers =
     typeof payload.sanitizedAnswers === 'object' && payload.sanitizedAnswers !== null
       ? (payload.sanitizedAnswers as Record<string, unknown>)
@@ -125,7 +154,7 @@ Deno.serve(async (req) => {
     })
   );
 
-  // Server-side 30s request deduplication to avoid repeated upstream hits on burst retries
+  // Server-side 30s request deduplication
   const dedupSince = new Date(Date.now() - 30_000).toISOString();
   const { data: recentDup } = await admin
     .from('career_guard_assessments')
@@ -151,27 +180,16 @@ Deno.serve(async (req) => {
       const redirCheck = (recentScan.redirect_check || {}) as Record<string, unknown>;
       const evSummary = (recentScan.evidence_summary || {}) as Record<string, unknown>;
       const scanStatus = (recentScan.scan_status || 'completed') as 'completed' | 'failed' | 'inconclusive';
-      const verdict = (recentDup.risk_level || 'NEEDS CAUTION') as EvidenceVerdict;
+      const verdict = normalizeStoredVerdict(recentDup.risk_level);
+      const accessibilityStatus = (recentScan.accessibility_status || redirCheck.accessibilityStatus || 'accessible') as AccessibilityStatus;
       const riskLabel: RiskLevelLabel =
-        verdict === 'LEGITIMATE OPPORTUNITY' || verdict === 'LIKELY LEGITIMATE'
+        verdict === 'VERIFIED LEGITIMATE' || verdict === 'LIKELY LEGITIMATE'
           ? 'Low'
-          : verdict === 'HIGH RISK'
+          : verdict === 'SUSPICIOUS / POTENTIALLY UNSAFE'
           ? 'High'
-          : verdict === 'UNABLE TO VERIFY'
+          : accessibilityStatus === 'timeout' || accessibilityStatus === 'network_error'
           ? 'Inconclusive'
           : 'Medium';
-
-      console.info(
-        JSON.stringify({
-          tag: 'career-guard-verify',
-          requestId,
-          stage: 'deduplicated_hit',
-          submittedDomain: submittedRegDomain,
-          classification: verdict,
-          scanStatus,
-          durationMs: Date.now() - startedAt,
-        })
-      );
 
       return jsonResponse({
         assessmentId: recentDup.id,
@@ -182,23 +200,30 @@ Deno.serve(async (req) => {
         scanStatus,
         serverClassification: verdict,
         serverRiskLevel: riskLabel,
+        verificationConfidence: recentScan.verification_confidence || 'Moderate',
+        accessibilityStatus,
+        accessibilityRestricted: isAccessRestrictedStatus(accessibilityStatus),
+        accessibilityNote: isAccessRestrictedStatus(accessibilityStatus) ? RESTRICTED_ACCESS_MESSAGE : undefined,
         cachedDomainHit: true,
         createdAt: recentDup.created_at,
         scannedAt: recentScan.scanned_at,
         serverVerified: true,
         submittedUrl: canonicalSubmittedUrl,
         normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
+        publicSuffix: submittedPsl.publicSuffix,
         finalUrl: (redirCheck.finalUrl as string) || canonicalSubmittedUrl,
         finalHostname: (redirCheck.finalHostname as string) || urlCheck.parsed.hostname.toLowerCase(),
         registrableDomain: recentDup.normalized_domain || submittedRegDomain,
         httpsAvailable: Boolean(redirCheck.httpsAvailable),
         dnsResult: domCheck.dns,
+        rdapInfo: recentScan.rdap_info,
         redirectResult: redirCheck,
         companyVerification: recentScan.company_verification,
         jobPostingInspection: recentScan.job_posting_inspection,
         applicationDestination: recentScan.application_destination,
         reputationResult: recentScan.reputation_check,
         directoryMatch: recentScan.official_domain_match,
+        evidenceBreakdown: recentScan.evidence_breakdown,
         evidenceReasons: Array.isArray(evSummary.reasons) ? evSummary.reasons : [],
         evidenceSources: Array.isArray(recentScan.evidence_sources) ? recentScan.evidence_sources : [],
         diagnostics: { requestId, durationMs: Date.now() - startedAt, deduplicated: true },
@@ -209,7 +234,6 @@ Deno.serve(async (req) => {
   const accessToken = generateCapabilityToken();
   const accessTokenHash = await sha256Hex(accessToken);
 
-  // Step 1: Create initial pending assessment + scan rows
   const { data: insertedAssessment, error: insertAssessmentErr } = await admin
     .from('career_guard_assessments')
     .insert({
@@ -222,7 +246,7 @@ Deno.serve(async (req) => {
       questionnaire_answers: sanitizedAnswers,
       submitted_url: canonicalSubmittedUrl,
       normalized_domain: submittedRegDomain,
-      risk_level: 'UNABLE TO VERIFY',
+      risk_level: 'NEEDS MANUAL VERIFICATION',
       assessment_status: 'pending',
     })
     .select('id, created_at')
@@ -250,10 +274,11 @@ Deno.serve(async (req) => {
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
 
-  // Step 2: Run independent checks concurrently (URL/Redirects/HTML/DNS + Directory + Free Threat Feeds)
-  const [inspectSettled, repSettled, companiesSettled] = await Promise.allSettled([
+  // Execute Layer C/D (Redirects+HTML+DNS), Layer E (Reputation & RDAP), and Layer B (Directory) concurrently
+  const [inspectSettled, repSettled, rdapSettled, companiesSettled] = await Promise.allSettled([
     inspectUrlWithRedirects(urlCheck.parsed.toString()),
     checkFreeThreatIntelligence(admin, [canonicalSubmittedUrl], [urlCheck.parsed.hostname.toLowerCase(), submittedRegDomain]),
+    lookupRdapInfo(submittedRegDomain, submittedPsl.isIpLiteral),
     admin.from('companies').select('id, name, careers_url, last_verified_at').limit(1000),
   ]);
 
@@ -262,19 +287,21 @@ Deno.serve(async (req) => {
       ? inspectSettled.value
       : {
           status: 'unavailable' as CheckStatus,
+          accessibilityStatus: 'timeout' as AccessibilityStatus,
           httpsAvailable: urlCheck.parsed.protocol === 'https:',
           tlsValid: undefined,
           finalUrl: urlCheck.parsed.toString(),
           finalHostname: urlCheck.parsed.hostname.toLowerCase(),
           httpStatus: undefined,
-          wafProtected: false,
-          redirectChain: [] as Array<{ url: string; status: number }>,
+          wafProtected: true,
+          captchaDetected: false,
+          redirectChain: [] as Array<{ url: string; hostname: string; registrableDomain: string; status: number }>,
           shortenerDetected: false,
           thirdPartyFormDetected: false,
           chatRedirectDetected: false,
           pageSignals: null,
           dnsSummary: null,
-          note: 'URL inspection timed out or failed unexpectedly.',
+          note: `URL inspection timed out. ${RESTRICTED_ACCESS_MESSAGE}`,
         };
 
   let reputationResult =
@@ -289,32 +316,37 @@ Deno.serve(async (req) => {
         };
 
   const finalParsed = (() => {
-    try {
-      return new URL(redirectResult.finalUrl);
-    } catch {
-      return urlCheck.parsed!;
-    }
+    try { return new URL(redirectResult.finalUrl); }
+    catch { return urlCheck.parsed!; }
   })();
+  const finalPsl = parseDomainWithPsl(redirectResult.finalHostname || finalParsed.hostname);
+  const finalHost = finalPsl.hostname;
+  const finalRegDomain = finalPsl.registrableDomain;
+  const accessibilityStatus = redirectResult.accessibilityStatus;
+  const accessibilityRestricted = isAccessRestrictedStatus(accessibilityStatus);
 
-  const finalHost = (redirectResult.finalHostname || finalParsed.hostname).toLowerCase();
-  const finalRegDomain = getRegistrableDomain(finalHost);
+  // If URL redirected across domains, run RDAP & Reputation on destination domain too
+  let rdapInfo =
+    rdapSettled.status === 'fulfilled'
+      ? rdapSettled.value
+      : { status: 'unavailable' as CheckStatus, domain: finalRegDomain, note: 'RDAP lookup unavailable.' };
 
-  // If URL redirected across domains, also check the final destination against free feeds
-  if (finalRegDomain !== submittedRegDomain && reputationResult.status !== 'failed') {
-    const destRep = await checkFreeThreatIntelligence(
-      admin,
-      [normalizeCanonicalUrl(finalParsed)],
-      [finalHost, finalRegDomain]
-    );
-    if (destRep.status === 'failed') {
-      reputationResult = destRep;
-    }
+  if (finalRegDomain !== submittedRegDomain) {
+    const [destRep, destRdap] = await Promise.allSettled([
+      reputationResult.status !== 'failed'
+        ? checkFreeThreatIntelligence(admin, [normalizeCanonicalUrl(finalParsed)], [finalHost, finalRegDomain])
+        : Promise.resolve(reputationResult),
+      lookupRdapInfo(finalRegDomain, finalPsl.isIpLiteral),
+    ]);
+    if (destRep.status === 'fulfilled' && destRep.value.status === 'failed') reputationResult = destRep.value;
+    if (destRdap.status === 'fulfilled' && destRdap.value.status !== 'unavailable') rdapInfo = destRdap.value;
   }
 
   const atsInfo = !redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected ? detectAtsFromUrl(finalParsed) : null;
   const pathShape = analyzePathRoleShape(finalParsed);
+  const urlJobId = extractJobIdFromUrl(finalParsed);
 
-  // Step 3: Native DNS (A/AAAA/MX/SPF/DMARC) Verification Result
+  // DNS verification via Google DoH & Native
   const dnsCheck = redirectResult.dnsSummary ?? (await resolveDnsProfile(finalHost));
   const dnsResult = {
     status: (dnsCheck.safe && dnsCheck.resolved
@@ -323,6 +355,7 @@ Deno.serve(async (req) => {
       ? 'unavailable'
       : 'failed') as CheckStatus,
     resolved: dnsCheck.resolved,
+    resolverUsed: dnsCheck.resolverUsed,
     hasA: dnsCheck.hasA,
     hasAAAA: dnsCheck.hasAAAA,
     hasMX: dnsCheck.hasMX,
@@ -330,14 +363,15 @@ Deno.serve(async (req) => {
     hasDMARC: dnsCheck.hasDMARC,
     ipsCount: dnsCheck.ips.length,
     note: dnsCheck.resolved
-      ? `DNS resolved cleanly to ${dnsCheck.ips.length} public IP record(s)${dnsCheck.hasMX ? ' with corporate MX mail routing' : ''}${dnsCheck.hasSPF ? ', SPF' : ''}${dnsCheck.hasDMARC ? ', and DMARC policy' : ''}.`
+      ? `DNS resolved via ${dnsCheck.resolverUsed === 'doh' ? 'Google DoH' : 'Native DNS & Google DoH'} to ${dnsCheck.ips.length} public IP(s)${dnsCheck.hasMX ? ', MX' : ''}${dnsCheck.hasSPF ? ', SPF' : ''}${dnsCheck.hasDMARC ? ', DMARC' : ''}.`
       : dnsCheck.reason || 'DNS lookup did not resolve any public records.',
   };
 
-  // Step 4: Company & Official Portal Verification
-  const dirCompanies = companiesSettled.status === 'fulfilled' && Array.isArray(companiesSettled.value.data)
-    ? companiesSettled.value.data
-    : [];
+  // Layer B: Company & Verified ATS Verification
+  const dirCompanies =
+    companiesSettled.status === 'fulfilled' && Array.isArray(companiesSettled.value.data)
+      ? companiesSettled.value.data
+      : [];
 
   let directoryMatch: {
     matched: boolean;
@@ -354,34 +388,34 @@ Deno.serve(async (req) => {
     status: dirCompanies.length > 0 ? 'warning' : 'unavailable',
     atsProvider: atsInfo?.name,
     note: dirCompanies.length > 0
-      ? `Domain (${finalRegDomain}) did not match a verified record in Opportunity Finder's directory.`
+      ? `Domain (${finalRegDomain}) did not match a curated record in Opportunity Finder's directory.`
       : 'Directory lookup returned no records.',
   };
 
-  if (!redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected && dirCompanies.length > 0) {
+  if (!redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected && !finalPsl.isIpLiteral && dirCompanies.length > 0) {
+    const submittedIsSharedAts = isSharedAtsHost(finalHost, finalRegDomain);
     const exactMatch = dirCompanies.find((row) => {
       try {
         const dParsed = new URL(row.careers_url);
-        const dHost = dParsed.hostname.toLowerCase();
-        const dReg = getRegistrableDomain(dHost);
+        const dPsl = parseDomainWithPsl(dParsed.hostname);
         const dAts = detectAtsFromUrl(dParsed);
-        if (dAts || atsInfo) {
-          return dHost === finalHost && Boolean(dAts?.tenantSlug) && dAts?.tenantSlug === atsInfo?.tenantSlug;
+        if (dAts || submittedIsSharedAts) {
+          return dPsl.hostname === finalHost && Boolean(dAts?.tenantSlug) && dAts?.tenantSlug === atsInfo?.tenantSlug;
         }
-        return dReg === finalRegDomain;
+        return !submittedIsSharedAts && dPsl.registrableDomain === finalRegDomain;
       } catch {
         return false;
       }
     });
 
-    const tenantMatch = !exactMatch && atsInfo?.tenantSlug
+    const tenantMatch = !exactMatch && submittedIsSharedAts && atsInfo?.tenantSlug
       ? dirCompanies.find((row) => {
           const normTenant = normalizeCompanyToken(atsInfo.tenantSlug!);
           if (normTenant.length < 3) return false;
           const compNorm = normalizeCompanyToken(row.name);
           const firstWord = normalizeCompanyToken(row.name.split(/[\s(]+/)[0] || '');
           try {
-            const dirStem = normalizeCompanyToken(getRegistrableDomain(new URL(row.careers_url).hostname).split('.')[0] || '');
+            const dirStem = normalizeCompanyToken(parseDomainWithPsl(new URL(row.careers_url).hostname).domainStem);
             if (dirStem.length >= 3 && (normTenant === dirStem || normTenant.startsWith(dirStem))) return true;
           } catch { /* ignore */ }
           return firstWord.length >= 3 && (normTenant === firstWord || compNorm === normTenant);
@@ -407,34 +441,87 @@ Deno.serve(async (req) => {
   }
 
   let officialUrlMatchesFinal: boolean | undefined;
+  let officialUrlRegDomain: string | undefined;
   if (officialUrl) {
     const offCheck = validateExternalUrl(officialUrl);
     if (offCheck.valid && offCheck.parsed) {
-      officialUrlMatchesFinal = getRegistrableDomain(offCheck.parsed.hostname) === finalRegDomain;
+      officialUrlRegDomain = parseDomainWithPsl(offCheck.parsed.hostname).registrableDomain;
+      officialUrlMatchesFinal = officialUrlRegDomain === finalRegDomain;
     }
   }
 
   const pageSignals = redirectResult.pageSignals;
   const pageOrgName = pageSignals?.hiringOrganizationName || pageSignals?.ogSiteName;
-  const pageOrgSameAsDomain = (() => {
-    if (!pageSignals?.hiringOrganizationUrl) return undefined;
-    try { return getRegistrableDomain(new URL(pageSignals.hiringOrganizationUrl).hostname); } catch { return undefined; }
-  })();
+
+  // Establish ATS legitimacy via official company website links when ATS tenant is outside our 743-company directory
+  let atsBacklink = { verified: false as boolean, sourceUrl: undefined as string | undefined, officialRegDomain: undefined as string | undefined };
+  if (atsInfo && !directoryMatch.matched) {
+    const candidateCorpUrls: string[] = [];
+    if (officialUrl && officialUrlRegDomain) candidateCorpUrls.push(officialUrl);
+    if (pageSignals?.hiringOrganizationUrl) candidateCorpUrls.push(pageSignals.hiringOrganizationUrl);
+    if (pageSignals?.externalLinksOnPage?.length) {
+      for (const linkUrl of pageSignals.externalLinksOnPage) {
+        try {
+          const lp = new URL(linkUrl);
+          const lpsl = parseDomainWithPsl(lp.hostname);
+          if (!isSharedAtsHost(lpsl.hostname, lpsl.registrableDomain) &&
+              (atsInfo.tenantSlug?.includes(lpsl.domainStem) ||
+               (companyName && normalizeCompanyToken(companyName).includes(lpsl.domainStem)))) {
+            candidateCorpUrls.push(`${lp.protocol}//${lp.hostname}`);
+            candidateCorpUrls.push(`${lp.protocol}//${lp.hostname}/careers`);
+            break;
+          }
+        } catch { /* ignore */ }
+      }
+    }
+    if (candidateCorpUrls.length > 0 && Date.now() - startedAt < 7200) {
+      atsBacklink = await verifyCompanyWebsiteToAtsLink(candidateCorpUrls, finalHost, atsInfo.tenantSlug);
+    }
+  }
+
   const userCompanyMatchedPage = companyName && (pageOrgName || directoryMatch.companyName)
     ? stringsMatchLoosely(companyName, directoryMatch.companyName || pageOrgName)
     : undefined;
 
+  // Check if user submitted an ATS URL and officialUrl is provided: verify ATS relationship cleanly
+  const userOfficialMatchesAtsOrigin = Boolean(
+    atsInfo && officialUrlRegDomain && atsBacklink.verified && atsBacklink.officialRegDomain === officialUrlRegDomain
+  );
+  const officialUrlDomainStem = officialUrlRegDomain
+    ? normalizeCompanyToken(parseDomainWithPsl(officialUrlRegDomain).domainStem)
+    : '';
+  let officialUrlMatchesDirectory = false;
+  if (officialUrlRegDomain && directoryMatch.careersUrl) {
+    try {
+      const dirReg = parseDomainWithPsl(new URL(directoryMatch.careersUrl).hostname).registrableDomain;
+      if (dirReg === officialUrlRegDomain) officialUrlMatchesDirectory = true;
+    } catch { /* ignore */ }
+  }
+  if (!officialUrlMatchesDirectory && directoryMatch.companyName && officialUrlDomainStem.length >= 3) {
+    officialUrlMatchesDirectory = normalizeCompanyToken(directoryMatch.companyName).includes(officialUrlDomainStem);
+  }
+  const officialUrlMatchesAtsTenant = Boolean(
+    officialUrlDomainStem.length >= 3 &&
+      atsInfo?.tenantSlug &&
+      (normalizeCompanyToken(atsInfo.tenantSlug).includes(officialUrlDomainStem) ||
+        officialUrlDomainStem.includes(normalizeCompanyToken(atsInfo.tenantSlug)))
+  );
+  const effectiveOfficialUrlMismatch = Boolean(
+    officialUrlMatchesFinal === false &&
+      !atsBacklink.verified &&
+      !officialUrlMatchesDirectory &&
+      !(atsInfo && officialUrlMatchesAtsTenant)
+  );
+
   const companyVerified = Boolean(
     directoryMatch.matched ||
     (officialUrlMatchesFinal === true && dnsResult.status === 'passed') ||
-    (atsInfo && pageOrgName && companyName && stringsMatchLoosely(companyName, pageOrgName) && pageOrgSameAsDomain &&
-      dirCompanies.some((r) => {
-        try { return getRegistrableDomain(new URL(r.careers_url).hostname) === pageOrgSameAsDomain; } catch { return false; }
-      }))
+    atsBacklink.verified ||
+    userOfficialMatchesAtsOrigin
   );
 
   const companyVerification = {
-    status: (directoryMatch.matched || officialUrlMatchesFinal === true
+    status: (companyVerified
       ? userCompanyMatchedPage === false ? 'failed' : 'passed'
       : 'warning') as CheckStatus,
     identifiedCompanyName: directoryMatch.companyName || pageOrgName || atsInfo?.tenantSlug,
@@ -444,28 +531,32 @@ Deno.serve(async (req) => {
     authorizedPlatform: Boolean(atsInfo),
     platformName: atsInfo?.name,
     pageOrganizationName: pageOrgName,
+    atsBacklinkVerified: atsBacklink.verified,
+    atsBacklinkSourceUrl: atsBacklink.sourceUrl,
     matchesUserCompany: userCompanyMatchedPage,
     note: directoryMatch.matched
       ? userCompanyMatchedPage === false
-        ? `Page domain belongs to ${directoryMatch.companyName}, which differs from the company name "${companyName}" entered.`
+        ? `Domain belongs to ${directoryMatch.companyName}, which differs from "${companyName}" entered.`
         : directoryMatch.note
+      : atsBacklink.verified
+      ? `Confirmed official website (${atsBacklink.sourceUrl}) links directly to ${atsInfo?.name || finalHost}.`
+      : atsInfo && pageOrgName
+      ? `Hosted on ${atsInfo.name} identifying "${pageOrgName}"; outbound link from an official corporate website could not be confirmed automatically.`
       : pageOrgName
-      ? `Page identifies "${pageOrgName}", but domain (${finalRegDomain}) is not linked to a verified company record in our directory.`
-      : `Could not independently confirm employer ownership for domain (${finalRegDomain}).`,
+      ? `Page identifies "${pageOrgName}", but domain (${finalRegDomain}) is not tied to a verified employer record.`
+      : `Could not confirm employer ownership for domain (${finalRegDomain}).`,
   };
 
-  // Step 5: Lookalike & Job Posting Inspection
+  // Lookalike & Job Posting Content Analysis (Layer F — never treats firewall block as suspicious)
   const knownDirDomains = dirCompanies
-    .map((r) => { try { return getRegistrableDomain(new URL(r.careers_url).hostname); } catch { return ''; } })
+    .map((r) => { try { return parseDomainWithPsl(new URL(r.careers_url).hostname).registrableDomain; } catch { return ''; } })
     .filter(Boolean);
-  const lookalikeReason = !atsInfo ? detectServerLookalikeOrSpoof(finalHost, finalRegDomain, companyName, knownDirDomains) : null;
+  const lookalikeReason = detectServerLookalikeOrSpoof(finalPsl, companyName, knownDirDomains);
 
   let postingLifecycle: 'active' | 'expired' | 'removed' | 'restricted_by_waf' | 'unconfirmed' = 'unconfirmed';
-  if (redirectResult.httpStatus === 404 || redirectResult.httpStatus === 410 || pageSignals?.isExpiredByContent) {
+  if (accessibilityStatus === 'not_found' || pageSignals?.isExpiredByContent || pageSignals?.isExpiredBySchema) {
     postingLifecycle = redirectResult.httpStatus === 410 ? 'removed' : 'expired';
-  } else if (pageSignals?.isExpiredBySchema) {
-    postingLifecycle = 'expired';
-  } else if (redirectResult.wafProtected && !pageSignals?.jobTitle) {
+  } else if (accessibilityRestricted) {
     postingLifecycle = 'restricted_by_waf';
   } else if (
     pageSignals && !pathShape.looksLikeGenericHomepage &&
@@ -481,11 +572,13 @@ Deno.serve(async (req) => {
   const jobStatus: CheckStatus =
     postingLifecycle === 'active'
       ? matchesUserJobTitle === false ? 'warning' : 'passed'
-      : postingLifecycle === 'expired' || postingLifecycle === 'removed' || isHomepageOrGenericPortal
+      : postingLifecycle === 'expired' || postingLifecycle === 'removed'
       ? 'warning'
-      : postingLifecycle === 'restricted_by_waf' || redirectResult.status === 'unavailable'
+      : accessibilityRestricted || redirectResult.status === 'unavailable'
       ? 'unavailable'
-      : 'warning';
+      : isHomepageOrGenericPortal
+      ? 'passed'
+      : 'unavailable';
 
   const jobPostingInspection = {
     status: jobStatus,
@@ -493,6 +586,7 @@ Deno.serve(async (req) => {
     isHomepageOrGenericPortal,
     postingLifecycle,
     jobTitle: pageSignals?.jobTitle,
+    jobId: pageSignals?.jobId || urlJobId,
     companyName: directoryMatch.companyName || pageSignals?.hiringOrganizationName,
     location: pageSignals?.location,
     employmentType: pageSignals?.employmentType,
@@ -503,34 +597,38 @@ Deno.serve(async (req) => {
     note:
       postingLifecycle === 'active'
         ? matchesUserJobTitle === false
-          ? `Found active job posting "${pageSignals?.jobTitle}", which differs from entered role "${jobTitleInput}".`
-          : `Verified active job posting${pageSignals?.jobTitle ? `: "${pageSignals.jobTitle}"` : ''} with role details.`
+          ? `Found active job posting "${pageSignals?.jobTitle}", which differs from expected role "${jobTitleInput}".`
+          : `Verified active job posting${pageSignals?.jobTitle ? `: "${pageSignals.jobTitle}"` : ''}${pageSignals?.jobId || urlJobId ? ` (ID: ${pageSignals?.jobId || urlJobId})` : ''}.`
         : postingLifecycle === 'expired' || postingLifecycle === 'removed'
-        ? 'The submitted job posting appears closed, expired, or removed (HTTP 404/410 or expired notice).'
+        ? 'The submitted URL returned HTTP 404/410 or an expired listing message.'
+        : accessibilityRestricted
+        ? RESTRICTED_ACCESS_MESSAGE
         : isHomepageOrGenericPortal
-        ? 'URL points to a company or careers homepage rather than an individual job posting.'
-        : redirectResult.wafProtected
-        ? 'Employer firewall restricted automated HTML inspection of individual job details.'
-        : 'Individual job title and full description could not be confirmed automatically (may be JavaScript-rendered).',
+        ? 'URL points to a corporate careers homepage rather than a single job requisition.'
+        : 'Page accessible cleanly; static HTML did not include Schema.org JobPosting markup (common on React/Angular career portals).',
   };
 
-  // Step 6: Application Destination Inspection
+  // Application Destination Inspection
   const applyTargetUrl = pageSignals?.applyButtonUrl || redirectResult.finalUrl;
   let applyHost = finalHost;
   let applyRegDomain = finalRegDomain;
   let applyAts = atsInfo;
   try {
     const parsedApply = new URL(applyTargetUrl);
-    applyHost = parsedApply.hostname.toLowerCase();
-    applyRegDomain = getRegistrableDomain(applyHost);
+    const applyPsl = parseDomainWithPsl(parsedApply.hostname);
+    applyHost = applyPsl.hostname;
+    applyRegDomain = applyPsl.registrableDomain;
     applyAts = detectAtsFromUrl(parsedApply);
   } catch { /* keep finalHost */ }
 
   let dirOfficialReg = '';
   if (directoryMatch.careersUrl) {
-    try { dirOfficialReg = getRegistrableDomain(new URL(directoryMatch.careersUrl).hostname); } catch { dirOfficialReg = ''; }
+    try { dirOfficialReg = parseDomainWithPsl(new URL(directoryMatch.careersUrl).hostname).registrableDomain; } catch { dirOfficialReg = ''; }
   }
-  const isApplySameOrOfficial = applyRegDomain === finalRegDomain || (Boolean(dirOfficialReg) && dirOfficialReg === applyRegDomain);
+  const isApplySameOrOfficial =
+    applyRegDomain === finalRegDomain ||
+    (Boolean(dirOfficialReg) && dirOfficialReg === applyRegDomain) ||
+    (Boolean(officialUrlRegDomain) && officialUrlRegDomain === applyRegDomain);
   const isApplyRecognizedAts = Boolean(applyAts);
   const unexpectedExternalRedirect = Boolean(
     redirectResult.chatRedirectDetected || CHAT_REDIRECT_HOSTS.has(applyHost) ||
@@ -557,7 +655,7 @@ Deno.serve(async (req) => {
     unexpectedExternalRedirect,
     wafProtected: redirectResult.wafProtected,
     note: unexpectedExternalRedirect
-      ? `Destination or apply link routes externally to ${applyHost}, which could not be confirmed as an authorized employer portal.`
+      ? `Destination routes externally to ${applyHost}, which could not be confirmed as an authorized employer portal.`
       : isApplyRecognizedAts
       ? `Application destination uses recognized ATS infrastructure (${applyAts?.name || atsInfo?.name}) on ${applyHost}.`
       : isApplySameOrOfficial && redirectResult.httpsAvailable
@@ -582,19 +680,464 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Step 7: Build Evidence Sources list (100% transparent zero-budget attribution)
+  // Separated Transparent Scoring Model + 4-Verdict Decision Engine
+  const evidenceItems: EvidenceItem[] = [];
+  const officialDomainMatch = Boolean((!atsInfo && directoryMatch.matched) || officialUrlMatchesFinal === true);
+  const verifiedAtsLink = Boolean(atsInfo && (directoryMatch.matched || atsBacklink.verified));
+
+  if (officialDomainMatch) {
+    evidenceItems.push({
+      id: 'ev-official-domain',
+      category: 'official_company_domain',
+      categoryLabel: 'Official company domain match',
+      polarity: 'positive',
+      weight: 42,
+      title: `Official company domain confirmed (${directoryMatch.companyName || finalRegDomain})`,
+      detail: directoryMatch.note,
+    });
+  } else if (!verifiedAtsLink) {
+    evidenceItems.push({
+      id: 'ev-official-domain-missing',
+      category: 'official_company_domain',
+      categoryLabel: 'Official company domain match',
+      polarity: 'missing',
+      weight: 0,
+      title: 'Domain not mapped directly to a verified corporate domain',
+      detail: directoryMatch.note,
+    });
+  }
+
+  if (verifiedAtsLink) {
+    evidenceItems.push({
+      id: 'ev-verified-ats',
+      category: 'verified_ats_relationship',
+      categoryLabel: 'Verified external ATS relationship',
+      polarity: 'positive',
+      weight: 38,
+      title: `Verified company-linked ATS (${atsInfo?.name || 'Authorized ATS'})`,
+      detail: atsBacklink.verified
+        ? `Official corporate site (${atsBacklink.sourceUrl}) links directly to this ATS.`
+        : directoryMatch.note,
+    });
+  } else if (atsInfo) {
+    evidenceItems.push({
+      id: 'ev-ats-recognized',
+      category: 'verified_ats_relationship',
+      categoryLabel: 'Verified external ATS relationship',
+      polarity: 'positive',
+      weight: 16,
+      title: `Hosted on recognized ATS (${atsInfo.name})`,
+      detail: `Uses established recruitment infrastructure (${atsInfo.name}).`,
+    });
+    evidenceItems.push({
+      id: 'ev-ats-backlink-missing',
+      category: 'verified_ats_relationship',
+      categoryLabel: 'Verified external ATS relationship',
+      polarity: 'missing',
+      weight: 0,
+      title: 'Official company-to-ATS link unconfirmed',
+      detail: 'Automated check could not verify an outbound link from the company website to this ATS tenant.',
+    });
+  }
+
+  if (redirectResult.chatRedirectDetected || redirectResult.status === 'failed') {
+    evidenceItems.push({
+      id: 'ev-redirect-critical',
+      category: 'redirect_consistency',
+      categoryLabel: 'Redirect consistency',
+      polarity: 'negative',
+      weight: -60,
+      criticalDisqualifier: true,
+      title: 'Unsafe or SSRF-blocked redirect detected',
+      detail: redirectResult.note,
+    });
+  } else if (applicationDestination.unexpectedExternalRedirect) {
+    evidenceItems.push({
+      id: 'ev-redirect-unexpected',
+      category: 'redirect_consistency',
+      categoryLabel: 'Redirect consistency',
+      polarity: 'negative',
+      weight: -28,
+      title: 'Unexpected external domain change in destination',
+      detail: applicationDestination.note,
+    });
+  } else {
+    evidenceItems.push({
+      id: 'ev-redirect-clean',
+      category: 'redirect_consistency',
+      categoryLabel: 'Redirect consistency',
+      polarity: 'positive',
+      weight: 12,
+      title: 'Redirect chain consistent with official or ATS host',
+      detail: redirectResult.note,
+    });
+  }
+
+  if (submittedPsl.isIpLiteral) {
+    evidenceItems.push({
+      id: 'ev-ip-literal',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -40,
+      title: 'Raw IP address used instead of domain name',
+      detail: `Host ${finalHost} is a raw IP literal rather than a company domain.`,
+    });
+  }
+
+  if (dnsResult.status === 'passed') {
+    evidenceItems.push({
+      id: 'ev-dns',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'positive',
+      weight: 10,
+      title: 'Public DNS verified (DoH & Native)',
+      detail: dnsResult.note,
+    });
+  } else if (dnsResult.status === 'failed') {
+    evidenceItems.push({
+      id: 'ev-dns-failed',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -50,
+      criticalDisqualifier: true,
+      title: 'DNS resolved to private/reserved IP',
+      detail: dnsResult.note,
+    });
+  } else {
+    evidenceItems.push({
+      id: 'ev-dns-missing',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'missing',
+      weight: 0,
+      title: 'Public DNS resolution unconfirmed',
+      detail: dnsResult.note,
+    });
+  }
+
+  if (redirectResult.tlsValid === false && urlCheck.parsed.protocol === 'https:') {
+    evidenceItems.push({
+      id: 'ev-tls-failed',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -45,
+      title: 'TLS certificate validation failed',
+      detail: redirectResult.note,
+    });
+  } else if (redirectResult.httpsAvailable) {
+    evidenceItems.push({
+      id: 'ev-https',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'positive',
+      weight: 6,
+      title: 'HTTPS encryption active',
+      detail: 'HTTPS transport is active (SSL/TLS alone does not establish legitimacy).',
+    });
+  } else {
+    evidenceItems.push({
+      id: 'ev-no-https',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -20,
+      title: 'Unencrypted HTTP protocol',
+      detail: 'Website uses HTTP instead of HTTPS.',
+    });
+  }
+
+  if (rdapInfo.status === 'passed' && typeof rdapInfo.domainAgeDays === 'number' && rdapInfo.domainAgeDays >= 180) {
+    evidenceItems.push({
+      id: 'ev-rdap-mature',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'positive',
+      weight: 8,
+      title: `Established RDAP registration (${rdapInfo.domainAgeDays} days)`,
+      detail: rdapInfo.note,
+    });
+  } else if (rdapInfo.status === 'warning') {
+    evidenceItems.push({
+      id: 'ev-rdap-new',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -18,
+      title: 'Newly registered domain in RDAP',
+      detail: rdapInfo.note,
+    });
+  } else {
+    evidenceItems.push({
+      id: 'ev-rdap-missing',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'missing',
+      weight: 0,
+      title: 'RDAP registration info unavailable',
+      detail: rdapInfo.note,
+    });
+  }
+
+  if (reputationResult.status === 'failed') {
+    evidenceItems.push({
+      id: 'ev-rep-failed',
+      category: 'security_reputation',
+      categoryLabel: 'Security reputation',
+      polarity: 'negative',
+      weight: -90,
+      criticalDisqualifier: true,
+      title: 'Matched known phishing/malware threat source',
+      detail: reputationResult.note,
+    });
+  } else if (reputationResult.status === 'passed') {
+    evidenceItems.push({
+      id: 'ev-rep-clean',
+      category: 'security_reputation',
+      categoryLabel: 'Security reputation',
+      polarity: 'positive',
+      weight: 6,
+      title: 'No threat matches in queried reputation feeds',
+      detail: reputationResult.note,
+    });
+  } else {
+    evidenceItems.push({
+      id: 'ev-rep-missing',
+      category: 'security_reputation',
+      categoryLabel: 'Security reputation',
+      polarity: 'missing',
+      weight: 0,
+      title: 'Optional threat-intelligence APIs unavailable',
+      detail: reputationResult.note,
+    });
+  }
+
+  if (accessibilityRestricted) {
+    evidenceItems.push({
+      id: 'ev-access-restricted',
+      category: 'job_information_consistency',
+      categoryLabel: 'Job information consistency',
+      polarity: 'missing',
+      weight: 0,
+      title: `Page access restricted (${accessibilityStatus.replace(/_/g, ' ')})`,
+      detail: RESTRICTED_ACCESS_MESSAGE,
+    });
+  } else if (accessibilityStatus === 'not_found') {
+    evidenceItems.push({
+      id: 'ev-job-not-found',
+      category: 'job_information_consistency',
+      categoryLabel: 'Job information consistency',
+      polarity: 'negative',
+      weight: -15,
+      title: 'HTTP 404/410 listing unavailable or expired',
+      detail: jobPostingInspection.note,
+    });
+  } else if (isActualJobPosting && matchesUserJobTitle !== false && !pageSignals?.suspiciousContentSignals.length) {
+    evidenceItems.push({
+      id: 'ev-job-verified',
+      category: 'job_information_consistency',
+      categoryLabel: 'Job information consistency',
+      polarity: 'positive',
+      weight: 16,
+      title: `Job metadata verified${pageSignals?.jobTitle ? ` ("${pageSignals.jobTitle}")` : ''}`,
+      detail: jobPostingInspection.note,
+    });
+  } else if (pageSignals?.suspiciousContentSignals.length) {
+    evidenceItems.push({
+      id: 'ev-job-scam-text',
+      category: 'impersonation_indicators',
+      categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative',
+      weight: -75,
+      criticalDisqualifier: true,
+      title: 'Suspicious fee or credential wording on page',
+      detail: pageSignals.suspiciousContentSignals.join(' '),
+    });
+  } else if (matchesUserJobTitle === false) {
+    evidenceItems.push({
+      id: 'ev-job-mismatch',
+      category: 'job_information_consistency',
+      categoryLabel: 'Job information consistency',
+      polarity: 'negative',
+      weight: -18,
+      title: 'Job title mismatch on page',
+      detail: jobPostingInspection.note,
+    });
+  }
+
+  if (lookalikeReason) {
+    evidenceItems.push({
+      id: 'ev-lookalike',
+      category: 'impersonation_indicators',
+      categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative',
+      weight: -80,
+      criticalDisqualifier: true,
+      title: 'Lookalike or company impersonation detected',
+      detail: lookalikeReason,
+    });
+  }
+  if (userCompanyMatchedPage === false || effectiveOfficialUrlMismatch) {
+    evidenceItems.push({
+      id: 'ev-company-mismatch',
+      category: 'impersonation_indicators',
+      categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative',
+      weight: -65,
+      criticalDisqualifier: true,
+      title: 'Employer identity mismatch',
+      detail: companyVerification.note,
+    });
+  }
+  if (redirectResult.shortenerDetected || redirectResult.thirdPartyFormDetected) {
+    evidenceItems.push({
+      id: 'ev-shortener-or-form',
+      category: 'domain_identity',
+      categoryLabel: 'Domain identity & DNS/RDAP maturity',
+      polarity: 'negative',
+      weight: -18,
+      title: redirectResult.shortenerDetected ? 'URL shortener used' : 'Third-party form service used',
+      detail: 'External shorteners or open form builders hide direct employer ownership.',
+    });
+  }
+
+  const paymentRequested = typeof sanitizedAnswers.paymentRequested === 'string' ? sanitizedAnswers.paymentRequested : '';
+  const hasFeeDemand = Boolean(paymentRequested && paymentRequested !== 'No payment requested');
+  const requestedDocs = Array.isArray(sanitizedAnswers.requestedDocuments) ? (sanitizedAnswers.requestedDocuments as string[]) : [];
+  const hasCriticalCredentials = requestedDocs.some((d) => ['OTP or UPI PIN', 'Password', 'Credit or debit card information'].includes(d));
+  const hasEmailMismatch = sanitizedAnswers.emailDomainMatchesOfficial === 'No';
+
+  if (hasCriticalCredentials) {
+    evidenceItems.push({
+      id: 'ev-q-creds', category: 'impersonation_indicators', categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative', weight: -75, criticalDisqualifier: true,
+      title: 'OTP / UPI PIN / password requested', detail: 'Sensitive credentials must never be shared for jobs.',
+    });
+  }
+  if (hasFeeDemand && (sanitizedAnswers.paymentViaPersonalAccount === 'Yes' || !companyVerified)) {
+    evidenceItems.push({
+      id: 'ev-q-fee', category: 'impersonation_indicators', categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative', weight: -65, criticalDisqualifier: true,
+      title: `Upfront fee demanded (${paymentRequested})`, detail: 'Legitimate employers do not require recruitment fees.',
+    });
+  }
+  if (hasEmailMismatch) {
+    evidenceItems.push({
+      id: 'ev-q-email', category: 'impersonation_indicators', categoryLabel: 'Confirmed impersonation & scam indicators',
+      polarity: 'negative', weight: -65, criticalDisqualifier: true,
+      title: 'Recruiter email domain mismatch', detail: 'Recruiter email does not match official company domain.',
+    });
+  }
+
+  const positiveScore = evidenceItems.filter((i) => i.polarity === 'positive').reduce((s, i) => s + i.weight, 0);
+  const negativeScore = evidenceItems.filter((i) => i.polarity === 'negative').reduce((s, i) => s + Math.abs(i.weight), 0);
+  const missingEvidenceCount = evidenceItems.filter((i) => i.polarity === 'missing').length;
+  const netScore = Math.max(0, Math.min(100, positiveScore - negativeScore));
+  const hasCritical = evidenceItems.some((i) => i.criticalDisqualifier);
+
+  let confidence: VerificationConfidence = 'Moderate';
+  let confidenceReason = 'Verified network and identity evidence combined with missing checks kept neutral.';
+  if (hasCritical && negativeScore >= 50) {
+    confidence = 'High';
+    confidenceReason = 'Strong malicious, impersonation, or scam evidence detected directly.';
+  } else if (companyVerified && dnsResult.status === 'passed' && accessibilityStatus === 'accessible') {
+    confidence = 'High';
+    confidenceReason = 'Official domain/ATS identity, DNS, HTTPS, and accessibility checks succeeded cleanly.';
+  } else if (
+    atsInfo &&
+    dnsResult.status === 'passed' &&
+    redirectResult.httpsAvailable &&
+    negativeScore <= 10 &&
+    (isActualJobPosting || accessibilityRestricted)
+  ) {
+    confidence = 'Moderate';
+    confidenceReason = 'Recognized ATS transport and job signals verified, while direct corporate website linkage remains unconfirmed.';
+  } else if (!companyVerified || accessibilityStatus === 'network_error') {
+    confidence = 'Low';
+    confidenceReason = 'Insufficient independent proof linking this destination to an official employer.';
+  }
+
+  const evidenceBreakdown: EvidenceBreakdown = {
+    positiveScore,
+    negativeScore,
+    missingEvidenceCount,
+    netScore,
+    confidence,
+    confidenceReason,
+    items: evidenceItems,
+  };
+
+  // Separate Verdict Decision Engine (Strict 4 verdicts)
+  const companyLinked = officialDomainMatch || verifiedAtsLink;
+  const hasConflictSignals =
+    userCompanyMatchedPage === false ||
+    matchesUserJobTitle === false ||
+    applicationDestination.unexpectedExternalRedirect ||
+    hasEmailMismatch;
+
+  let serverClassification: EvidenceVerdict = 'NEEDS MANUAL VERIFICATION';
+  let serverRiskLevel: RiskLevelLabel = 'Medium';
+  let scanStatus: 'completed' | 'failed' | 'inconclusive' = 'completed';
+  let errorMessage: string | null = null;
+
+  if (hasCritical || negativeScore >= 55) {
+    serverClassification = 'SUSPICIOUS / POTENTIALLY UNSAFE';
+    serverRiskLevel = 'High';
+    if (reputationResult.status === 'failed' || redirectResult.status === 'failed' || dnsResult.status === 'failed' || Boolean(lookalikeReason)) {
+      scanStatus = 'failed';
+      errorMessage = lookalikeReason || (reputationResult.status === 'failed' ? reputationResult.note : redirectResult.note);
+    }
+  } else if (
+    companyLinked &&
+    dnsResult.status === 'passed' &&
+    redirectResult.httpsAvailable &&
+    !hasConflictSignals &&
+    accessibilityStatus === 'accessible' &&
+    negativeScore === 0 &&
+    sanitizedAnswers.listedOnOfficialSite !== 'No'
+  ) {
+    serverClassification = 'VERIFIED LEGITIMATE';
+    serverRiskLevel = 'Low';
+    scanStatus = 'completed';
+  } else if (
+    !hasConflictSignals &&
+    negativeScore <= 10 &&
+    ((companyLinked && dnsResult.status === 'passed' && redirectResult.httpsAvailable && accessibilityRestricted) ||
+      (Boolean(atsInfo) && dnsResult.status === 'passed' && redirectResult.httpsAvailable && (isActualJobPosting || userCompanyMatchedPage === true || accessibilityRestricted)))
+  ) {
+    serverClassification = 'LIKELY LEGITIMATE';
+    serverRiskLevel = 'Low';
+    scanStatus = accessibilityRestricted ? 'inconclusive' : 'completed';
+  } else {
+    serverClassification = 'NEEDS MANUAL VERIFICATION';
+    serverRiskLevel = accessibilityRestricted || accessibilityStatus === 'timeout' || accessibilityStatus === 'network_error' ? 'Inconclusive' : 'Medium';
+    scanStatus = accessibilityRestricted || !dnsCheck.resolved ? 'inconclusive' : 'completed';
+    if (accessibilityRestricted) errorMessage = RESTRICTED_ACCESS_MESSAGE;
+  }
+
   const evidenceSources: EvidenceSourceItem[] = [
     {
-      id: 'native_dns_tls',
-      name: 'Native DNS (A/AAAA/MX/SPF/DMARC) & TLS Validator',
-      category: 'native',
+      id: 'native_dns_doh_tls',
+      name: 'Google DNS-over-HTTPS + Native DNS & TLS Validator',
+      category: 'free_api',
       status: dnsResult.status === 'passed' && redirectResult.httpsAvailable && redirectResult.tlsValid !== false ? 'passed' : dnsResult.status,
       costTier: 'zero_cost',
       detail: dnsResult.note,
     },
     {
+      id: 'rdap_domain_age',
+      name: 'RDAP Domain Registration Service',
+      category: 'free_api',
+      status: rdapInfo.status,
+      costTier: 'zero_cost',
+      detail: rdapInfo.note,
+    },
+    {
       id: 'html_job_inspector',
-      name: 'Server Redirect, HTML & Schema.org JobPosting Inspector',
+      name: 'Redirect Chain, Accessibility & Job Content Inspector',
       category: 'native',
       status: jobPostingInspection.status,
       costTier: 'zero_cost',
@@ -611,66 +1154,9 @@ Deno.serve(async (req) => {
     ...reputationResult.sources,
   ];
 
-  // Step 8: 5-Tier Evidence Classification
-  const paymentRequested = typeof sanitizedAnswers.paymentRequested === 'string' ? sanitizedAnswers.paymentRequested : '';
-  const hasFeeDemand = Boolean(paymentRequested && paymentRequested !== 'No payment requested');
-  const requestedDocs = Array.isArray(sanitizedAnswers.requestedDocuments) ? (sanitizedAnswers.requestedDocuments as string[]) : [];
-  const hasCriticalCredentials = requestedDocs.some((d) => ['OTP or UPI PIN', 'Password', 'Credit or debit card information'].includes(d));
-  const hasEmailMismatch = sanitizedAnswers.emailDomainMatchesOfficial === 'No';
-
-  let serverClassification: EvidenceVerdict = 'NEEDS CAUTION';
-  let serverRiskLevel: RiskLevelLabel = 'Medium';
-  let scanStatus: 'completed' | 'failed' | 'inconclusive' = 'completed';
-  let errorMessage: string | null = null;
-
-  if (
-    reputationResult.status === 'failed' || redirectResult.status === 'failed' || dnsResult.status === 'failed' ||
-    Boolean(lookalikeReason) || hasCriticalCredentials ||
-    (hasFeeDemand && (sanitizedAnswers.paymentViaPersonalAccount === 'Yes' || !companyVerified)) ||
-    Boolean(pageSignals?.suspiciousContentSignals.length) ||
-    (userCompanyMatchedPage === false && Boolean(directoryMatch.companyId)) ||
-    (hasEmailMismatch && !companyVerified)
-  ) {
-    serverClassification = 'HIGH RISK';
-    serverRiskLevel = 'High';
-    if (reputationResult.status === 'failed' || redirectResult.status === 'failed' || dnsResult.status === 'failed' || Boolean(lookalikeReason)) {
-      scanStatus = 'failed';
-      errorMessage = lookalikeReason || (reputationResult.status === 'failed' ? reputationResult.note : redirectResult.note);
-    }
-  } else if (!dnsCheck.resolved && redirectResult.status === 'unavailable' && !directoryMatch.matched) {
-    serverClassification = 'UNABLE TO VERIFY';
-    serverRiskLevel = 'Inconclusive';
-    scanStatus = 'inconclusive';
-    errorMessage = redirectResult.note;
-  } else if (
-    companyVerified && dnsResult.status === 'passed' && redirectResult.httpsAvailable &&
-    isActualJobPosting && !unexpectedExternalRedirect && !hasFeeDemand && !hasCriticalCredentials &&
-    !hasEmailMismatch && sanitizedAnswers.listedOnOfficialSite !== 'No' && matchesUserJobTitle !== false
-  ) {
-    serverClassification = 'LEGITIMATE OPPORTUNITY';
-    serverRiskLevel = 'Low';
-    scanStatus = 'completed';
-  } else if (
-    companyVerified && dnsResult.status === 'passed' && redirectResult.httpsAvailable &&
-    !isHomepageOrGenericPortal && postingLifecycle !== 'expired' && postingLifecycle !== 'removed' &&
-    !unexpectedExternalRedirect && !hasFeeDemand && !hasCriticalCredentials && !hasEmailMismatch &&
-    sanitizedAnswers.listedOnOfficialSite !== 'No' &&
-    (redirectResult.wafProtected || postingLifecycle === 'unconfirmed') && pathShape.looksLikeJobPath
-  ) {
-    serverClassification = 'LIKELY LEGITIMATE';
-    serverRiskLevel = 'Low';
-    scanStatus = 'completed';
-  } else {
-    serverClassification = 'NEEDS CAUTION';
-    serverRiskLevel = 'Medium';
-    scanStatus = redirectResult.status === 'unavailable' ? 'inconclusive' : 'completed';
-  }
-
-  const evidenceReasons: string[] = [];
-  if (lookalikeReason) evidenceReasons.push(lookalikeReason);
-  if (companyVerified) evidenceReasons.push(companyVerification.note);
-  evidenceReasons.push(dnsResult.note, jobPostingInspection.note, applicationDestination.note);
-  if (reputationResult.status !== 'unavailable') evidenceReasons.push(reputationResult.note);
+  const evidenceReasons = evidenceItems
+    .filter((i) => i.polarity === 'negative' || i.polarity === 'positive')
+    .map((i) => i.detail);
 
   const scannedAt = new Date().toISOString();
   await admin.from('career_guard_assessments').update({
@@ -682,8 +1168,13 @@ Deno.serve(async (req) => {
   if (scanId && !insertScanErr) {
     await admin.from('career_guard_scan_results').update({
       scan_status: scanStatus,
+      accessibility_status: accessibilityStatus,
+      rdap_info: rdapInfo,
+      verification_confidence: confidence,
+      evidence_breakdown: evidenceBreakdown,
       domain_check: {
         submittedHostname: urlCheck.parsed.hostname.toLowerCase(),
+        publicSuffix: finalPsl.publicSuffix,
         finalHostname: finalHost,
         registrableDomain: finalRegDomain,
         httpsAvailable: redirectResult.httpsAvailable,
@@ -699,15 +1190,18 @@ Deno.serve(async (req) => {
       },
       redirect_check: {
         status: redirectResult.status,
+        accessibilityStatus,
         httpsAvailable: redirectResult.httpsAvailable,
         tlsValid: redirectResult.tlsValid,
         finalUrl: redirectResult.finalUrl,
         finalHostname: finalHost,
         httpStatus: redirectResult.httpStatus,
         wafProtected: redirectResult.wafProtected,
+        captchaDetected: redirectResult.captchaDetected,
         redirectChain: redirectResult.redirectChain,
         shortenerDetected: redirectResult.shortenerDetected,
         thirdPartyFormDetected: redirectResult.thirdPartyFormDetected,
+        chatRedirectDetected: redirectResult.chatRedirectDetected,
         pageTitle: pageSignals?.pageTitle,
         note: redirectResult.note,
       },
@@ -715,7 +1209,7 @@ Deno.serve(async (req) => {
       company_verification: companyVerification,
       job_posting_inspection: jobPostingInspection,
       application_destination: applicationDestination,
-      evidence_summary: { classification: serverClassification, riskLevel: serverRiskLevel, reasons: evidenceReasons },
+      evidence_summary: { classification: serverClassification, riskLevel: serverRiskLevel, confidence, reasons: evidenceReasons },
       evidence_sources: evidenceSources,
       error_message: errorMessage,
       scanned_at: scannedAt,
@@ -731,50 +1225,75 @@ Deno.serve(async (req) => {
       submittedDomain: submittedRegDomain,
       finalDomain: finalRegDomain,
       httpStatus: redirectResult.httpStatus ?? null,
+      accessibilityStatus,
       dnsResolved: dnsCheck.resolved,
       httpsAvailable: redirectResult.httpsAvailable,
-      wafProtected: redirectResult.wafProtected,
+      companyVerified,
+      atsBacklinkVerified: atsBacklink.verified,
       isActualJobPosting,
       classification: serverClassification,
+      confidence,
       scanStatus,
       durationMs,
     })
   );
 
   return jsonResponse({
-    assessmentId, accessToken, scanId: scanId ?? null,
+    assessmentId,
+    accessToken,
+    scanId: scanId ?? null,
     deduplicated: false,
-    assessmentStatus: scanStatus, scanStatus,
-    serverClassification, serverRiskLevel,
+    assessmentStatus: scanStatus,
+    scanStatus,
+    serverClassification,
+    serverRiskLevel,
+    verificationConfidence: confidence,
+    accessibilityStatus,
+    accessibilityRestricted,
+    accessibilityNote: accessibilityRestricted ? RESTRICTED_ACCESS_MESSAGE : undefined,
     cachedDomainHit: Boolean(cachedDomain),
-    createdAt: insertedAssessment.created_at, scannedAt, serverVerified: true,
+    createdAt: insertedAssessment.created_at,
+    scannedAt,
+    serverVerified: true,
     submittedUrl: canonicalSubmittedUrl,
     normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
-    finalUrl: redirectResult.finalUrl, finalHostname: finalHost,
-    registrableDomain: finalRegDomain, httpsAvailable: redirectResult.httpsAvailable,
+    publicSuffix: finalPsl.publicSuffix,
+    finalUrl: redirectResult.finalUrl,
+    finalHostname: finalHost,
+    registrableDomain: finalRegDomain,
+    httpsAvailable: redirectResult.httpsAvailable,
     dnsResult,
+    rdapInfo,
     redirectResult: {
       status: redirectResult.status,
+      accessibilityStatus,
       httpsAvailable: redirectResult.httpsAvailable,
       tlsValid: redirectResult.tlsValid,
       finalUrl: redirectResult.finalUrl,
       finalHostname: finalHost,
       httpStatus: redirectResult.httpStatus,
       wafProtected: redirectResult.wafProtected,
+      captchaDetected: redirectResult.captchaDetected,
       redirectChain: redirectResult.redirectChain,
       shortenerDetected: redirectResult.shortenerDetected,
       thirdPartyFormDetected: redirectResult.thirdPartyFormDetected,
+      chatRedirectDetected: redirectResult.chatRedirectDetected,
       pageTitle: pageSignals?.pageTitle,
       note: redirectResult.note,
     },
-    companyVerification, jobPostingInspection, applicationDestination,
+    companyVerification,
+    jobPostingInspection,
+    applicationDestination,
     reputationResult: {
       status: reputationResult.status,
       provider: reputationResult.provider,
       threats: reputationResult.threats,
       note: reputationResult.note,
     },
-    directoryMatch, evidenceReasons, evidenceSources,
+    directoryMatch,
+    evidenceBreakdown,
+    evidenceReasons,
+    evidenceSources,
     diagnostics: { requestId, durationMs, deduplicated: false },
   });
 });

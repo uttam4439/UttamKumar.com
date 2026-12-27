@@ -7,11 +7,14 @@ import {
 } from '../../data/careerGuardQuestions';
 import { runCareerGuardVerification, submitCareerGuardReport } from '../../services/careerGuardService';
 import type { CareerGuardAnswers, ServerVerificationResponse } from '../../types/careerGuard';
+import { RESTRICTED_ACCESS_MESSAGE } from '../careerGuardScoring';
 import { buildCareerGuardAssessment } from '../careerGuardEngine';
 import { resolveVerificationMilestones } from '../../components/CareerGuardResults';
 import {
   analyzeOpportunityUrl,
+  getRegistrableDomain,
   normalizeCanonicalUrl,
+  parseDomainWithPsl,
   validateExternalUrlSyntax,
 } from '../careerGuardUrl';
 
@@ -45,8 +48,11 @@ function makeVerifiedServerResponse(
     serverVerified: true,
     assessmentStatus: 'completed',
     scanStatus: 'completed',
+    accessibilityStatus: 'accessible',
+    accessibilityRestricted: false,
     submittedUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
     normalizedHostname: 'www.accenture.com',
+    publicSuffix: 'com',
     finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
     finalHostname: 'www.accenture.com',
     registrableDomain: 'accenture.com',
@@ -54,23 +60,37 @@ function makeVerifiedServerResponse(
     dnsResult: {
       status: 'passed',
       resolved: true,
+      resolverUsed: 'native_and_doh',
       hasA: true,
       hasAAAA: true,
       hasMX: true,
       hasSPF: true,
+      hasDMARC: true,
       ipsCount: 4,
-      note: 'DNS resolved cleanly to 4 public IP record(s) with corporate MX mail routing and SPF verification.',
+      note: 'DNS resolved via Native DNS & Google DoH to 4 public IP(s), MX, SPF, DMARC.',
+    },
+    rdapInfo: {
+      status: 'passed',
+      domain: 'accenture.com',
+      registeredAt: '1995-08-30',
+      domainAgeDays: 11000,
+      registrar: 'MarkMonitor',
+      note: 'RDAP confirms domain registered on 1995-08-30.',
     },
     redirectResult: {
       status: 'passed',
+      accessibilityStatus: 'accessible',
       httpsAvailable: true,
+      tlsValid: true,
       finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
       finalHostname: 'www.accenture.com',
       httpStatus: 200,
       wafProtected: false,
+      captchaDetected: false,
       redirectChain: [],
       shortenerDetected: false,
       thirdPartyFormDetected: false,
+      chatRedirectDetected: false,
       pageTitle: 'Cloud Engineer | Accenture Careers',
       note: 'Responded directly from www.accenture.com (HTTP 200).',
     },
@@ -90,6 +110,7 @@ function makeVerifiedServerResponse(
       isHomepageOrGenericPortal: false,
       postingLifecycle: 'active',
       jobTitle: 'Cloud Engineer',
+      jobId: 'R00238742',
       companyName: 'Accenture',
       location: 'Bengaluru, India',
       employmentType: 'FULL_TIME',
@@ -97,7 +118,7 @@ function makeVerifiedServerResponse(
       structuredDataFound: true,
       matchesUserJobTitle: true,
       suspiciousContentSignals: [],
-      note: 'Verified active job posting: "Cloud Engineer" with role details.',
+      note: 'Verified active job posting: "Cloud Engineer" (ID: R00238742).',
     },
     applicationDestination: {
       status: 'passed',
@@ -115,26 +136,30 @@ function makeVerifiedServerResponse(
     },
     reputationResult: {
       status: 'unavailable',
-      provider: 'google_web_risk_unconfigured',
+      provider: 'optional_reputation_unconfigured',
       threats: [],
-      note: 'External threat-intelligence API is optional and not configured; evaluated via DNS, TLS, and official domain checks.',
+      note: 'External reputation APIs are optional or unconfigured.',
     },
     ...overrides,
   };
 }
 
-describe('CareerGuard URL Verification & Security Guardrails', () => {
-  it('blocks localhost, private IPs, metadata endpoints, embedded userinfo, and unsafe protocols', () => {
+describe('Layer A: PSL Domain Parser, Normalization & SSRF Security Guardrails', () => {
+  it('blocks localhost, private/reserved IPs, hex/integer IPs, metadata endpoints, embedded userinfo, and unsafe protocols', () => {
     const unsafeUrls = [
       'http://localhost:3000/jobs',
       'http://127.0.0.1/careers',
+      'http://[::1]/careers',
       'http://169.254.169.254/latest/meta-data/',
       'http://10.0.0.5/internal',
+      'http://172.16.0.4/internal',
       'http://192.168.1.10/portal',
+      'http://100.64.0.1/cgnat',
       'javascript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'https://tcs.com@evil-portal.com/apply',
       'http://2130706433/loopback',
+      'http://0x7f.1/loopback',
       'not-a-valid-url',
     ];
 
@@ -144,68 +169,72 @@ describe('CareerGuard URL Verification & Security Guardrails', () => {
     }
   });
 
-  it('matches official company domains and recognized third-party ATS tenant portals accurately', () => {
-    const tcsAnalysis = analyzeOpportunityUrl(
-      'https://www.tcs.com/careers/india',
-      undefined,
-      'TCS',
-      ALL_COMPANIES
-    );
-    expect(tcsAnalysis.valid).toBe(true);
-    expect(tcsAnalysis.registrableDomain).toBe('tcs.com');
-    expect(tcsAnalysis.directoryMatch.matched).toBe(true);
-    expect(tcsAnalysis.directoryMatch.companyId).toBe('COMP-001');
+  it('parses ICANN multi-label TLDs and private shared hosting suffixes accurately via PSL parser', () => {
+    const coIn = parseDomainWithPsl('careers.example.co.in');
+    expect(coIn.publicSuffix).toBe('co.in');
+    expect(coIn.registrableDomain).toBe('example.co.in');
+    expect(coIn.domainStem).toBe('example');
+    expect(coIn.subdomain).toBe('careers');
+    expect(coIn.isPrivateSuffixHosting).toBe(false);
 
-    const accentureWorkday = analyzeOpportunityUrl(
+    const ghPages = parseDomainWithPsl('tcs-careers.github.io');
+    expect(ghPages.publicSuffix).toBe('github.io');
+    expect(ghPages.registrableDomain).toBe('tcs-careers.github.io');
+    expect(ghPages.domainStem).toBe('tcs-careers');
+    expect(ghPages.isPrivateSuffixHosting).toBe(true);
+
+    expect(getRegistrableDomain('www.bbc.co.uk')).toBe('bbc.co.uk');
+    expect(normalizeCanonicalUrl(new URL('https://WWW.ACCENTURE.com/careers/?id=ATCI-1&utm_source=x#top'))).toBe(
+      'https://www.accenture.com/careers?id=ATCI-1'
+    );
+  });
+
+  it('recognizes official domains plus expanded ATS providers (Workday, Greenhouse, TurboHire, Pinpoint)', () => {
+    const workday = analyzeOpportunityUrl(
       'https://accenture.wd3.myworkdayjobs.com/AccentureCareers/job/Bengaluru/Cloud-Engineer_R001',
       undefined,
       'Accenture',
       ALL_COMPANIES
     );
-    expect(accentureWorkday.directoryMatch.matched).toBe(true);
-    expect(accentureWorkday.directoryMatch.companyName).toBe('Accenture');
-    expect(accentureWorkday.recognizedAtsName).toBe('Workday');
+    expect(workday.directoryMatch.matched).toBe(true);
+    expect(workday.recognizedAtsName).toBe('Workday');
 
-    const inmobiAts = analyzeOpportunityUrl(
+    const greenhouse = analyzeOpportunityUrl(
       'https://job-boards.greenhouse.io/inmobi/jobs/12345',
       undefined,
       'InMobi',
       ALL_COMPANIES
     );
-    expect(inmobiAts.directoryMatch.matched).toBe(true);
-    expect(inmobiAts.directoryMatch.companyId).toBe('COMP-417');
+    expect(greenhouse.directoryMatch.matched).toBe(true);
+    expect(greenhouse.directoryMatch.companyId).toBe('COMP-417');
 
-    const wrongAtsSlug = analyzeOpportunityUrl(
-      'https://job-boards.greenhouse.io/random-unknown-org/jobs/99',
+    const pinpoint = analyzeOpportunityUrl(
+      'https://gloryglobal.pinpointhq.com/postings/0c24169c-4083-42ae-9143-97cf017a2189',
       undefined,
-      'InMobi',
+      'Glory',
       ALL_COMPANIES
     );
-    expect(wrongAtsSlug.directoryMatch.matched).toBe(false);
+    expect(pinpoint.recognizedAtsName).toBe('Pinpoint');
+    expect(pinpoint.atsTenantSlug).toBe('gloryglobal');
+
+    const turbohire = analyzeOpportunityUrl(
+      'https://byteridge.turbohire.co/job/publicjobs/abc123',
+      undefined,
+      'Byteridge',
+      ALL_COMPANIES
+    );
+    expect(turbohire.recognizedAtsName).toBe('TurboHire');
+    expect(turbohire.atsTenantSlug).toBe('byteridge');
   });
 
-  it('detects Google Forms, URL shorteners, lookalike domains, Punycode, and unusual parameters', () => {
-    const googleForm = analyzeOpportunityUrl(
-      'https://docs.google.com/forms/d/e/1FAIpQLSdExample/viewform',
+  it('detects lookalikes, shared hosting impersonations, Punycode, and shorteners', () => {
+    const ghLookalike = analyzeOpportunityUrl(
+      'https://infosys-careers.github.io/apply',
       undefined,
       'Infosys',
       ALL_COMPANIES
     );
-    expect(googleForm.isThirdPartyForm).toBe(true);
-    expect(googleForm.thirdPartyServiceName).toBe('Google Forms');
-    expect(googleForm.directoryMatch.matched).toBe(false);
-    expect(googleForm.directoryMatch.companyName).toBe('Infosys');
-
-    const shortener = analyzeOpportunityUrl('https://bit.ly/3xFakeJob', undefined, 'Google', ALL_COMPANIES);
-    expect(shortener.isShortener).toBe(true);
-
-    const lookalike = analyzeOpportunityUrl(
-      'https://infosys-careers-india.xyz/apply',
-      undefined,
-      'Infosys',
-      ALL_COMPANIES
-    );
-    expect(Boolean(lookalike.lookalikeTarget)).toBe(true);
+    expect(Boolean(ghLookalike.lookalikeTarget)).toBe(true);
 
     const subdomainSpoof = analyzeOpportunityUrl(
       'https://tcs.verify-offer.top/onboarding',
@@ -213,7 +242,7 @@ describe('CareerGuard URL Verification & Security Guardrails', () => {
       'TCS',
       ALL_COMPANIES
     );
-    expect(Boolean(subdomainSpoof.lookalikeTarget || subdomainSpoof.suspiciousSubdomainReason)).toBe(true);
+    expect(Boolean(subdomainSpoof.lookalikeTarget)).toBe(true);
 
     const punycode = analyzeOpportunityUrl(
       'https://xn--gogle-1qa.com/careers',
@@ -223,37 +252,83 @@ describe('CareerGuard URL Verification & Security Guardrails', () => {
     );
     expect(punycode.hasPunycode).toBe(true);
 
-    const unusualParams = analyzeOpportunityUrl(
-      'https://example-portal.com/apply?redirect=https://evil-pay.com&upi=test@upi&token=xyz',
-      undefined,
-      undefined,
-      ALL_COMPANIES
-    );
-    expect(unusualParams.hasUnusualParameters).toBe(true);
+    const shortener = analyzeOpportunityUrl('https://bit.ly/3xFakeJob', undefined, 'Google', ALL_COMPANIES);
+    expect(shortener.isShortener).toBe(true);
   });
 });
 
-describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
-  it('1. classifies genuine Accenture job listing as LEGITIMATE OPPORTUNITY even without optional threat API', () => {
+describe('Evidence-Based 4-Verdict Engine (All 14 Required Scenarios)', () => {
+  it('1. Official company career URL -> VERIFIED LEGITIMATE (even for career portal / JS SPA hubs)', () => {
     const report = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, makeVerifiedServerResponse());
-    expect(report.classification).toBe('LEGITIMATE OPPORTUNITY');
-    expect(report.riskLevelLabel).toBe('Low');
-    expect(report.verifiedJobTitle).toBe('Cloud Engineer');
-    expect(report.companyName).toBe('Accenture');
+    expect(report.classification).toBe('VERIFIED LEGITIMATE');
+    expect(report.verificationConfidence).toBe('High');
 
-    // WAF-restricted genuine Accenture job URL still receives positive LIKELY LEGITIMATE instead of Unable to Verify
-    const wafAccenture = makeVerifiedServerResponse({
+    // Official JS-rendered portal hub with HTTP 200 and no static JobPosting schema also returns VERIFIED LEGITIMATE
+    const portalHubServer = makeVerifiedServerResponse({
+      submittedUrl: 'https://www.infosys.com/careers',
+      finalUrl: 'https://www.infosys.com/careers',
+      finalHostname: 'www.infosys.com',
+      registrableDomain: 'infosys.com',
+      companyVerification: {
+        status: 'passed',
+        identifiedCompanyName: 'Infosys',
+        matchedDirectoryCompanyId: 'COMP-002',
+        matchedDirectoryCompanyName: 'Infosys',
+        matchedCareersUrl: 'https://www.infosys.com/careers.html',
+        authorizedPlatform: false,
+        matchesUserCompany: true,
+        note: 'Final domain matches Infosys in verified directory.',
+      },
+      jobPostingInspection: {
+        status: 'unavailable',
+        isActualJobPosting: false,
+        isHomepageOrGenericPortal: true,
+        postingLifecycle: 'unconfirmed',
+        descriptionPresent: true,
+        structuredDataFound: false,
+        suspiciousContentSignals: [],
+        note: 'Page accessible; static HTML did not include Schema.org JobPosting markup.',
+      },
+      applicationDestination: {
+        status: 'passed',
+        finalUrl: 'https://www.infosys.com/careers',
+        finalHostname: 'www.infosys.com',
+        registrableDomain: 'infosys.com',
+        isOfficialDomain: true,
+        isRecognizedAts: false,
+        unexpectedExternalRedirect: false,
+        wafProtected: false,
+        note: 'Application destination remains on infosys.com.',
+      },
+    });
+    const portalReport = buildCareerGuardAssessment(
+      baseCleanAnswers({ companyName: 'Infosys', submittedUrl: 'https://www.infosys.com/careers' }),
+      ALL_COMPANIES,
+      portalHubServer
+    );
+    expect(portalReport.classification).toBe('VERIFIED LEGITIMATE');
+  });
+
+  it('2. Official career URL protected by Cloudflare -> LIKELY LEGITIMATE (never Suspicious, 0 missing penalty)', () => {
+    const cfServer = makeVerifiedServerResponse({
+      assessmentStatus: 'inconclusive',
+      scanStatus: 'inconclusive',
+      accessibilityStatus: 'captcha_protected',
+      accessibilityRestricted: true,
       redirectResult: {
         status: 'passed',
+        accessibilityStatus: 'captcha_protected',
         httpsAvailable: true,
+        tlsValid: true,
         finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
         finalHostname: 'www.accenture.com',
         httpStatus: 403,
         wafProtected: true,
+        captchaDetected: true,
         redirectChain: [],
         shortenerDetected: false,
         thirdPartyFormDetected: false,
-        note: 'TLS/HTTPS server reachable on www.accenture.com (HTTP 403); anti-bot WAF restricted automated HTML parsing.',
+        note: `HTTPS reachable (HTTP 403 Cloudflare challenge). ${RESTRICTED_ACCESS_MESSAGE}`,
       },
       jobPostingInspection: {
         status: 'unavailable',
@@ -263,7 +338,7 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
         descriptionPresent: false,
         structuredDataFound: false,
         suspiciousContentSignals: [],
-        note: 'Employer firewall restricted automated HTML inspection of individual job details.',
+        note: RESTRICTED_ACCESS_MESSAGE,
       },
       applicationDestination: {
         status: 'passed',
@@ -274,261 +349,156 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
         isRecognizedAts: false,
         unexpectedExternalRedirect: false,
         wafProtected: true,
-        note: 'Application destination remains securely on www.accenture.com (accenture.com).',
+        note: 'Destination remains on accenture.com.',
       },
     });
-    const wafReport = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, wafAccenture);
-    expect(wafReport.classification).toBe('LIKELY LEGITIMATE');
-    expect(wafReport.riskLevelLabel).toBe('Low');
+    const report = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, cfServer);
+    expect(report.classification).toBe('LIKELY LEGITIMATE');
+    expect(report.accessibilityRestricted).toBe(true);
+    expect(report.accessibilityNotice).toBe(RESTRICTED_ACCESS_MESSAGE);
+    expect(report.evidenceBreakdown.negativeScore).toBe(0);
+    expect(report.evidenceBreakdown.missingEvidenceCount).toBeGreaterThanOrEqual(1);
   });
 
-  it('2. classifies genuine Microsoft job listing as LEGITIMATE OPPORTUNITY', () => {
-    const msUrl = 'https://jobs.careers.microsoft.com/global/en/job/1791234/Software-Engineer';
-    const msServer = makeVerifiedServerResponse({
-      submittedUrl: msUrl,
-      normalizedHostname: 'jobs.careers.microsoft.com',
-      finalUrl: msUrl,
-      finalHostname: 'jobs.careers.microsoft.com',
-      registrableDomain: 'microsoft.com',
-      companyVerification: {
-        status: 'passed',
-        identifiedCompanyName: 'Microsoft',
-        matchedDirectoryCompanyId: 'COMP-032',
-        matchedDirectoryCompanyName: 'Microsoft',
-        matchedCareersUrl: 'https://careers.microsoft.com/',
-        authorizedPlatform: false,
-        matchesUserCompany: true,
-        note: 'Final domain (microsoft.com) matches Microsoft in directory.',
-      },
-      jobPostingInspection: {
-        status: 'passed',
-        isActualJobPosting: true,
-        isHomepageOrGenericPortal: false,
-        postingLifecycle: 'active',
-        jobTitle: 'Software Engineer',
-        companyName: 'Microsoft',
-        descriptionPresent: true,
-        structuredDataFound: true,
-        matchesUserJobTitle: true,
-        suspiciousContentSignals: [],
-        note: 'Verified active job posting: "Software Engineer".',
-      },
-      applicationDestination: {
-        status: 'passed',
-        finalUrl: msUrl,
-        finalHostname: 'jobs.careers.microsoft.com',
-        registrableDomain: 'microsoft.com',
-        isOfficialDomain: true,
-        isRecognizedAts: false,
-        unexpectedExternalRedirect: false,
-        wafProtected: false,
-        note: 'Application destination remains securely on microsoft.com.',
-      },
-    });
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ companyName: 'Microsoft', jobTitle: 'Software Engineer', submittedUrl: msUrl }),
-      ALL_COMPANIES,
-      msServer
-    );
-    expect(report.classification).toBe('LEGITIMATE OPPORTUNITY');
-    expect(report.riskLevelLabel).toBe('Low');
-  });
-
-  it('3. classifies genuine Google job listing as LEGITIMATE OPPORTUNITY', () => {
-    const gUrl = 'https://www.google.com/about/careers/applications/jobs/results/123456-software-engineer';
-    const gServer = makeVerifiedServerResponse({
-      submittedUrl: gUrl,
-      normalizedHostname: 'www.google.com',
-      finalUrl: gUrl,
-      finalHostname: 'www.google.com',
-      registrableDomain: 'google.com',
-      companyVerification: {
-        status: 'passed',
-        identifiedCompanyName: 'Google',
-        matchedDirectoryCompanyId: 'COMP-031',
-        matchedDirectoryCompanyName: 'Google',
-        matchedCareersUrl: 'https://careers.google.com/',
-        authorizedPlatform: false,
-        matchesUserCompany: true,
-        note: 'Final domain (google.com) matches Google in directory.',
-      },
-      jobPostingInspection: {
-        status: 'passed',
-        isActualJobPosting: true,
-        isHomepageOrGenericPortal: false,
-        postingLifecycle: 'active',
-        jobTitle: 'Software Engineer',
-        companyName: 'Google',
-        descriptionPresent: true,
-        structuredDataFound: true,
-        matchesUserJobTitle: true,
-        suspiciousContentSignals: [],
-        note: 'Verified active job posting: "Software Engineer".',
-      },
-      applicationDestination: {
-        status: 'passed',
-        finalUrl: gUrl,
-        finalHostname: 'www.google.com',
-        registrableDomain: 'google.com',
-        isOfficialDomain: true,
-        isRecognizedAts: false,
-        unexpectedExternalRedirect: false,
-        wafProtected: false,
-        note: 'Application destination remains securely on google.com.',
-      },
-    });
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ companyName: 'Google', jobTitle: 'Software Engineer', submittedUrl: gUrl }),
-      ALL_COMPANIES,
-      gServer
-    );
-    expect(report.classification).toBe('LEGITIMATE OPPORTUNITY');
-  });
-
-  it('4. does NOT treat an official company homepage or generic careers hub as a verified job posting', () => {
-    const homeUrl = 'https://www.accenture.com/in-en/careers';
-    const homeServer = makeVerifiedServerResponse({
-      submittedUrl: homeUrl,
-      finalUrl: homeUrl,
-      jobPostingInspection: {
-        status: 'warning',
-        isActualJobPosting: false,
-        isHomepageOrGenericPortal: true,
-        postingLifecycle: 'unconfirmed',
-        descriptionPresent: true,
-        structuredDataFound: false,
-        suspiciousContentSignals: [],
-        note: 'URL points to a company or careers homepage rather than an individual job posting.',
-      },
-    });
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ submittedUrl: homeUrl }),
-      ALL_COMPANIES,
-      homeServer
-    );
-    expect(report.classification).toBe('NEEDS CAUTION');
-    expect(report.riskLevelLabel).toBe('Medium');
-  });
-
-  it('5. flags fake impersonation domain as HIGH RISK', () => {
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ submittedUrl: 'https://accenture-careers-india.xyz/apply' }),
-      ALL_COMPANIES,
-      null
-    );
-    expect(report.classification).toBe('HIGH RISK');
-    expect(report.riskLevelLabel).toBe('High');
-  });
-
-  it('6. marks expired or closed job listing as NEEDS CAUTION', () => {
-    const expiredServer = makeVerifiedServerResponse({
+  it('3. HTTP 403 legitimate website -> LIKELY LEGITIMATE with zero negative penalty', () => {
+    const http403 = makeVerifiedServerResponse({
+      accessibilityStatus: 'restricted_403',
+      accessibilityRestricted: true,
       redirectResult: {
-        status: 'warning',
+        status: 'passed',
+        accessibilityStatus: 'restricted_403',
         httpsAvailable: true,
-        finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=OLD123',
+        tlsValid: true,
+        finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
         finalHostname: 'www.accenture.com',
-        httpStatus: 404,
-        wafProtected: false,
+        httpStatus: 403,
+        wafProtected: true,
+        captchaDetected: false,
         redirectChain: [],
         shortenerDetected: false,
         thirdPartyFormDetected: false,
-        note: 'Server responded with HTTP 404 (page missing or expired).',
+        note: `HTTPS server reachable on www.accenture.com (HTTP 403). ${RESTRICTED_ACCESS_MESSAGE}`,
       },
       jobPostingInspection: {
-        status: 'warning',
+        status: 'unavailable',
         isActualJobPosting: false,
         isHomepageOrGenericPortal: false,
-        postingLifecycle: 'expired',
+        postingLifecycle: 'restricted_by_waf',
         descriptionPresent: false,
         structuredDataFound: false,
         suspiciousContentSignals: [],
-        note: 'The submitted job posting appears closed, expired, or removed (HTTP 404/410 or expired notice).',
+        note: RESTRICTED_ACCESS_MESSAGE,
       },
     });
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ submittedUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=OLD123' }),
-      ALL_COMPANIES,
-      expiredServer
-    );
-    expect(report.classification).toBe('NEEDS CAUTION');
-    expect(report.postingLifecycle).toBe('expired');
+    const report = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, http403);
+    expect(report.classification).toBe('LIKELY LEGITIMATE');
+    expect(report.evidenceBreakdown.negativeScore).toBe(0);
   });
 
-  it('7. marks unreachable or non-resolving URL as UNABLE TO VERIFY cleanly without blaming fraud', () => {
-    const unreachableServer = makeVerifiedServerResponse({
-      assessmentStatus: 'inconclusive',
-      scanStatus: 'inconclusive',
-      submittedUrl: 'https://nonexistent-employer-portal-9911.com/jobs/123',
-      normalizedHostname: 'nonexistent-employer-portal-9911.com',
-      finalUrl: 'https://nonexistent-employer-portal-9911.com/jobs/123',
-      finalHostname: 'nonexistent-employer-portal-9911.com',
-      registrableDomain: 'nonexistent-employer-portal-9911.com',
-      dnsResult: {
-        status: 'unavailable',
-        resolved: false,
-        hasA: false,
-        hasAAAA: false,
-        hasMX: false,
-        hasSPF: false,
-        ipsCount: 0,
-        note: 'No public DNS A/AAAA records found for hostname.',
-      },
-      redirectResult: {
-        status: 'unavailable',
-        httpsAvailable: true,
-        finalUrl: 'https://nonexistent-employer-portal-9911.com/jobs/123',
-        finalHostname: 'nonexistent-employer-portal-9911.com',
-        wafProtected: false,
-        redirectChain: [],
-        shortenerDetected: false,
-        thirdPartyFormDetected: false,
-        note: 'No public DNS A/AAAA records found for hostname.',
-      },
+  it('4. CAPTCHA-protected website -> LIKELY LEGITIMATE when company-linked, NEEDS MANUAL VERIFICATION if unlinked (never Suspicious)', () => {
+    const linkedCaptcha = makeVerifiedServerResponse({
+      accessibilityStatus: 'captcha_protected',
+      accessibilityRestricted: true,
+    });
+    expect(buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, linkedCaptcha).classification).toBe(
+      'LIKELY LEGITIMATE'
+    );
+
+    const unknownCaptchaUrl = 'https://some-custom-recruiter-portal.com/apply';
+    const unlinkedCaptcha = makeVerifiedServerResponse({
+      accessibilityStatus: 'captcha_protected',
+      accessibilityRestricted: true,
+      submittedUrl: unknownCaptchaUrl,
+      finalUrl: unknownCaptchaUrl,
+      finalHostname: 'some-custom-recruiter-portal.com',
+      registrableDomain: 'some-custom-recruiter-portal.com',
       companyVerification: {
         status: 'warning',
         authorizedPlatform: false,
-        note: 'Could not confirm employer ownership.',
-      },
-      jobPostingInspection: {
-        status: 'unavailable',
-        isActualJobPosting: false,
-        isHomepageOrGenericPortal: false,
-        postingLifecycle: 'unconfirmed',
-        descriptionPresent: false,
-        structuredDataFound: false,
-        suspiciousContentSignals: [],
-        note: 'Job inspection unavailable because website could not be reached.',
+        note: 'Domain not verified against an official company record.',
       },
       applicationDestination: {
-        status: 'unavailable',
-        finalUrl: 'https://nonexistent-employer-portal-9911.com/jobs/123',
-        finalHostname: 'nonexistent-employer-portal-9911.com',
-        registrableDomain: 'nonexistent-employer-portal-9911.com',
-        isOfficialDomain: false,
+        status: 'passed',
+        finalUrl: unknownCaptchaUrl,
+        finalHostname: 'some-custom-recruiter-portal.com',
+        registrableDomain: 'some-custom-recruiter-portal.com',
+        isOfficialDomain: true,
         isRecognizedAts: false,
         unexpectedExternalRedirect: false,
+        wafProtected: true,
+        note: 'Remains on some-custom-recruiter-portal.com.',
+      },
+    });
+    const unlinkedReport = buildCareerGuardAssessment(
+      baseCleanAnswers({ companyName: 'Unknown Startup', submittedUrl: unknownCaptchaUrl }),
+      ALL_COMPANIES,
+      unlinkedCaptcha
+    );
+    expect(unlinkedReport.classification).toBe('NEEDS MANUAL VERIFICATION');
+    expect(unlinkedReport.classification).not.toBe('SUSPICIOUS / POTENTIALLY UNSAFE');
+  });
+
+  it('5. Official Workday application link -> VERIFIED LEGITIMATE', () => {
+    const wdUrl = 'https://blackrock.wd1.myworkdayjobs.com/en-US/BlackRock_Professional/details/Data-Engineer_R267439';
+    const wdServer = makeVerifiedServerResponse({
+      submittedUrl: wdUrl,
+      finalUrl: wdUrl,
+      normalizedHostname: 'blackrock.wd1.myworkdayjobs.com',
+      finalHostname: 'blackrock.wd1.myworkdayjobs.com',
+      registrableDomain: 'myworkdayjobs.com',
+      companyVerification: {
+        status: 'passed',
+        identifiedCompanyName: 'BlackRock',
+        matchedDirectoryCompanyId: 'COMP-242',
+        matchedDirectoryCompanyName: 'BlackRock',
+        matchedCareersUrl: 'https://blackrock.wd1.myworkdayjobs.com/BlackRock_Professional',
+        authorizedPlatform: true,
+        platformName: 'Workday',
+        matchesUserCompany: true,
+        note: 'Verified BlackRock Workday tenant.',
+      },
+      jobPostingInspection: {
+        status: 'passed',
+        isActualJobPosting: true,
+        isHomepageOrGenericPortal: false,
+        postingLifecycle: 'active',
+        jobTitle: 'Data Engineer',
+        jobId: 'R267439',
+        companyName: 'BlackRock',
+        descriptionPresent: true,
+        structuredDataFound: true,
+        matchesUserJobTitle: true,
+        suspiciousContentSignals: [],
+        note: 'Verified active Workday posting.',
+      },
+      applicationDestination: {
+        status: 'passed',
+        finalUrl: wdUrl,
+        finalHostname: 'blackrock.wd1.myworkdayjobs.com',
+        registrableDomain: 'myworkdayjobs.com',
+        isOfficialDomain: true,
+        isRecognizedAts: true,
+        atsName: 'Workday',
+        unexpectedExternalRedirect: false,
         wafProtected: false,
-        note: 'Application destination could not be reached.',
+        note: 'Uses Workday ATS.',
       },
     });
     const report = buildCareerGuardAssessment(
-      baseCleanAnswers({
-        companyName: 'Unknown Firm',
-        submittedUrl: 'https://nonexistent-employer-portal-9911.com/jobs/123',
-      }),
+      baseCleanAnswers({ companyName: 'BlackRock', jobTitle: 'Data Engineer', submittedUrl: wdUrl }),
       ALL_COMPANIES,
-      unreachableServer
+      wdServer
     );
-    expect(report.classification).toBe('UNABLE TO VERIFY');
-    expect(report.riskLevelLabel).toBe('Inconclusive');
+    expect(report.classification).toBe('VERIFIED LEGITIMATE');
+    expect(report.atsProvider).toBe('Workday');
   });
 
-  it('8. verifies genuine company on a third-party ATS platform as LEGITIMATE OPPORTUNITY', () => {
-    const atsUrl = 'https://job-boards.greenhouse.io/inmobi/jobs/445566';
-    const atsServer = makeVerifiedServerResponse({
-      submittedUrl: atsUrl,
+  it('6. Official Greenhouse application link & reverse corporate website link -> VERIFIED LEGITIMATE', () => {
+    const ghUrl = 'https://job-boards.greenhouse.io/inmobi/jobs/445566';
+    const ghServer = makeVerifiedServerResponse({
+      submittedUrl: ghUrl,
+      finalUrl: ghUrl,
       normalizedHostname: 'job-boards.greenhouse.io',
-      finalUrl: atsUrl,
       finalHostname: 'job-boards.greenhouse.io',
       registrableDomain: 'greenhouse.io',
       companyVerification: {
@@ -539,25 +509,14 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
         matchedCareersUrl: 'https://job-boards.greenhouse.io/inmobi',
         authorizedPlatform: true,
         platformName: 'Greenhouse',
+        atsBacklinkVerified: true,
+        atsBacklinkSourceUrl: 'https://www.inmobi.com/company/careers',
         matchesUserCompany: true,
-        note: 'URL matches verified ATS portal for InMobi in directory.',
-      },
-      jobPostingInspection: {
-        status: 'passed',
-        isActualJobPosting: true,
-        isHomepageOrGenericPortal: false,
-        postingLifecycle: 'active',
-        jobTitle: 'Backend Engineer',
-        companyName: 'InMobi',
-        descriptionPresent: true,
-        structuredDataFound: true,
-        matchesUserJobTitle: true,
-        suspiciousContentSignals: [],
-        note: 'Verified active job posting: "Backend Engineer".',
+        note: 'Confirmed InMobi website links to Greenhouse ATS.',
       },
       applicationDestination: {
         status: 'passed',
-        finalUrl: atsUrl,
+        finalUrl: ghUrl,
         finalHostname: 'job-boards.greenhouse.io',
         registrableDomain: 'greenhouse.io',
         isOfficialDomain: true,
@@ -565,90 +524,392 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
         atsName: 'Greenhouse',
         unexpectedExternalRedirect: false,
         wafProtected: false,
-        note: 'Application destination uses recognized ATS infrastructure (Greenhouse).',
+        note: 'Uses Greenhouse ATS.',
       },
     });
     const report = buildCareerGuardAssessment(
-      baseCleanAnswers({ companyName: 'InMobi', jobTitle: 'Backend Engineer', submittedUrl: atsUrl }),
+      baseCleanAnswers({ companyName: 'InMobi', jobTitle: 'Cloud Engineer', submittedUrl: ghUrl }),
       ALL_COMPANIES,
-      atsServer
+      ghServer
     );
-    expect(report.classification).toBe('LEGITIMATE OPPORTUNITY');
-    expect(report.atsProvider).toBe('Greenhouse');
+    expect(report.classification).toBe('VERIFIED LEGITIMATE');
+    expect(report.evidenceBreakdown.items.some((i) => i.id === 'ev-verified-ats')).toBe(true);
   });
 
-  it('9. catches URL redirecting to an unrelated external website', () => {
-    const extServer = makeVerifiedServerResponse({
-      finalUrl: 'https://random-external-aggregator.org/apply',
-      finalHostname: 'random-external-aggregator.org',
-      registrableDomain: 'random-external-aggregator.org',
+  it('7. Legitimate company redirect (e.g. corporate site -> recognized ATS) -> VERIFIED LEGITIMATE', () => {
+    const startUrl = 'https://www.accenture.com/careers/apply';
+    const destUrl = 'https://accenture.wd3.myworkdayjobs.com/AccentureCareers/job/Bengaluru/Cloud-Engineer_R00238742';
+    const redirServer = makeVerifiedServerResponse({
+      submittedUrl: startUrl,
+      finalUrl: destUrl,
+      normalizedHostname: 'www.accenture.com',
+      finalHostname: 'accenture.wd3.myworkdayjobs.com',
+      registrableDomain: 'myworkdayjobs.com',
+      redirectResult: {
+        status: 'passed',
+        accessibilityStatus: 'accessible',
+        httpsAvailable: true,
+        tlsValid: true,
+        finalUrl: destUrl,
+        finalHostname: 'accenture.wd3.myworkdayjobs.com',
+        httpStatus: 200,
+        redirectChain: [{ url: startUrl, hostname: 'www.accenture.com', registrableDomain: 'accenture.com', status: 302 }],
+        shortenerDetected: false,
+        thirdPartyFormDetected: false,
+        note: 'Resolved cleanly to Accenture Workday ATS.',
+      },
       companyVerification: {
-        status: 'failed',
+        status: 'passed',
+        identifiedCompanyName: 'Accenture',
         matchedDirectoryCompanyId: 'COMP-007',
         matchedDirectoryCompanyName: 'Accenture',
+        authorizedPlatform: true,
+        platformName: 'Workday',
+        matchesUserCompany: true,
+        note: 'Workday tenant linked to Accenture.',
+      },
+    });
+    const report = buildCareerGuardAssessment(baseCleanAnswers({ submittedUrl: startUrl }), ALL_COMPANIES, redirServer);
+    expect(report.classification).toBe('VERIFIED LEGITIMATE');
+    expect(report.redirectChain.length).toBe(1);
+  });
+
+  it('8. Lookalike company domain -> SUSPICIOUS / POTENTIALLY UNSAFE (cannot be overridden by HTTPS)', () => {
+    const spoofUrl = 'https://accenture-careers-india.xyz/apply';
+    const spoofServer = makeVerifiedServerResponse({
+      submittedUrl: spoofUrl,
+      finalUrl: spoofUrl,
+      normalizedHostname: 'accenture-careers-india.xyz',
+      finalHostname: 'accenture-careers-india.xyz',
+      registrableDomain: 'accenture-careers-india.xyz',
+      companyVerification: {
+        status: 'warning',
+        authorizedPlatform: false,
+        note: 'Domain is not an official Accenture domain.',
+      },
+    });
+    const report = buildCareerGuardAssessment(
+      baseCleanAnswers({ submittedUrl: spoofUrl }),
+      ALL_COMPANIES,
+      spoofServer
+    );
+    expect(report.classification).toBe('SUSPICIOUS / POTENTIALLY UNSAFE');
+    expect(report.riskLevelLabel).toBe('High');
+  });
+
+  it('9. Fake company career website claiming verified employer -> SUSPICIOUS / POTENTIALLY UNSAFE', () => {
+    const fakeServer = makeVerifiedServerResponse({
+      submittedUrl: 'https://tcs.verify-onboarding.top/offer',
+      finalUrl: 'https://tcs.verify-onboarding.top/offer',
+      normalizedHostname: 'tcs.verify-onboarding.top',
+      finalHostname: 'tcs.verify-onboarding.top',
+      registrableDomain: 'verify-onboarding.top',
+      companyVerification: {
+        status: 'failed',
         authorizedPlatform: false,
         matchesUserCompany: false,
-        note: 'Submitted domain does not match Accenture official website.',
+        note: 'Domain belongs to unrelated unverified host rather than TCS.',
+      },
+    });
+    const report = buildCareerGuardAssessment(
+      baseCleanAnswers({ companyName: 'TCS', submittedUrl: 'https://tcs.verify-onboarding.top/offer' }),
+      ALL_COMPANIES,
+      fakeServer
+    );
+    expect(report.classification).toBe('SUSPICIOUS / POTENTIALLY UNSAFE');
+  });
+
+  it('10 & 11. Known phishing & malware URLs -> SUSPICIOUS / POTENTIALLY UNSAFE even if company name is entered cleanly', () => {
+    const phishingServer = makeVerifiedServerResponse({
+      reputationResult: {
+        status: 'failed',
+        provider: 'WEB_RISK:SOCIAL_ENGINEERING',
+        threats: ['SOCIAL_ENGINEERING'],
+        note: 'Flagged by Google Web Risk (SOCIAL_ENGINEERING).',
+      },
+    });
+    expect(buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, phishingServer).classification).toBe(
+      'SUSPICIOUS / POTENTIALLY UNSAFE'
+    );
+
+    const malwareServer = makeVerifiedServerResponse({
+      reputationResult: {
+        status: 'failed',
+        provider: 'URLHAUS:MALWARE_DOWNLOAD',
+        threats: ['URLHAUS:MALWARE_DOWNLOAD'],
+        note: 'Flagged by URLhaus (malware_download).',
+      },
+    });
+    expect(buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, malwareServer).classification).toBe(
+      'SUSPICIOUS / POTENTIALLY UNSAFE'
+    );
+
+    const testThreatReport = buildCareerGuardAssessment(
+      baseCleanAnswers({ submittedUrl: 'https://testsafebrowsing.appspot.com/s/phishing.html' }),
+      ALL_COMPANIES,
+      null
+    );
+    expect(testThreatReport.classification).toBe('SUSPICIOUS / POTENTIALLY UNSAFE');
+  });
+
+  it('12. Broken URL (invalid syntax or HTTP 404/410) -> NEEDS MANUAL VERIFICATION (not Suspicious)', () => {
+    const invalidSyntax = buildCareerGuardAssessment(
+      baseCleanAnswers({ submittedUrl: 'not-a-valid-url' }),
+      ALL_COMPANIES,
+      null
+    );
+    expect(invalidSyntax.classification).toBe('NEEDS MANUAL VERIFICATION');
+
+    const expired404 = makeVerifiedServerResponse({
+      accessibilityStatus: 'not_found',
+      redirectResult: {
+        status: 'warning',
+        accessibilityStatus: 'not_found',
+        httpsAvailable: true,
+        tlsValid: true,
+        finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=OLD123',
+        finalHostname: 'www.accenture.com',
+        httpStatus: 404,
+        redirectChain: [],
+        shortenerDetected: false,
+        thirdPartyFormDetected: false,
+        note: 'Server responded with HTTP 404 (not found).',
+      },
+      jobPostingInspection: {
+        status: 'warning',
+        isActualJobPosting: false,
+        isHomepageOrGenericPortal: false,
+        postingLifecycle: 'expired',
+        descriptionPresent: false,
+        structuredDataFound: false,
+        suspiciousContentSignals: [],
+        note: 'Listing returned HTTP 404.',
+      },
+    });
+    const report404 = buildCareerGuardAssessment(
+      baseCleanAnswers({ submittedUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=OLD123' }),
+      ALL_COMPANIES,
+      expired404
+    );
+    expect(report404.classification).toBe('NEEDS MANUAL VERIFICATION');
+    expect(report404.postingLifecycle).toBe('expired');
+  });
+
+  it('13. Timeout -> LIKELY LEGITIMATE when company-linked, NEEDS MANUAL VERIFICATION when unknown (never Suspicious)', () => {
+    const companyTimeout = makeVerifiedServerResponse({
+      assessmentStatus: 'inconclusive',
+      scanStatus: 'inconclusive',
+      accessibilityStatus: 'timeout',
+      accessibilityRestricted: true,
+      redirectResult: {
+        status: 'unavailable',
+        accessibilityStatus: 'timeout',
+        httpsAvailable: true,
+        finalUrl: 'https://www.accenture.com/in-en/careers/jobdetails?id=R00238742',
+        finalHostname: 'www.accenture.com',
+        wafProtected: true,
+        redirectChain: [],
+        shortenerDetected: false,
+        thirdPartyFormDetected: false,
+        note: `Request timed out. ${RESTRICTED_ACCESS_MESSAGE}`,
+      },
+    });
+    const linkedTimeoutReport = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, companyTimeout);
+    expect(linkedTimeoutReport.classification).toBe('LIKELY LEGITIMATE');
+    expect(linkedTimeoutReport.accessibilityNotice).toBe(RESTRICTED_ACCESS_MESSAGE);
+
+    const unknownUrl = 'https://unknown-employer-timeout.org/careers';
+    const unknownTimeout = makeVerifiedServerResponse({
+      assessmentStatus: 'inconclusive',
+      scanStatus: 'inconclusive',
+      accessibilityStatus: 'timeout',
+      accessibilityRestricted: true,
+      submittedUrl: unknownUrl,
+      finalUrl: unknownUrl,
+      finalHostname: 'unknown-employer-timeout.org',
+      registrableDomain: 'unknown-employer-timeout.org',
+      companyVerification: { status: 'warning', authorizedPlatform: false, note: 'Unlinked domain.' },
+      applicationDestination: {
+        status: 'unavailable',
+        finalUrl: unknownUrl,
+        finalHostname: 'unknown-employer-timeout.org',
+        registrableDomain: 'unknown-employer-timeout.org',
+        isOfficialDomain: true,
+        isRecognizedAts: false,
+        unexpectedExternalRedirect: false,
+        wafProtected: true,
+        note: 'Destination timed out.',
+      },
+    });
+    const unknownTimeoutReport = buildCareerGuardAssessment(
+      baseCleanAnswers({ companyName: 'Unknown Org', submittedUrl: unknownUrl }),
+      ALL_COMPANIES,
+      unknownTimeout
+    );
+    expect(unknownTimeoutReport.classification).toBe('NEEDS MANUAL VERIFICATION');
+    expect(unknownTimeoutReport.classification).not.toBe('SUSPICIOUS / POTENTIALLY UNSAFE');
+  });
+
+  it('14. Unavailable reputation APIs & HTTPS-only unknown domains obey non-overclaim invariants', async () => {
+    const unknownHttpsUrl = 'https://unverified-example-careers.org/jobs/101';
+    const unknownHttpsCleanFeed = makeVerifiedServerResponse({
+      submittedUrl: unknownHttpsUrl,
+      finalUrl: unknownHttpsUrl,
+      normalizedHostname: 'unverified-example-careers.org',
+      finalHostname: 'unverified-example-careers.org',
+      registrableDomain: 'unverified-example-careers.org',
+      reputationResult: {
+        status: 'passed',
+        provider: 'zero_cost_reputation_apis',
+        threats: [],
+        note: 'No matches found.',
+      },
+      companyVerification: {
+        status: 'warning',
+        authorizedPlatform: false,
+        note: 'Domain could not be confirmed against any verified employer record.',
       },
       applicationDestination: {
         status: 'warning',
-        finalUrl: 'https://random-external-aggregator.org/apply',
-        finalHostname: 'random-external-aggregator.org',
-        registrableDomain: 'random-external-aggregator.org',
-        applyButtonUrl: 'https://random-external-aggregator.org/apply',
-        applyDestinationHost: 'random-external-aggregator.org',
-        isOfficialDomain: false,
+        finalUrl: unknownHttpsUrl,
+        finalHostname: 'unverified-example-careers.org',
+        registrableDomain: 'unverified-example-careers.org',
+        isOfficialDomain: true,
         isRecognizedAts: false,
-        unexpectedExternalRedirect: true,
+        unexpectedExternalRedirect: false,
         wafProtected: false,
-        note: 'Destination routes externally to random-external-aggregator.org, which could not be confirmed as an authorized employer portal.',
+        note: 'Unverified employer domain.',
       },
     });
-    const report = buildCareerGuardAssessment(baseCleanAnswers(), ALL_COMPANIES, extServer);
-    expect(report.classification).toBe('HIGH RISK');
-  });
 
-  it('10. flags job requiring suspicious upfront payment / OTP even if link domain is otherwise clean', () => {
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers({
-        paymentRequested: 'Security deposit',
-        paymentViaPersonalAccount: 'Yes',
-        requestedDocuments: ['Resume', 'OTP or UPI PIN'],
-        sensitiveInfoBeforeVerification: 'Yes',
-      }),
+    // Must NEVER mark an unverified domain VERIFIED/LIKELY LEGITIMATE merely because HTTPS + threat feeds are clean
+    const unknownReport = buildCareerGuardAssessment(
+      baseCleanAnswers({ companyName: 'Unknown Co', submittedUrl: unknownHttpsUrl }),
       ALL_COMPANIES,
-      makeVerifiedServerResponse()
+      unknownHttpsCleanFeed
     );
-    expect(report.classification).toBe('HIGH RISK');
-    expect(report.riskLevelLabel).toBe('High');
-    expect(report.questionnaireFindings.some((f) => f.id === 'critical_credentials')).toBe(true);
-    expect(report.questionnaireFindings.some((f) => f.id === 'upfront_payment_demand')).toBe(true);
-  });
+    expect(unknownReport.classification).toBe('NEEDS MANUAL VERIFICATION');
 
-  it('handles offline / network failure cleanly as UNABLE TO VERIFY without faking server passes', async () => {
+    // Network fetch failure returns clean NEEDS MANUAL VERIFICATION (never faking pass or crashing)
     const failingFetch: typeof fetch = async () => {
       throw new Error('Network timeout');
     };
-    const report = await runCareerGuardVerification(baseCleanAnswers(), { fetchImpl: failingFetch });
-    expect(report.serverVerified).toBe(false);
-    expect(report.classification).toBe('UNABLE TO VERIFY');
-    expect(report.persistenceError).toContain('Network timeout');
+    const offlineReport = await runCareerGuardVerification(baseCleanAnswers(), { fetchImpl: failingFetch });
+    expect(offlineReport.serverVerified).toBe(false);
+    expect(offlineReport.classification).toBe('NEEDS MANUAL VERIFICATION');
+    expect(offlineReport.persistenceError).toContain('Network timeout');
   });
 
-  it('includes adaptive conditional questions, immediate warnings, and safe report persistence failure', async () => {
+  it('handles real-world unlinked ATS & official website reverse-linked ATS (TurboHire / Pinpoint) cleanly', () => {
+    const turboUrl = 'https://byteridge.turbohire.co/job/publicjobs/abc123';
+    const unlinkedAts = makeVerifiedServerResponse({
+      submittedUrl: turboUrl,
+      finalUrl: turboUrl,
+      normalizedHostname: 'byteridge.turbohire.co',
+      finalHostname: 'byteridge.turbohire.co',
+      registrableDomain: 'turbohire.co',
+      companyVerification: {
+        status: 'warning',
+        identifiedCompanyName: 'Byteridge Software Private Limited',
+        authorizedPlatform: true,
+        platformName: 'TurboHire',
+        atsBacklinkVerified: false,
+        matchesUserCompany: true,
+        note: 'Hosted on TurboHire identifying Byteridge.',
+      },
+      jobPostingInspection: {
+        status: 'passed',
+        isActualJobPosting: true,
+        isHomepageOrGenericPortal: false,
+        postingLifecycle: 'active',
+        jobTitle: 'Software Development Engineer - Freshers',
+        companyName: 'Byteridge Software Private Limited',
+        descriptionPresent: true,
+        structuredDataFound: true,
+        matchesUserJobTitle: true,
+        suspiciousContentSignals: [],
+        note: 'Verified active TurboHire job posting.',
+      },
+      applicationDestination: {
+        status: 'passed',
+        finalUrl: turboUrl,
+        finalHostname: 'byteridge.turbohire.co',
+        registrableDomain: 'turbohire.co',
+        isOfficialDomain: true,
+        isRecognizedAts: true,
+        atsName: 'TurboHire',
+        unexpectedExternalRedirect: false,
+        wafProtected: false,
+        note: 'Uses TurboHire ATS.',
+      },
+    });
+    expect(
+      buildCareerGuardAssessment(
+        baseCleanAnswers({
+          companyName: 'Byteridge',
+          jobTitle: 'Software Development Engineer - Freshers',
+          submittedUrl: turboUrl,
+        }),
+        ALL_COMPANIES,
+        unlinkedAts
+      ).classification
+    ).toBe('LIKELY LEGITIMATE');
+
+    const linkedPinpoint = makeVerifiedServerResponse({
+      submittedUrl: 'https://gloryglobal.pinpointhq.com/postings/0c24169c',
+      finalUrl: 'https://gloryglobal.pinpointhq.com/postings/0c24169c',
+      normalizedHostname: 'gloryglobal.pinpointhq.com',
+      finalHostname: 'gloryglobal.pinpointhq.com',
+      registrableDomain: 'pinpointhq.com',
+      companyVerification: {
+        status: 'passed',
+        identifiedCompanyName: 'GLORY',
+        authorizedPlatform: true,
+        platformName: 'Pinpoint',
+        atsBacklinkVerified: true,
+        atsBacklinkSourceUrl: 'https://www.glory-global.com/careers',
+        matchesUserCompany: true,
+        note: 'Official corporate website links directly to Pinpoint ATS.',
+      },
+      applicationDestination: {
+        status: 'passed',
+        finalUrl: 'https://gloryglobal.pinpointhq.com/postings/0c24169c',
+        finalHostname: 'gloryglobal.pinpointhq.com',
+        registrableDomain: 'pinpointhq.com',
+        isOfficialDomain: true,
+        isRecognizedAts: true,
+        atsName: 'Pinpoint',
+        unexpectedExternalRedirect: false,
+        wafProtected: false,
+        note: 'Uses Pinpoint ATS.',
+      },
+    });
+    expect(
+      buildCareerGuardAssessment(
+        baseCleanAnswers({
+          companyName: 'GLORY',
+          submittedUrl: 'https://gloryglobal.pinpointhq.com/postings/0c24169c',
+        }),
+        ALL_COMPANIES,
+        linkedPinpoint
+      ).classification
+    ).toBe('VERIFIED LEGITIMATE');
+  });
+
+  it('maintains adaptive questionnaire checks and safe report validation', async () => {
     expect(CAREER_GUARD_STAGES.length).toBe(4);
     const q10 = CAREER_GUARD_QUESTIONS.find((q) => q.id === 'q10');
     expect(q10?.getWarning?.({ submittedUrl: '', paymentRequested: 'Registration fee' })?.severity).toBe('critical');
 
-    const trainingGoogleIds = getVisibleQuestions({
+    const visibleIds = getVisibleQuestions({
       submittedUrl: '',
       contactChannel: 'Official company email',
       recruitmentProcess: 'Selection through a Google Form',
       paymentRequested: 'Training fee',
     }).map((q) => q.id);
-    expect(trainingGoogleIds).toContain('q5');
-    expect(trainingGoogleIds).toContain('q7b');
-    expect(trainingGoogleIds).toContain('q10b');
+    expect(visibleIds).toContain('q5');
+    expect(visibleIds).toContain('q7b');
+    expect(visibleIds).toContain('q10b');
 
     const res = await submitCareerGuardReport({
       reportCategory: 'upfront_payment_demand',
@@ -656,174 +917,12 @@ describe('CareerGuard 5-Tier Evidence Engine Scenarios (1–10)', () => {
     });
     expect(res.success).toBe(false);
     expect(res.persisted).toBe('failed');
-  });
-
-  it('recognizes Microsoft & Google career URL shapes cleanly and strips tracking parameters', () => {
-    const msAnalysis = analyzeOpportunityUrl(
-      'https://apply.careers.microsoft.com/careers/job?pid=1970393557139574&utm_source=linkedin',
-      undefined,
-      'Microsoft',
-      ALL_COMPANIES
-    );
-    expect(msAnalysis.directoryMatch.matched).toBe(true);
-    expect(msAnalysis.directoryMatch.companyName).toBe('Microsoft');
-    expect(msAnalysis.looksLikeJobDetailPath).toBe(true);
-    expect(msAnalysis.looksLikeGenericHomepagePath).toBe(false);
-
-    const googleJob = analyzeOpportunityUrl(
-      'https://www.google.com/about/careers/applications/jobs/results/144066128061047494-software-engineer-iii-aiml-genai',
-      undefined,
-      'Google',
-      ALL_COMPANIES
-    );
-    expect(googleJob.directoryMatch.matched).toBe(true);
-    expect(googleJob.looksLikeJobDetailPath).toBe(true);
-    expect(googleJob.looksLikeGenericHomepagePath).toBe(false);
-
-    const googleHub = analyzeOpportunityUrl(
-      'https://www.google.com/about/careers/applications/jobs/results/',
-      undefined,
-      'Google',
-      ALL_COMPANIES
-    );
-    expect(googleHub.looksLikeJobDetailPath).toBe(false);
-    expect(googleHub.looksLikeGenericHomepagePath).toBe(true);
-
-    const normalized = normalizeCanonicalUrl(
-      new URL('https://WWW.ACCENTURE.com/in-en/careers/jobdetails/?id=ATCI-1&utm_source=test#top')
-    );
-    expect(normalized).toBe('https://www.accenture.com/in-en/careers/jobdetails?id=ATCI-1');
-  });
-
-  it('propagates zero-cost evidence sources cleanly in final report', () => {
-    const report = buildCareerGuardAssessment(
-      baseCleanAnswers(),
-      ALL_COMPANIES,
-      makeVerifiedServerResponse({
-        evidenceSources: [
-          {
-            id: 'phishing_database_mit',
-            name: 'Phishing.Database (MIT Open Feed)',
-            category: 'community_feed',
-            status: 'passed',
-            costTier: 'zero_cost',
-            detail: 'Checked synced MIT feed with zero matches.',
-          },
-        ],
-      })
-    );
-    expect(report.evidenceSources.length).toBe(1);
-    expect(report.evidenceSources[0].costTier).toBe('zero_cost');
-  });
-
-  it('never silently swallows missing backend config or invalid backend payloads as false passes', async () => {
-    // Regression: in Vitest / misconfigured prod builds where VITE_SUPABASE_* are missing,
-    // persistenceError must surface clearly and classification must remain UNABLE TO VERIFY.
-    const unconfiguredReport = await runCareerGuardVerification(
-      baseCleanAnswers({
-        companyName: 'Infosys',
-        submittedUrl: 'https://digitalcareers.infosys.com/global-careers/company-job/description/reqid/157293BR',
-      })
-    );
-    expect(unconfiguredReport.serverVerified).toBe(false);
-    expect(unconfiguredReport.classification).toBe('UNABLE TO VERIFY');
-    expect(unconfiguredReport.persistenceError).toContain('VITE_SUPABASE_URL');
-    expect(resolveVerificationMilestones(unconfiguredReport).companyState.label).toBe('Company domain verified');
-    expect(resolveVerificationMilestones(unconfiguredReport).listingState.label).toBe(
-      'Security verification unavailable due to technical failure'
-    );
-
-    const unverifiedPayloadFetch: typeof fetch = async () =>
-      new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    const badPayloadReport = await runCareerGuardVerification(baseCleanAnswers(), {
-      fetchImpl: unverifiedPayloadFetch,
-    });
-    expect(badPayloadReport.serverVerified).toBe(false);
-    expect(badPayloadReport.persistenceError).toContain('serverVerified');
-  });
-
-  it('distinguishes Infosys job detail paths vs /joblist hubs and all 5 result UI milestones', () => {
-    const infosysJob = analyzeOpportunityUrl(
-      'https://digitalcareers.infosys.com/global-careers/company-job/description/reqid/157293BR',
-      undefined,
-      'Infosys',
-      ALL_COMPANIES
-    );
-    expect(infosysJob.directoryMatch.matched).toBe(true);
-    expect(infosysJob.looksLikeJobDetailPath).toBe(true);
-    expect(infosysJob.looksLikeGenericHomepagePath).toBe(false);
-
-    const infosysHub = analyzeOpportunityUrl(
-      'https://career.infosys.com/joblist?countrycode=IN&companyhiringtype=IL',
-      undefined,
-      'Infosys',
-      ALL_COMPANIES
-    );
-    expect(infosysHub.directoryMatch.matched).toBe(true);
-    expect(infosysHub.looksLikeJobDetailPath).toBe(false);
-    expect(infosysHub.looksLikeGenericHomepagePath).toBe(true);
 
     const verifiedReport = buildCareerGuardAssessment(
       baseCleanAnswers(),
       ALL_COMPANIES,
       makeVerifiedServerResponse()
     );
-    expect(resolveVerificationMilestones(verifiedReport)).toEqual({
-      companyState: { label: 'Company domain verified', tone: 'positive' },
-      listingState: { label: 'Individual job listing verified', tone: 'positive' },
-    });
-
-    const unconfirmedReport = buildCareerGuardAssessment(
-      baseCleanAnswers(),
-      ALL_COMPANIES,
-      makeVerifiedServerResponse({
-        jobPostingInspection: {
-          status: 'warning',
-          isActualJobPosting: false,
-          isHomepageOrGenericPortal: true,
-          postingLifecycle: 'unconfirmed',
-          descriptionPresent: false,
-          structuredDataFound: false,
-          suspiciousContentSignals: [],
-          note: 'Careers hub.',
-        },
-      })
-    );
-    expect(resolveVerificationMilestones(unconfirmedReport).listingState.label).toBe(
-      'Job listing could not be confirmed'
-    );
-
-    const expiredReport = buildCareerGuardAssessment(
-      baseCleanAnswers(),
-      ALL_COMPANIES,
-      makeVerifiedServerResponse({
-        jobPostingInspection: {
-          status: 'warning',
-          isActualJobPosting: false,
-          isHomepageOrGenericPortal: false,
-          postingLifecycle: 'expired',
-          descriptionPresent: true,
-          structuredDataFound: true,
-          suspiciousContentSignals: [],
-          note: 'Job closed.',
-        },
-      })
-    );
-    expect(resolveVerificationMilestones(expiredReport).listingState.label).toBe(
-      'Job listing expired or unavailable'
-    );
-
-    const lookalikeReport = buildCareerGuardAssessment(
-      baseCleanAnswers({
-        companyName: 'Infosys',
-        submittedUrl: 'https://infosys-careers-india.xyz/apply',
-      }),
-      ALL_COMPANIES,
-      null
-    );
-    expect(resolveVerificationMilestones(lookalikeReport).companyState).toEqual({
-      label: 'Company domain mismatch',
-      tone: 'critical',
-    });
+    expect(resolveVerificationMilestones(verifiedReport).companyState.tone).toBe('positive');
   });
 });

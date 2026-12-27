@@ -1,10 +1,53 @@
 import type { Company } from '../types/company';
 import type { DirectoryMatchResult, UrlAnalysisSummary } from '../types/careerGuard';
 
-const MULTI_PART_TLDS = new Set([
-  'co.in', 'org.in', 'net.in', 'ac.in', 'gov.in', 'edu.in', 'firm.in',
-  'co.uk', 'org.uk', 'ac.uk', 'com.au', 'com.sg', 'co.jp', 'com.br',
+const ICANN_MULTI_PART_SUFFIXES = new Set([
+  // India
+  'co.in', 'org.in', 'net.in', 'ac.in', 'edu.in', 'gov.in', 'firm.in', 'gen.in', 'ind.in', 'res.in',
+  // UK
+  'co.uk', 'org.uk', 'me.uk', 'ltd.uk', 'plc.uk', 'ac.uk', 'gov.uk', 'net.uk',
+  // Australia & NZ
+  'com.au', 'net.au', 'org.au', 'edu.au', 'gov.au', 'asn.au', 'id.au',
+  'co.nz', 'org.nz', 'net.nz', 'ac.nz', 'govt.nz',
+  // Asia-Pacific
+  'co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'go.jp', 'ed.jp',
+  'com.sg', 'org.sg', 'edu.sg', 'gov.sg',
+  'com.cn', 'net.cn', 'org.cn', 'gov.cn', 'edu.cn',
+  'com.tw', 'org.tw', 'net.tw',
+  'com.hk', 'org.hk', 'edu.hk',
+  'co.kr', 'or.kr', 'ne.kr',
+  'com.my', 'org.my', 'gov.my',
+  'co.id', 'or.id', 'ac.id', 'web.id', 'go.id',
+  'com.ph', 'org.ph', 'com.vn', 'org.vn', 'co.th', 'in.th', 'or.th',
+  'com.pk', 'org.pk', 'com.bd', 'org.bd',
+  // Europe / Americas / Africa / Middle East
+  'com.br', 'org.br', 'net.br', 'gov.br',
+  'com.mx', 'org.mx', 'com.ar', 'com.co', 'com.pe',
+  'co.za', 'org.za', 'net.za', 'gov.za',
+  'co.ke', 'com.ng', 'com.eg',
+  'com.tr', 'org.tr', 'co.il', 'org.il', 'com.sa', 'com.ae', 'co.ae',
+  'com.ua', 'org.ua', 'com.pl', 'waw.pl', 'net.pl',
+  'eu.com', 'uk.com', 'us.com', 'de.com', 'gb.net',
 ]);
+
+const PRIVATE_MULTI_TENANT_SUFFIXES = new Set([
+  'github.io', 'gitlab.io', 'bitbucket.io',
+  'pages.dev', 'workers.dev', 'vercel.app', 'netlify.app',
+  'herokuapp.com', 'firebaseapp.com', 'web.app', 'appspot.com',
+  'blogspot.com', 'wordpress.com', 'wixsite.com', 'webflow.io',
+  'notion.site', 'myshopify.com', 'azurewebsites.net',
+  's3.amazonaws.com', 'cloudfront.net',
+]);
+
+export interface ParsedPslDomain {
+  hostname: string;
+  publicSuffix: string;
+  registrableDomain: string;
+  domainStem: string;
+  subdomain: string;
+  isPrivateSuffixHosting: boolean;
+  isIpLiteral: boolean;
+}
 
 export interface RecognizedAtsInfo {
   name: string;
@@ -23,6 +66,9 @@ const PATH_TENANT_ATS_HOSTS: Record<string, string> = {
   'apply.workable.com': 'Workable',
   'jobs.workable.com': 'Workable',
   'jobs.jobvite.com': 'Jobvite',
+  'jobs.gem.com': 'Gem',
+  'app.dover.com': 'Dover',
+  'ats.rippling.com': 'Rippling',
 };
 
 const SUBDOMAIN_TENANT_ATS_SUFFIXES: Array<{ suffix: string; name: string }> = [
@@ -36,6 +82,20 @@ const SUBDOMAIN_TENANT_ATS_SUFFIXES: Array<{ suffix: string; name: string }> = [
   { suffix: '.icims.com', name: 'iCIMS' },
   { suffix: '.bamboohr.com', name: 'BambooHR' },
   { suffix: '.recruitee.com', name: 'Recruitee' },
+  { suffix: '.pinpointhq.com', name: 'Pinpoint' },
+  { suffix: '.turbohire.co', name: 'TurboHire' },
+  { suffix: '.teamtailor.com', name: 'Teamtailor' },
+  { suffix: '.breezy.hr', name: 'Breezy HR' },
+  { suffix: '.applytojob.com', name: 'JazzHR' },
+  { suffix: '.jazzhr.com', name: 'JazzHR' },
+  { suffix: '.rippling.com', name: 'Rippling' },
+  { suffix: '.comeet.co', name: 'Comeet' },
+  { suffix: '.recruiterflow.com', name: 'Recruiterflow' },
+  { suffix: '.gem.com', name: 'Gem' },
+  { suffix: '.dover.com', name: 'Dover' },
+  { suffix: '.dayforcehcm.com', name: 'Dayforce' },
+  { suffix: '.paylocity.com', name: 'Paylocity' },
+  { suffix: '.ultipro.com', name: 'UKG Pro' },
   { suffix: '.darwinbox.in', name: 'Darwinbox' },
   { suffix: '.keka.com', name: 'Keka' },
   { suffix: '.freshteam.com', name: 'Freshteam' },
@@ -51,29 +111,15 @@ const SUBDOMAIN_TENANT_ATS_SUFFIXES: Array<{ suffix: string; name: string }> = [
 ];
 
 const SHARED_ATS_REG_DOMAINS = new Set([
-  'greenhouse.io',
-  'lever.co',
-  'ashbyhq.com',
-  'smartrecruiters.com',
-  'workable.com',
-  'jobvite.com',
-  'myworkdayjobs.com',
-  'myworkdaysite.com',
-  'icims.com',
-  'zohorecruit.in',
-  'zohorecruit.com',
-  'bamboohr.com',
-  'recruitee.com',
-  'darwinbox.in',
-  'keka.com',
-  'freshteam.com',
-  'taleo.net',
-  'oraclecloud.com',
-  'successfactors.com',
-  'successfactors.eu',
-  'eightfold.ai',
-  'phenompeople.com',
-  'brassring.com',
+  'greenhouse.io', 'lever.co', 'ashbyhq.com', 'smartrecruiters.com', 'workable.com',
+  'jobvite.com', 'myworkdayjobs.com', 'myworkdaysite.com', 'icims.com',
+  'zohorecruit.in', 'zohorecruit.com', 'bamboohr.com', 'recruitee.com',
+  'pinpointhq.com', 'turbohire.co', 'teamtailor.com', 'breezy.hr',
+  'applytojob.com', 'jazzhr.com', 'rippling.com', 'comeet.co',
+  'recruiterflow.com', 'gem.com', 'dover.com', 'dayforcehcm.com',
+  'paylocity.com', 'ultipro.com', 'darwinbox.in', 'keka.com',
+  'freshteam.com', 'taleo.net', 'oraclecloud.com', 'successfactors.com',
+  'successfactors.eu', 'eightfold.ai', 'phenompeople.com', 'brassring.com',
 ]);
 
 const SHORTENER_HOSTS = new Set([
@@ -107,27 +153,56 @@ const COMMON_BRAND_DOMAINS = [
   'openai.com', 'anthropic.com', 'meta.com', 'apple.com', 'adobe.com', 'salesforce.com',
 ];
 
-function isPrivateOrReservedIpv4(ip: string): boolean {
+function isIpv4Literal(host: string): boolean {
+  return /^\d+\.\d+\.\d+\.\d+$/.test(host);
+}
+
+function isIpv6Literal(host: string): boolean {
+  const clean = host.replace(/^\[|\]$/g, '');
+  return clean.includes(':') && /^[0-9a-f:]+(?:\.\d+\.\d+\.\d+)?$/i.test(clean);
+}
+
+export function isPrivateOrReservedIpv4(ip: string): boolean {
   const parts = ip.split('.').map(Number);
   if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
-  const [a, b] = parts;
+  const [a, b, c] = parts;
   if (a === 0 || a === 10 || a === 127) return true;
   if (a === 169 && b === 254) return true;
   if (a === 172 && b >= 16 && b <= 31) return true;
   if (a === 192 && b === 168) return true;
   if (a === 100 && b >= 64 && b <= 127) return true;
-  if (a >= 224) return true;
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+  if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return true;
+  if (a === 203 && b === 0 && c === 113) return true;
+  return a >= 224;
+}
+
+export function isPrivateOrReservedIpv6(ip: string): boolean {
+  const norm = ip.toLowerCase().replace(/^\[|\]$/g, '');
+  if (norm === '::' || norm === '::1' || norm === '0:0:0:0:0:0:0:1' || norm === '0:0:0:0:0:0:0:0') return true;
+  if (/^fe[89ab][0-9a-f]:/i.test(norm)) return true;
+  if (/^(fc|fd)[0-9a-f]{2}:/i.test(norm)) return true;
+  if (norm.startsWith('64:ff9b:')) return true;
+  if (norm.startsWith('100::')) return true;
+  if (norm.startsWith('2001:db8:')) return true;
+  if (norm.startsWith('::ffff:')) {
+    const mapped = norm.slice('::ffff:'.length);
+    if (isIpv4Literal(mapped)) return isPrivateOrReservedIpv4(mapped);
+    return true;
+  }
   return false;
 }
 
 export function isBlockedLocalOrPrivateHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.+$/, '').replace(/^\[|\]$/g, '');
   if (!host || host === 'localhost' || host.endsWith('.localhost')) return true;
-  if (host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.arpa')) return true;
-  if (/^\d+$/.test(host) || /^0x[0-9a-f]+$/i.test(host)) return true;
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return isPrivateOrReservedIpv4(host);
+  if (host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.arpa') || host.endsWith('.home')) return true;
+  if (/^(?:\d+|0x[0-9a-f]+|0[0-7]+)(?:\.(?:\d+|0x[0-9a-f]+|0[0-7]+)){0,3}$/i.test(host)) {
+    if (!isIpv4Literal(host)) return true; // Block bare integer / hex / octal IP representations
+    return isPrivateOrReservedIpv4(host);
+  }
   if (host.includes(':')) {
-    return host === '::' || host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('::ffff:127.') || host.startsWith('::ffff:10.') || host.startsWith('::ffff:192.168.');
+    return isPrivateOrReservedIpv6(host);
   }
   return false;
 }
@@ -136,15 +211,78 @@ export function normalizeHostname(hostname: string): string {
   return hostname.trim().toLowerCase().replace(/\.+$/, '');
 }
 
-export function getRegistrableDomain(hostname: string): string {
-  const host = normalizeHostname(hostname);
-  const parts = host.split('.').filter(Boolean);
-  if (parts.length <= 2) return host;
-  const lastTwo = `${parts[parts.length - 2]}.${parts[parts.length - 1]}`;
-  if (MULTI_PART_TLDS.has(lastTwo) && parts.length >= 3) {
-    return `${parts[parts.length - 3]}.${lastTwo}`;
+/**
+ * PSL-aware domain parser separating ICANN & private multi-tenant public suffixes cleanly.
+ */
+export function parseDomainWithPsl(hostname: string): ParsedPslDomain {
+  const host = normalizeHostname(hostname).replace(/^\[|\]$/g, '');
+  const ipLiteral = isIpv4Literal(host) || isIpv6Literal(host);
+  if (ipLiteral) {
+    return {
+      hostname: host,
+      publicSuffix: '',
+      registrableDomain: host,
+      domainStem: host,
+      subdomain: '',
+      isPrivateSuffixHosting: false,
+      isIpLiteral: true,
+    };
   }
-  return lastTwo;
+
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length <= 1) {
+    return {
+      hostname: host,
+      publicSuffix: host,
+      registrableDomain: host,
+      domainStem: host,
+      subdomain: '',
+      isPrivateSuffixHosting: false,
+      isIpLiteral: false,
+    };
+  }
+
+  // Check longest matching public suffix rule (3 labels, then 2 labels)
+  const lastThree = parts.length >= 3 ? parts.slice(-3).join('.') : '';
+  const lastTwo = parts.slice(-2).join('.');
+
+  let suffixLabelCount = 1;
+  let isPrivateSuffixHosting = false;
+
+  if (lastThree && PRIVATE_MULTI_TENANT_SUFFIXES.has(lastThree) && parts.length >= 4) {
+    suffixLabelCount = 3;
+    isPrivateSuffixHosting = true;
+  } else if (PRIVATE_MULTI_TENANT_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+    suffixLabelCount = 2;
+    isPrivateSuffixHosting = true;
+  } else if (lastThree && ICANN_MULTI_PART_SUFFIXES.has(lastThree) && parts.length >= 4) {
+    suffixLabelCount = 3;
+  } else if (ICANN_MULTI_PART_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+    suffixLabelCount = 2;
+  }
+
+  const publicSuffix = parts.slice(-suffixLabelCount).join('.');
+  const registrableLabelCount = Math.min(parts.length, suffixLabelCount + 1);
+  const registrableDomain = parts.slice(-registrableLabelCount).join('.');
+  const domainStem = parts[parts.length - registrableLabelCount] || registrableDomain;
+  const subdomain =
+    parts.length > registrableLabelCount
+      ? parts.slice(0, parts.length - registrableLabelCount).join('.')
+      : '';
+
+  return {
+    hostname: host,
+    publicSuffix,
+    registrableDomain,
+    domainStem,
+    subdomain,
+    isPrivateSuffixHosting,
+    isIpLiteral: false,
+  };
+}
+
+export function getRegistrableDomain(hostname: string): string {
+  return parseDomainWithPsl(hostname).registrableDomain;
 }
 
 export function detectRecognizedAts(parsedUrl: URL): RecognizedAtsInfo | null {
@@ -165,7 +303,7 @@ export function detectRecognizedAts(parsedUrl: URL): RecognizedAtsInfo | null {
       const firstLabel = sub.split('.')[0]?.toLowerCase() ?? '';
       let tenantSlug = firstLabel.replace(/^careers-/, '').replace(/-careers$/, '');
       if (!tenantSlug || /^wd\d+$/.test(tenantSlug) || tenantSlug === 'jobs' || tenantSlug === 'careers') {
-        tenantSlug = undefined as unknown as string;
+        tenantSlug = '';
       }
       if (!tenantSlug && segments[0]) {
         const seg0 = segments[0].toLowerCase();
@@ -186,6 +324,7 @@ export function detectRecognizedAts(parsedUrl: URL): RecognizedAtsInfo | null {
 const HUB_SECOND_SEGMENTS = new Set([
   'search', 'results', 'filter', 'all', 'explore', 'index', 'home',
   'browse', 'list', 'category', 'categories', 'team', 'teams', 'location', 'locations',
+  'publicjobs', 'posting', 'details', 'apply',
 ]);
 
 const TRACKING_QUERY_PARAMS = new Set([
@@ -208,6 +347,21 @@ export function normalizeCanonicalUrl(parsedUrl: URL): string {
   return clone.toString();
 }
 
+export function extractJobIdFromUrl(parsedUrl: URL): string | undefined {
+  for (const key of ['jobId', 'jobid', 'jid', 'gh_jid', 'pid', 'positionId', 'reqId', 'reqid', 'id']) {
+    const val = parsedUrl.searchParams.get(key) || parsedUrl.searchParams.get(key.toLowerCase());
+    if (val && val.trim().length >= 2 && val.trim().length <= 64) {
+      return val.trim();
+    }
+  }
+  const reqMatch = parsedUrl.pathname.match(/\/(?:reqid|jobs|job|postings)\/([a-z0-9_-]{3,48})(?:\/|$)/i);
+  if (reqMatch && !HUB_SECOND_SEGMENTS.has(reqMatch[1].toLowerCase()) && /\d/.test(reqMatch[1])) {
+    return reqMatch[1];
+  }
+  const suffixCodeMatch = parsedUrl.pathname.match(/[_-]([A-Z]?\d{4,12})$/);
+  return suffixCodeMatch?.[1];
+}
+
 export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   looksLikeJobDetailPath: boolean;
   looksLikeGenericHomepagePath: boolean;
@@ -222,7 +376,7 @@ export function analyzeUrlPathRoleSignals(parsedUrl: URL): {
   );
 
   const jobSegMatch = path.match(
-    /\/(?:job|jobs|company-job|jobdetails|job-details|job-detail|job-description|reqid|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i
+    /\/(?:job|jobs|company-job|jobdetails|job-details|job-detail|job-description|reqid|position|positions|requisition|vacancy|vacancies|opening|openings|role|roles|posting|postings|details|career-opportunity)\/([^/]+)(?:\/([^/]+))?/i
   );
   const hasConcreteSegTarget = Boolean(
     jobSegMatch && (!HUB_SECOND_SEGMENTS.has(jobSegMatch[1]) || Boolean(jobSegMatch[2]))
@@ -282,10 +436,6 @@ function normalizeHomoglyphs(input: string): string {
     .replace(/5/g, 's');
 }
 
-function extractBrandStem(regDomain: string): string {
-  return regDomain.split('.')[0] || regDomain;
-}
-
 function slugifyCompanyName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -303,7 +453,7 @@ function doesTenantMatchCompany(tenantSlug: string | undefined, company: Company
   }
 
   try {
-    const dirStem = extractBrandStem(getRegistrableDomain(new URL(company.careersUrl).hostname));
+    const dirStem = parseDomainWithPsl(new URL(company.careersUrl).hostname).domainStem;
     if (dirStem.length >= 3 && (normTenant === dirStem || normTenant.startsWith(dirStem))) {
       return true;
     }
@@ -354,12 +504,12 @@ export function validateExternalUrlSyntax(rawUrl: string): {
   }
 
   const host = normalizeHostname(parsed.hostname);
-  if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.')) {
+  if (!host || (!host.includes('.') && !host.includes(':')) || host.startsWith('.') || host.endsWith('.')) {
     return { valid: false, error: 'Please enter a valid public domain name (e.g., https://company.com/careers).' };
   }
 
   if (isBlockedLocalOrPrivateHost(host)) {
-    return { valid: false, error: 'Localhost, internal network names, and private IP addresses cannot be verified.' };
+    return { valid: false, error: 'Localhost, internal network names, and private/reserved IP addresses cannot be verified.' };
   }
 
   return { valid: true, parsed };
@@ -379,7 +529,8 @@ export function matchOpportunityDirectory(
   companies: Company[]
 ): DirectoryMatchResult {
   const host = normalizeHostname(parsedUrl.hostname);
-  const regDomain = getRegistrableDomain(host);
+  const psl = parseDomainWithPsl(host);
+  const regDomain = psl.registrableDomain;
   const pathname = parsedUrl.pathname.toLowerCase();
   const slug = extractFirstPathSlug(parsedUrl.pathname);
 
@@ -387,15 +538,14 @@ export function matchOpportunityDirectory(
   const formMatch = THIRD_PARTY_FORM_PATTERNS.find((p) => p.match(host, pathname, regDomain));
   const atsInfo = detectRecognizedAts(parsedUrl);
 
-  // Third-party forms (e.g., docs.google.com/forms) and URL shorteners must never match a hosting provider's corporate entry
-  if (!isShortener && !formMatch) {
+  if (!isShortener && !formMatch && !psl.isIpLiteral) {
     const submittedIsSharedAts = isSharedAtsHost(host, regDomain);
 
     for (const company of companies) {
       try {
         const dirParsed = new URL(company.careersUrl);
         const dirHost = normalizeHostname(dirParsed.hostname);
-        const dirReg = getRegistrableDomain(dirHost);
+        const dirReg = parseDomainWithPsl(dirHost).registrableDomain;
 
         if (isSharedAtsHost(dirHost, dirReg)) {
           if (dirReg === regDomain && dirHost === host) {
@@ -432,7 +582,6 @@ export function matchOpportunityDirectory(
       }
     }
 
-    // Check recognized ATS tenant portal against curated company records (e.g., accenture.wd3.myworkdayjobs.com or greenhouse slug)
     if (submittedIsSharedAts && atsInfo?.tenantSlug) {
       const matchedTenantCompany = companies.find((c) => doesTenantMatchCompany(atsInfo.tenantSlug, c));
       if (matchedTenantCompany) {
@@ -450,7 +599,6 @@ export function matchOpportunityDirectory(
     }
   }
 
-  // If user typed a company name that exists in our directory, highlight mismatch context
   if (companyNameInput && companyNameInput.trim().length >= 2) {
     const q = companyNameInput.trim().toLowerCase();
     const candidate = companies.find(
@@ -459,7 +607,7 @@ export function matchOpportunityDirectory(
     if (candidate) {
       let candidateDomain = '';
       try {
-        candidateDomain = getRegistrableDomain(new URL(candidate.careersUrl).hostname);
+        candidateDomain = parseDomainWithPsl(new URL(candidate.careersUrl).hostname).registrableDomain;
       } catch {
         candidateDomain = '';
       }
@@ -502,24 +650,29 @@ export function matchOpportunityDirectory(
     matchBasis: 'none',
     atsProvider: atsInfo?.name,
     note: atsInfo
-      ? `Hosted on recognized ATS platform (${atsInfo.name}), though this tenant was not found in Opportunity Finder's curated directory.`
+      ? `Hosted on recognized ATS platform (${atsInfo.name}); tenant was not found in Opportunity Finder's curated directory.`
       : `Domain (${regDomain}) was not found in Opportunity Finder's curated directory.`,
   };
 }
 
 export function detectLookalikeAgainstKnownBrands(
-  hostname: string,
-  regDomain: string,
+  psl: ParsedPslDomain,
   companyNameInput: string | undefined,
   officialDomainInput: string | undefined,
   directoryCompanies: Company[]
 ): { lookalikeTarget?: string; suspiciousSubdomainReason?: string } {
-  const parts = hostname.split('.');
+  if (psl.isIpLiteral) {
+    return {};
+  }
+
+  const host = psl.hostname;
+  const regDomain = psl.registrableDomain;
+  const parts = host.split('.');
   const tld = parts[parts.length - 1] ?? '';
-  const stem = extractBrandStem(regDomain);
+  const stem = psl.domainStem;
   const normStem = normalizeHomoglyphs(stem);
 
-  if (isSharedAtsHost(hostname, regDomain)) {
+  if (isSharedAtsHost(host, regDomain)) {
     return {};
   }
 
@@ -529,7 +682,7 @@ export function detectLookalikeAgainstKnownBrands(
   const companyNorm = companyNameInput?.trim().toLowerCase() ?? '';
   for (const c of directoryCompanies) {
     try {
-      const d = getRegistrableDomain(new URL(c.careersUrl).hostname);
+      const d = parseDomainWithPsl(new URL(c.careersUrl).hostname).registrableDomain;
       if (
         c.featured ||
         (companyNorm.length >= 2 && c.name.toLowerCase().includes(companyNorm))
@@ -552,19 +705,23 @@ export function detectLookalikeAgainstKnownBrands(
     if (regDomain === brandDomain) {
       return {};
     }
-    const brandStem = extractBrandStem(brandDomain);
+    const brandStem = parseDomainWithPsl(brandDomain).domainStem;
     if (brandStem.length < 3) continue;
 
-    // 1. Subdomain impersonation (e.g., tcs.careers-verify.xyz or infosys-jobs.portal.top)
-    const subdomainPart = parts.slice(0, Math.max(0, parts.length - 2)).join('.');
-    if (subdomainPart && subdomainPart.includes(brandStem) && regDomain !== brandDomain) {
+    // 1. Subdomain impersonation (including private-suffix hosting like tcs-careers.github.io)
+    if (
+      (psl.subdomain && psl.subdomain.includes(brandStem) && regDomain !== brandDomain) ||
+      (psl.isPrivateSuffixHosting && stem.includes(brandStem))
+    ) {
       return {
         lookalikeTarget: brandDomain,
-        suspiciousSubdomainReason: `Subdomain "${subdomainPart}" references "${brandStem}" while hosted on unrelated domain "${regDomain}".`,
+        suspiciousSubdomainReason: psl.isPrivateSuffixHosting
+          ? `Hosted on shared hosting suffix (${psl.publicSuffix}) with brand keyword "${brandStem}".`
+          : `Subdomain "${psl.subdomain}" references "${brandStem}" while hosted on unrelated domain "${regDomain}".`,
       };
     }
 
-    // 2. Typosquatting or homoglyph substitution (e.g., inf0sys.com, tc5-careers.com, goog1e.com)
+    // 2. Typosquatting or homoglyph substitution
     if (stem !== brandStem) {
       const distRaw = levenshtein(stem, brandStem);
       const distHomo = levenshtein(normStem, brandStem);
@@ -588,7 +745,7 @@ export function detectLookalikeAgainstKnownBrands(
 
   for (const token of companyTokens) {
     if (stem.includes(token) && stem !== token) {
-      if (/(career|job|hire|hiring|apply|portal|intern|offer|verify|hr)/i.test(stem) || RISKY_TLDS.has(tld)) {
+      if (/(career|job|hire|hiring|apply|portal|intern|offer|verify|hr)/i.test(stem) || RISKY_TLDS.has(tld) || psl.isPrivateSuffixHosting) {
         return {
           lookalikeTarget: `${token} (company name mismatch)`,
         };
@@ -596,7 +753,7 @@ export function detectLookalikeAgainstKnownBrands(
     }
   }
 
-  if (RISKY_TLDS.has(tld) && (parts.length >= 4 || /(career|job|offer|verify|intern|hr)/i.test(hostname))) {
+  if (RISKY_TLDS.has(tld) && (parts.length >= 4 || /(career|job|offer|verify|intern|hr)/i.test(host))) {
     return {
       suspiciousSubdomainReason: `Uses a high-abuse top-level domain (.${tld}) combined with recruitment-themed keywords.`,
     };
@@ -604,7 +761,7 @@ export function detectLookalikeAgainstKnownBrands(
 
   if (parts.length >= 5) {
     return {
-      suspiciousSubdomainReason: `Unusually deep subdomain chain (${parts.length} DNS labels) detected on "${hostname}".`,
+      suspiciousSubdomainReason: `Unusually deep subdomain chain (${parts.length} DNS labels) detected on "${host}".`,
     };
   }
 
@@ -622,12 +779,16 @@ export function analyzeOpportunityUrl(
     return {
       valid: false,
       validationError: check.error || 'Invalid URL.',
-      submittedUrl: rawSubmittedUrl.trim(),
+      submittedUrl: (rawSubmittedUrl || '').trim(),
       normalizedHostname: '',
+      publicSuffix: '',
       registrableDomain: '',
+      subdomain: '',
+      isPrivateSuffixHosting: false,
+      isIpLiteral: false,
       scheme: '',
       hasPunycode: false,
-      hasUserinfo: rawSubmittedUrl.includes('@'),
+      hasUserinfo: (rawSubmittedUrl || '').includes('@'),
       hasUnusualParameters: false,
       isShortener: false,
       isThirdPartyForm: false,
@@ -643,8 +804,9 @@ export function analyzeOpportunityUrl(
   }
 
   const parsed = check.parsed;
-  const normalizedHostname = normalizeHostname(parsed.hostname);
-  const registrableDomain = getRegistrableDomain(normalizedHostname);
+  const psl = parseDomainWithPsl(parsed.hostname);
+  const normalizedHostname = psl.hostname;
+  const registrableDomain = psl.registrableDomain;
   const hasPunycode = normalizedHostname.split('.').some((label) => label.startsWith('xn--'));
   const hasUnusualParameters = hasUnusualQueryParameters(parsed);
 
@@ -655,6 +817,7 @@ export function analyzeOpportunityUrl(
   const isThirdPartyForm = Boolean(formMatch);
   const atsInfo = !isShortener && !isThirdPartyForm ? detectRecognizedAts(parsed) : null;
   const pathSignals = analyzeUrlPathRoleSignals(parsed);
+  const extractedJobId = extractJobIdFromUrl(parsed);
   const isTestMaliciousHost = CONTROLLED_TEST_THREAT_HOSTS.has(normalizedHostname);
 
   let officialUrlValid: boolean | undefined;
@@ -665,15 +828,14 @@ export function analyzeOpportunityUrl(
     const officialCheck = validateExternalUrlSyntax(rawOfficialUrl);
     officialUrlValid = officialCheck.valid;
     if (officialCheck.valid && officialCheck.parsed) {
-      officialRegistrableDomain = getRegistrableDomain(officialCheck.parsed.hostname);
+      officialRegistrableDomain = parseDomainWithPsl(officialCheck.parsed.hostname).registrableDomain;
       matchesUserOfficialUrl = registrableDomain === officialRegistrableDomain;
     }
   }
 
   const directoryMatch = matchOpportunityDirectory(parsed, companyNameInput, directoryCompanies);
   const lookalike = detectLookalikeAgainstKnownBrands(
-    normalizedHostname,
-    registrableDomain,
+    psl,
     companyNameInput,
     officialRegistrableDomain,
     directoryCompanies
@@ -683,7 +845,11 @@ export function analyzeOpportunityUrl(
     valid: true,
     submittedUrl: parsed.toString(),
     normalizedHostname,
+    publicSuffix: psl.publicSuffix,
     registrableDomain,
+    subdomain: psl.subdomain,
+    isPrivateSuffixHosting: psl.isPrivateSuffixHosting,
+    isIpLiteral: psl.isIpLiteral,
     scheme: parsed.protocol,
     hasPunycode,
     hasUserinfo: false,
@@ -693,6 +859,7 @@ export function analyzeOpportunityUrl(
     thirdPartyServiceName: formMatch?.label,
     recognizedAtsName: atsInfo?.name,
     atsTenantSlug: atsInfo?.tenantSlug,
+    extractedJobId,
     looksLikeJobDetailPath: pathSignals.looksLikeJobDetailPath,
     looksLikeGenericHomepagePath: pathSignals.looksLikeGenericHomepagePath,
     isTestMaliciousHost,

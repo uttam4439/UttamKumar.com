@@ -206,7 +206,9 @@ Deno.serve(async (req) => {
 
   const { data: scans, error: scansErr } = await admin
     .from('career_guard_scan_results')
-    .select('id, scan_status, domain_check, reputation_check, redirect_check, official_domain_match, technical_findings, error_message, scanned_at')
+    .select(
+      'id, scan_status, accessibility_status, rdap_info, verification_confidence, evidence_breakdown, domain_check, reputation_check, redirect_check, official_domain_match, company_verification, job_posting_inspection, application_destination, evidence_summary, evidence_sources, technical_findings, error_message, scanned_at'
+    )
     .eq('assessment_id', assessmentId)
     .order('scanned_at', { ascending: false })
     .limit(5);

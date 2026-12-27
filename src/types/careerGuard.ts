@@ -4,19 +4,74 @@ export type CheckStatus = 'passed' | 'warning' | 'failed' | 'unavailable';
 
 export type AssessmentStatus = 'pending' | 'completed' | 'failed' | 'inconclusive';
 
+/**
+ * Final four evidence-based verdicts for CareerGuard.
+ */
 export type EvidenceVerdictCategory =
-  | 'LEGITIMATE OPPORTUNITY'
+  | 'VERIFIED LEGITIMATE'
   | 'LIKELY LEGITIMATE'
-  | 'NEEDS CAUTION'
-  | 'HIGH RISK'
-  | 'UNABLE TO VERIFY';
+  | 'NEEDS MANUAL VERIFICATION'
+  | 'SUSPICIOUS / POTENTIALLY UNSAFE';
 
 export type RiskLevelLabel = 'Low' | 'Medium' | 'High' | 'Inconclusive';
 
+export type VerificationConfidence = 'High' | 'Moderate' | 'Low';
+
 /**
- * Legacy classification strings kept as a compatible subset so stored records and older callers normalize cleanly.
+ * Granular Layer D website accessibility status so blocks/timeouts never falsely trigger suspicious verdicts.
+ */
+export type AccessibilityStatus =
+  | 'accessible'
+  | 'redirect'
+  | 'restricted_403'
+  | 'captcha_protected'
+  | 'rate_limited_429'
+  | 'service_unavailable_503'
+  | 'timeout'
+  | 'not_found'
+  | 'network_error'
+  | 'skipped_test_host';
+
+export type EvidencePolarity = 'positive' | 'negative' | 'missing';
+
+export type EvidenceCategoryKey =
+  | 'official_company_domain'
+  | 'verified_ats_relationship'
+  | 'redirect_consistency'
+  | 'domain_identity'
+  | 'security_reputation'
+  | 'job_information_consistency'
+  | 'impersonation_indicators';
+
+export interface EvidenceItem {
+  id: string;
+  category: EvidenceCategoryKey;
+  categoryLabel: string;
+  polarity: EvidencePolarity;
+  weight: number;
+  criticalDisqualifier?: boolean;
+  title: string;
+  detail: string;
+}
+
+export interface EvidenceBreakdown {
+  positiveScore: number;
+  negativeScore: number;
+  missingEvidenceCount: number;
+  netScore: number;
+  confidence: VerificationConfidence;
+  confidenceReason: string;
+  items: EvidenceItem[];
+}
+
+/**
+ * Legacy classification strings kept for normalizing stored DB rows seamlessly.
  */
 export type LegacyRiskClassification =
+  | 'LEGITIMATE OPPORTUNITY'
+  | 'NEEDS CAUTION'
+  | 'HIGH RISK'
+  | 'UNABLE TO VERIFY'
   | 'Lower Risk – Verified Source'
   | 'Caution – Needs Verification'
   | 'High Risk – Suspicious Activity';
@@ -31,29 +86,27 @@ export type ReportCategory =
   | 'other';
 
 export interface CareerGuardAnswers {
-  // Step 1: Opportunity Information
+  // Stage 1: Company & Opportunity
   opportunityType?: string;
   companyName?: string;
   jobTitle?: string;
   discoverySource?: string;
-  // Step 2: Recruiter Verification
+  // Stage 2: Recruiter Verification
   contactChannel?: string;
   emailDomainMatchesOfficial?: 'Yes' | 'No' | "I don't know" | 'I was not contacted through email';
   listedOnOfficialSite?: 'Yes' | 'No' | "I couldn't find it" | "I haven't checked";
-  // Step 3: Recruitment Process
+  // Stage 3: Hiring Process
   recruitmentProcess?: string;
   googleFormOnOfficialSite?: 'Yes' | 'No' | "I don't know";
   promisedGuaranteedOrHighSalary?: YesNoUnsure;
   pressuredImmediateAcceptance?: YesNoUnsure;
-  // Step 4: Payment and Financial Requests
+  // Stage 4: Payment & Personal Data Safety
   paymentRequested?: string;
   trainingFeeRequestedBy?: string;
   guaranteedJobAfterPaidTraining?: YesNoUnsure;
   paymentViaPersonalAccount?: 'Yes' | 'No' | 'Not applicable';
-  // Step 5: Personal Information and Documents
   requestedDocuments?: string[];
   sensitiveInfoBeforeVerification?: YesNoUnsure;
-  // Step 6: Additional Details
   additionalDetails?: string;
   // Final Step: URL Inputs
   submittedUrl: string;
@@ -88,7 +141,12 @@ export interface DirectoryMatchResult {
   companyName?: string;
   careersUrl?: string;
   lastVerified?: string;
-  matchBasis?: 'official_domain' | 'official_ats_portal' | 'recognized_ats_tenant' | 'none';
+  matchBasis?:
+    | 'official_domain'
+    | 'official_ats_portal'
+    | 'recognized_ats_tenant'
+    | 'official_website_backlink'
+    | 'none';
   atsProvider?: string;
   note: string;
 }
@@ -105,12 +163,22 @@ export interface EvidenceSourceItem {
 export interface DnsVerificationResult {
   status: CheckStatus;
   resolved: boolean;
+  resolverUsed?: 'native_and_doh' | 'doh' | 'native' | 'blocked' | 'none';
   hasA: boolean;
   hasAAAA: boolean;
   hasMX: boolean;
   hasSPF: boolean;
   hasDMARC?: boolean;
   ipsCount: number;
+  note: string;
+}
+
+export interface RdapInfoResult {
+  status: CheckStatus;
+  domain: string;
+  registeredAt?: string;
+  domainAgeDays?: number;
+  registrar?: string;
   note: string;
 }
 
@@ -123,6 +191,8 @@ export interface CompanyVerificationResult {
   authorizedPlatform: boolean;
   platformName?: string;
   pageOrganizationName?: string;
+  atsBacklinkVerified?: boolean;
+  atsBacklinkSourceUrl?: string;
   matchesUserCompany?: boolean;
   note: string;
 }
@@ -133,6 +203,7 @@ export interface JobPostingInspectionResult {
   isHomepageOrGenericPortal: boolean;
   postingLifecycle: 'active' | 'expired' | 'removed' | 'restricted_by_waf' | 'unconfirmed';
   jobTitle?: string;
+  jobId?: string;
   companyName?: string;
   location?: string;
   employmentType?: string;
@@ -163,7 +234,11 @@ export interface UrlAnalysisSummary {
   validationError?: string;
   submittedUrl: string;
   normalizedHostname: string;
+  publicSuffix: string;
   registrableDomain: string;
+  subdomain: string;
+  isPrivateSuffixHosting: boolean;
+  isIpLiteral: boolean;
   scheme: string;
   hasPunycode: boolean;
   hasUserinfo: boolean;
@@ -173,6 +248,7 @@ export interface UrlAnalysisSummary {
   thirdPartyServiceName?: string;
   recognizedAtsName?: string;
   atsTenantSlug?: string;
+  extractedJobId?: string;
   looksLikeJobDetailPath: boolean;
   looksLikeGenericHomepagePath: boolean;
   isTestMaliciousHost: boolean;
@@ -184,15 +260,25 @@ export interface UrlAnalysisSummary {
   directoryMatch: DirectoryMatchResult;
 }
 
+export interface RedirectHop {
+  url: string;
+  hostname?: string;
+  registrableDomain?: string;
+  status: number;
+}
+
 export interface ServerVerificationResponse {
   assessmentId?: string | null;
   accessToken?: string | null;
   scanId?: string | null;
   assessmentStatus?: AssessmentStatus;
   scanStatus?: AssessmentStatus;
-  serverClassification?: EvidenceVerdictCategory;
+  serverClassification?: EvidenceVerdictCategory | LegacyRiskClassification;
   serverRiskLevel?: RiskLevelLabel;
-  legacyRiskLevel?: RiskClassification;
+  verificationConfidence?: VerificationConfidence;
+  accessibilityStatus?: AccessibilityStatus;
+  accessibilityRestricted?: boolean;
+  accessibilityNote?: string;
   cachedDomainHit?: boolean;
   deduplicated?: boolean;
   createdAt?: string;
@@ -200,11 +286,13 @@ export interface ServerVerificationResponse {
   serverVerified: boolean;
   submittedUrl: string;
   normalizedHostname: string;
+  publicSuffix?: string;
   finalUrl: string;
   finalHostname: string;
   registrableDomain: string;
   httpsAvailable: boolean;
   dnsResult?: DnsVerificationResult;
+  rdapInfo?: RdapInfoResult;
   redirectResult: {
     status: CheckStatus;
     httpsAvailable: boolean;
@@ -212,10 +300,13 @@ export interface ServerVerificationResponse {
     finalUrl: string;
     finalHostname: string;
     httpStatus?: number;
+    accessibilityStatus?: AccessibilityStatus;
     wafProtected?: boolean;
-    redirectChain: Array<{ url: string; status: number }>;
+    captchaDetected?: boolean;
+    redirectChain: RedirectHop[];
     shortenerDetected: boolean;
     thirdPartyFormDetected: boolean;
+    chatRedirectDetected?: boolean;
     pageTitle?: string;
     note: string;
   };
@@ -239,6 +330,7 @@ export interface ServerVerificationResponse {
     atsProvider?: string;
     note: string;
   };
+  evidenceBreakdown?: EvidenceBreakdown;
   evidenceReasons?: string[];
   evidenceSources?: EvidenceSourceItem[];
   diagnostics?: {
@@ -270,8 +362,14 @@ export interface CareerGuardAssessmentReport {
   persistenceError?: string;
   classification: EvidenceVerdictCategory;
   riskLevelLabel: RiskLevelLabel;
+  verificationConfidence: VerificationConfidence;
+  verdictExplanation: string;
+  accessibilityStatus: AccessibilityStatus;
+  accessibilityRestricted: boolean;
+  accessibilityNotice?: string;
   companyName: string;
   verifiedJobTitle?: string;
+  verifiedJobId?: string;
   userSubmittedJobTitle?: string;
   jobLocation?: string;
   employmentType?: string;
@@ -279,16 +377,20 @@ export interface CareerGuardAssessmentReport {
   opportunityType: string;
   submittedUrl: string;
   normalizedHostname: string;
+  publicSuffix: string;
   registrableDomain: string;
   finalDestinationUrl?: string;
+  redirectChain: RedirectHop[];
   finalApplicationUrl?: string;
   atsProvider?: string;
+  rdapInfo?: RdapInfoResult;
   cachedDomainHit?: boolean;
   questionnaireFindings: QuestionnaireFinding[];
   technicalChecks: TechnicalCheckItem[];
   passedChecks: TechnicalCheckItem[];
   failedOrWarningChecks: TechnicalCheckItem[];
   unavailableChecks: TechnicalCheckItem[];
+  evidenceBreakdown: EvidenceBreakdown;
   evidenceSummary: {
     positive: string[];
     warnings: string[];
