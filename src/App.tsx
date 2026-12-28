@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { FEATURE_FLAGS } from './config/features';
 import { Home } from './pages/Home';
 
 const Companies = lazy(() => import('./pages/Companies').then((m) => ({ default: m.Companies })));
@@ -49,8 +50,17 @@ export function App() {
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/jobs" element={<Jobs />} />
-              <Route path="/jobs/:id" element={<JobDetails />} />
+              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
+                <>
+                  <Route path="/jobs" element={<Jobs />} />
+                  <Route path="/jobs/:id" element={<JobDetails />} />
+                </>
+              ) : (
+                <>
+                  <Route path="/jobs" element={<Navigate to="/" replace />} />
+                  <Route path="/jobs/*" element={<Navigate to="/" replace />} />
+                </>
+              )}
               <Route path="/opportunities/:slug" element={<OpportunityDetails />} />
               <Route path="/companies" element={<Companies />} />
               <Route path="/discover" element={<DiscoverToCompaniesRedirect />} />

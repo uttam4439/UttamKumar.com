@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CompanyBadge } from '../components/CompanyBadge';
+import { FEATURE_FLAGS } from '../config/features';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS } from '../data/categoryPages';
 import {
@@ -130,11 +131,11 @@ export function OpportunityDetails() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            to="/jobs"
+            to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : '/'}
             className="btn-sage-primary inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 py-2 font-mono text-xs font-medium"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Browse Verified Jobs</span>
+            <span>{FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'Browse Verified Jobs' : 'Return Home'}</span>
           </Link>
           <Link
             to="/companies"
@@ -256,14 +257,29 @@ export function OpportunityDetails() {
                 Home
               </Link>
             </li>
-            <li aria-hidden="true">
-              <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
-            </li>
-            <li>
-              <Link to="/jobs" className="hover:text-[#344B38] transition-colors">
-                Verified Jobs
-              </Link>
-            </li>
+            {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
+              <>
+                <li aria-hidden="true">
+                  <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
+                </li>
+                <li>
+                  <Link to="/jobs" className="hover:text-[#344B38] transition-colors">
+                    Verified Jobs
+                  </Link>
+                </li>
+              </>
+            ) : (
+              <>
+                <li aria-hidden="true">
+                  <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
+                </li>
+                <li>
+                  <Link to="/companies" className="hover:text-[#344B38] transition-colors">
+                    Companies
+                  </Link>
+                </li>
+              </>
+            )}
             {primaryHub && (
               <>
                 <li aria-hidden="true">
@@ -324,10 +340,12 @@ export function OpportunityDetails() {
                   <span>View {effectiveOpp.companyName} Career Profile</span>
                 </Link>
                 <Link
-                  to="/jobs"
+                  to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : '/categories'}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-3.5 py-1.5 font-mono text-xs font-medium text-[#344B38]"
                 >
-                  <span>Browse Active Jobs</span>
+                  <span>
+                    {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'Browse Active Jobs' : 'Explore Career Categories'}
+                  </span>
                 </Link>
               </div>
             </div>
@@ -566,13 +584,23 @@ export function OpportunityDetails() {
                   <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
               )}
-              <Link
-                to="/jobs"
-                className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
-              >
-                <span>Verified Jobs Directory</span>
-                <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-              </Link>
+              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
+                <Link
+                  to="/jobs"
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                >
+                  <span>Verified Jobs Directory</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  to="/companies"
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                >
+                  <span>Browse Company Directory</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </div>
         </section>
@@ -586,10 +614,10 @@ export function OpportunityDetails() {
               Related Verified Opportunities
             </h2>
             <Link
-              to="/jobs"
+              to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : primaryHub ? `/categories/${primaryHub.slug}` : '/companies'}
               className="font-mono text-xs font-medium text-[#567254] hover:text-[#344B38] hover:underline"
             >
-              View all verified jobs →
+              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'View all verified jobs →' : 'Explore similar portals →'}
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">

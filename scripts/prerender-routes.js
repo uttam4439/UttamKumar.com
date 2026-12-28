@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FEATURE_FLAGS } from '../src/config/features.ts';
 import { assignUniqueCompanySlugs } from '../src/utils/companySlug.ts';
 import {
   buildOpportunityPageSeoData,
@@ -180,7 +181,7 @@ function renderShellHtml({ bodyContent }) {
       <a href="/" style="font-weight:700;color:#344B38;text-decoration:none;">Opportunity Finder</a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.875rem;">
         <a href="/companies" style="color:#344B38;">Companies</a>
-        <a href="/jobs" style="color:#344B38;">Verified Jobs</a>
+        ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs" style="color:#344B38;">Verified Jobs</a>' : ''}
         <a href="/categories" style="color:#344B38;">Categories</a>
         <a href="/career-guard" style="color:#344B38;">CareerGuard (Beta)</a>
         <a href="/about" style="color:#344B38;">About Us</a>
@@ -195,7 +196,7 @@ function renderShellHtml({ bodyContent }) {
       <p style="margin:0;">Opportunity Finder — Independent discovery index mapping companies and verified career opportunities directly to official employer portals.</p>
       <nav aria-label="Footer Links" style="display:flex;flex-wrap:wrap;gap:1rem;">
         <a href="/companies" style="color:#344B38;">Company Directory</a>
-        <a href="/jobs" style="color:#344B38;">Verified Active Jobs</a>
+        ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs" style="color:#344B38;">Verified Active Jobs</a>' : ''}
         <a href="/categories" style="color:#344B38;">Categories</a>
         <a href="/career-guard" style="color:#344B38;">CareerGuard (Beta)</a>
         <a href="/contact" style="color:#344B38;">Contact &amp; Report Link</a>
@@ -224,7 +225,7 @@ function buildHomeBodyHtml(totalCompanies, categories, sampleOpps) {
   return renderShellHtml({
     bodyContent: `<h1>Discover Official Company Career Pages &amp; Verified Jobs</h1>
     <p>Opportunity Finder indexes ${totalCompanies} official employer career portals and ${sampleOpps.length} verified active roles so candidates apply directly with zero middlemen or application fees.</p>
-    <p><a href="/companies">Explore All ${totalCompanies} Companies</a> · <a href="/jobs">Browse Verified Active Jobs</a> · <a href="/career-guard">Run CareerGuard Link Check (Beta)</a></p>
+    <p><a href="/companies">Explore All ${totalCompanies} Companies</a>${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? ' · <a href="/jobs">Browse Verified Active Jobs</a>' : ''} · <a href="/career-guard">Run CareerGuard Link Check (Beta)</a></p>
     <section aria-labelledby="home-cats">
       <h2 id="home-cats">Career Categories</h2>
       <ul>${catLinks}</ul>
@@ -390,7 +391,7 @@ function buildOpportunityBodyHtml(opp, company, primaryHub) {
   const isActive = isOpportunityEligibleForPublicPage(opp);
 
   return renderShellHtml({
-    bodyContent: `<nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/jobs">Verified Jobs</a>${
+    bodyContent: `<nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs">Verified Jobs</a>' : '<a href="/companies">Companies</a>'}${
       primaryHub ? ` &gt; <a href="/categories/${escapeAttr(primaryHub.slug)}">${escapeHtml(primaryHub.name)}</a>` : ''
     } &gt; ${escapeHtml(opp.title)}</nav>
     <article>
@@ -578,7 +579,7 @@ const routeEntries = [
       seoRoutes.about.description,
       [
         { href: '/companies', label: 'Company Directory' },
-        { href: '/jobs', label: 'Verified Active Jobs' },
+        ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ href: '/jobs', label: 'Verified Active Jobs' }] : [{ href: '/categories', label: 'Career Categories' }]),
         { href: '/career-guard', label: 'CareerGuard (Beta)' },
       ],
     ),
@@ -610,19 +611,23 @@ const routeEntries = [
       'CareerGuard (Beta) — Check Before You Trust',
       seoRoutes.careerGuard.description,
       [
-        { href: '/jobs', label: 'Browse Verified Opportunities' },
+        ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ href: '/jobs', label: 'Browse Verified Opportunities' }] : [{ href: '/categories', label: 'Browse Career Categories' }]),
         { href: '/companies', label: 'Explore Verified Company Portals' },
       ],
     ),
   },
-  {
-    seo: buildVerifiedJobsIndexSeoData({
-      opportunities: activeOpportunities,
-      title: seoRoutes.jobs.title,
-      description: seoRoutes.jobs.description,
-    }),
-    bodyHtml: buildJobsIndexBodyHtml(activeOpportunities, publishedCategoriesWithCounts),
-  },
+  ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE
+    ? [
+        {
+          seo: buildVerifiedJobsIndexSeoData({
+            opportunities: activeOpportunities,
+            title: seoRoutes.jobs.title,
+            description: seoRoutes.jobs.description,
+          }),
+          bodyHtml: buildJobsIndexBodyHtml(activeOpportunities, publishedCategoriesWithCounts),
+        },
+      ]
+    : []),
   ...publishedCategoriesWithCounts.map((entry) => ({
     seo: buildCategoryLandingSeoData(entry, entry.companies),
     bodyHtml: buildCategoryLandingBodyHtml(

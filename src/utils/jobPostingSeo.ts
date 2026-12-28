@@ -1,3 +1,4 @@
+import { FEATURE_FLAGS } from '../config/features.ts';
 import type { Company } from '../types/company.ts';
 import type { CategoryPageDefinition } from '../data/categoryPages.ts';
 import { getCompanySlug } from './companySlug.ts';
@@ -321,7 +322,7 @@ export function buildOpportunityPageSeoData(
     return {
       title: `Verified Opportunity Not Found | ${SITE_NAME}`,
       description: 'The requested verified career opportunity could not be found.',
-      canonicalPath: '/jobs',
+      canonicalPath: FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : '/companies',
       robots: 'noindex, follow',
     };
   }
@@ -350,7 +351,7 @@ export function buildOpportunityPageSeoData(
           },
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
-            { name: 'Jobs', path: '/jobs' },
+            ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ name: 'Jobs', path: '/jobs' }] : []),
             { name: opp.companyName, path: company ? `/companies/${getCompanySlug(company)}` : '/companies' },
             { name: opp.title, path: canonicalPath },
           ]),
@@ -369,7 +370,9 @@ export function buildOpportunityPageSeoData(
 
   const breadcrumbItems: Array<{ name: string; path?: string }> = [
     { name: 'Home', path: '/' },
-    { name: 'Jobs', path: '/jobs' },
+    FEATURE_FLAGS.PUBLIC_JOBS_PAGE
+      ? { name: 'Jobs', path: '/jobs' }
+      : { name: 'Companies', path: '/companies' },
   ];
   if (primaryHub) {
     breadcrumbItems.push({ name: primaryHub.name, path: `/categories/${primaryHub.slug}` });

@@ -1,3 +1,4 @@
+import { FEATURE_FLAGS } from '../config/features';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Github, Youtube } from 'lucide-react';
 
@@ -66,11 +67,13 @@ export function Footer() {
                   Company Directory
                 </Link>
               </li>
-              <li>
-                <Link to="/jobs" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
-                  Verified Active Jobs
-                </Link>
-              </li>
+              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE && (
+                <li>
+                  <Link to="/jobs" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
+                    Verified Active Jobs
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to="/categories" className="inline-block py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors">
                   Career Categories

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Compass } from 'lucide-react';
+import { FEATURE_FLAGS } from '../config/features';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getPublishedCategoryPages } from '../data/categoryPages';
 
@@ -32,13 +33,15 @@ export function PopularCategoriesSection() {
           </div>
 
           <div className="mt-4 md:mt-0 flex flex-wrap items-center gap-4 shrink-0">
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] border-b border-[#789575] pb-0.5 hover:text-[#567254] hover:border-[#344B38] transition-colors"
-            >
-              <span>Verified Active Openings</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
+            {FEATURE_FLAGS.PUBLIC_JOBS_PAGE && (
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] border-b border-[#789575] pb-0.5 hover:text-[#567254] hover:border-[#344B38] transition-colors"
+              >
+                <span>Verified Active Openings</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            )}
             <Link
               to="/categories"
               className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] border-b border-[#789575] pb-0.5 hover:text-[#567254] hover:border-[#344B38] transition-colors"

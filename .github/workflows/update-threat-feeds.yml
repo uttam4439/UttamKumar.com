@@ -26,10 +26,14 @@ jobs:
           node-version: 22
 
       - name: Sync permitted free threat feeds to Supabase
-        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.VITE_SUPABASE_URL || 'https://hzhnkhvtamcgqglgojsg.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
           PHISHTANK_APP_KEY: ${{ secrets.PHISHTANK_APP_KEY }}
-        run: node scripts/sync-threat-feeds.mjs
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Skipping threat feed sync: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY secret is not configured."
+            exit 0
+          fi
+          node scripts/sync-threat-feeds.mjs

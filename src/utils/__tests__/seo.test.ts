@@ -3,9 +3,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_COMPANIES } from '../../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS, findPublishedCategoryBySlug, getPublishedCategoryPages } from '../../data/categoryPages';
+import { FEATURE_FLAGS } from '../../config/features';
 import { assignUniqueCompanySlugs, getCompanyPath, resolveCompanyParam, slugifyCompanyName } from '../companySlug';
 import { VERIFIED_OPPORTUNITIES } from '../../data/verifiedOpportunitiesRepository';
-import { resolveOpportunitySlugPath } from '../jobPostingSeo';
+import { buildOpportunityPageSeoData, resolveOpportunitySlugPath } from '../jobPostingSeo';
 import {
   SITE_ORIGIN,
   buildCategoriesIndexSeoData,
@@ -184,7 +185,7 @@ describe('Technical SEO & Search Console Audit', () => {
       `${BASE_URL}/companies`,
       `${BASE_URL}/categories`,
       `${BASE_URL}/career-guard`,
-      `${BASE_URL}/jobs`,
+      ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [`${BASE_URL}/jobs`] : []),
       `${BASE_URL}/about`,
       `${BASE_URL}/contact`,
       ...publishedCategories.map((cat) => `${BASE_URL}/categories/${cat.slug}`),
@@ -192,6 +193,10 @@ describe('Technical SEO & Search Console Audit', () => {
 
     for (const page of corePages) {
       expect(xml).toContain(`<loc>${page}</loc>`);
+    }
+
+    if (!FEATURE_FLAGS.PUBLIC_JOBS_PAGE) {
+      expect(xml).not.toContain(`<loc>${BASE_URL}/jobs</loc>`);
     }
 
     for (const company of indexableCompanies) {
@@ -213,9 +218,26 @@ describe('Technical SEO & Search Console Audit', () => {
       expect(loc).not.toMatch(/\/companies\/COMP-\d+/i);
       expect(loc).not.toContain('SAMPLE-');
     }
+    const expectedCoreCount = FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 7 : 6;
     expect(locMatches.length).toBe(
-      7 + publishedCategories.length + indexableCompanies.length + expectedOppPaths.size,
+      expectedCoreCount + publishedCategories.length + indexableCompanies.length + expectedOppPaths.size,
     );
+  });
+
+  it('hides public /jobs links and breadcrumb metadata when PUBLIC_JOBS_PAGE is disabled', () => {
+    expect(FEATURE_FLAGS.PUBLIC_JOBS_PAGE).toBe(false);
+
+    const sampleOpp = VERIFIED_OPPORTUNITIES[0];
+    const oppSeo = buildOpportunityPageSeoData(sampleOpp);
+    expect(JSON.stringify(oppSeo.jsonLd)).not.toContain('https://opportunityfinder.tech/jobs');
+
+    const navbar = fs.readFileSync(path.join(rootDir, 'src/components/Navbar.tsx'), 'utf-8');
+    const footer = fs.readFileSync(path.join(rootDir, 'src/components/Footer.tsx'), 'utf-8');
+    const popularCats = fs.readFileSync(path.join(rootDir, 'src/components/PopularCategoriesSection.tsx'), 'utf-8');
+
+    expect(navbar).toContain('FEATURE_FLAGS.PUBLIC_JOBS_PAGE');
+    expect(footer).toContain('FEATURE_FLAGS.PUBLIC_JOBS_PAGE');
+    expect(popularCats).toContain('FEATURE_FLAGS.PUBLIC_JOBS_PAGE');
   });
 
   it('avoids crawlable query-parameter contact links in navigation components', () => {

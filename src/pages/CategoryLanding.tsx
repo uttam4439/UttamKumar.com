@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CompanyCard } from '../components/CompanyCard';
+import { FEATURE_FLAGS } from '../config/features';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import {
   findPublishedCategoryBySlug,
@@ -196,13 +197,15 @@ export function CategoryLanding() {
             <h2 id="category-openings-heading" className="font-display text-lg sm:text-xl font-bold text-[#344B38]">
               Verified Active Openings in {categoryData.name} ({matchingOpportunities.length})
             </h2>
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#567254] hover:text-[#344B38] hover:underline"
-            >
-              <span>Browse all active jobs</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            {FEATURE_FLAGS.PUBLIC_JOBS_PAGE && (
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#567254] hover:text-[#344B38] hover:underline"
+              >
+                <span>Browse all active jobs</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

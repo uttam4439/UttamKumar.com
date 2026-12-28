@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FEATURE_FLAGS } from '../src/config/features.ts';
 import { assignUniqueCompanySlugs } from '../src/utils/companySlug.ts';
 import {
   isOpportunityEligibleForPublicPage,
@@ -72,13 +73,15 @@ function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
-// Core canonical, indexable pages (never include query-string URLs or legacy ID URLs)
+// Core canonical, indexable pages (never include query-string URLs, disabled routes, or legacy ID URLs)
 const staticPages = [
   { path: '', priority: '1.0', changefreq: 'daily', lastmod: TODAY },
   { path: '/companies', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/categories', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/career-guard', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
-  { path: '/jobs', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
+  ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE
+    ? [{ path: '/jobs', priority: '0.9', changefreq: 'daily', lastmod: TODAY }]
+    : []),
   { path: '/about', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },
   { path: '/contact', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },
 ];
