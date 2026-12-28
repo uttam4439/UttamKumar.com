@@ -118,6 +118,60 @@ export function findMatchingCategoryHubs<
   });
 }
 
+/**
+ * Strips repeated `<Name> —` prefixes, directory boilerplate (`Official corporate career portal`),
+ * and vague marketing lead-ins (`World's largest...`), returning empty string when no useful description exists.
+ */
+export function extractConciseCompanyOverview(
+  company: Pick<Company, 'name' | 'description' | 'famousFor'>,
+): string {
+  const raw = (company.description || company.famousFor || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+
+  let cleaned = raw;
+  const escapedName = (company.name || '')
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (escapedName) {
+    cleaned = cleaned.replace(new RegExp(`^${escapedName}\\s*[—–\\-:]+\\s*`, 'i'), '');
+  }
+
+  cleaned = cleaned
+    .replace(/\s*\.?\s*Official(?: corporate)? career portal\.?$/i, '')
+    .replace(/^(?:World['’]s|India['’]s)\s+(?:largest|leading|#1|biggest)\s+/i, '')
+    .replace(/^Revolutionary\s+/i, '')
+    .replace(/^[.\s]+|[.\s]+$/g, '')
+    .trim();
+
+  if (cleaned.length < 8) return '';
+  return `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1)}.`;
+}
+
+/**
+ * Filters category hub links for a company profile down to genuinely relevant discipline/domain hubs,
+ * omitting generic work-mode or overly broad duplicates.
+ */
+export function filterRelevantCategoryHubs<
+  TCat extends Pick<CategoryPageDefinition, 'slug' | 'name' | 'matchRule'>,
+>(company: Company, categoryDefinitions: readonly TCat[], maxCount = 5): TCat[] {
+  const matchedByCategory = categoryDefinitions.filter((cat) => {
+    const { categories } = cat.matchRule;
+    return Boolean(
+      categories?.length &&
+        categories.some((entry) => company.categories.includes(entry as CareerCategory)),
+    );
+  });
+
+  if (matchedByCategory.length > 0) {
+    return matchedByCategory.slice(0, maxCount);
+  }
+
+  // Fallback to industry match when no primary discipline hub matched
+  return categoryDefinitions
+    .filter((cat) => Boolean(cat.matchRule.industries?.includes(company.industry)))
+    .slice(0, maxCount);
+}
+
 export function buildBreadcrumbSchema(
   items: ReadonlyArray<{ name: string; path?: string }>,
 ): JsonLdNode {

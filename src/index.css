@@ -125,17 +125,6 @@
   display: none;
 }
 
-/* Editorial Section Rhythm */
-.section-ivory {
-  background-color: var(--pale-sage-ivory);
-  color: var(--charcoal);
-}
-
-.section-warm {
-  background-color: var(--warm-white);
-  color: var(--charcoal);
-}
-
 /* Editorial Hairline Grid Backdrop */
 .editorial-grid {
   background-size: 44px 44px;

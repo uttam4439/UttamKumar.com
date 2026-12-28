@@ -16,6 +16,8 @@ import {
   buildCompanySeoData,
   buildCompaniesDirectorySeoData,
   buildHomeSeoData,
+  extractConciseCompanyOverview,
+  filterRelevantCategoryHubs,
   isDuplicateSummary,
   shouldIndexCompany,
 } from '../seoMetadata';
@@ -227,5 +229,31 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(html).toContain('"@type": "WebSite"');
     expect(html).toContain('"@type": "SearchAction"');
     expect(html).not.toContain('150+');
+  });
+
+  it('produces concise non-redundant company overviews and relevant category hubs', () => {
+    const linkedin = ALL_COMPANIES.find((c) => c.slug === 'linkedin')!;
+    expect(extractConciseCompanyOverview(linkedin)).toBe(
+      'Professional networking, hiring and economic graph platform.',
+    );
+
+    const sarvam = ALL_COMPANIES.find((c) => c.slug === 'sarvam-ai')!;
+    expect(extractConciseCompanyOverview(sarvam)).toBe(
+      'Sovereign generative AI and foundational multilingual voice/LLM models for India.',
+    );
+
+    expect(
+      extractConciseCompanyOverview({
+        name: 'Example Co',
+        description: 'Official corporate career portal.',
+        famousFor: '',
+      }),
+    ).toBe('');
+
+    const dribbble = ALL_COMPANIES.find((c) => c.slug === 'dribbble')!;
+    const hubs = filterRelevantCategoryHubs(dribbble, ALL_CATEGORY_DEFINITIONS);
+    expect(hubs.some((h) => h.slug === 'design')).toBe(true);
+    expect(hubs.some((h) => h.slug === 'remote-opportunities')).toBe(false);
+    expect(hubs.length).toBeLessThanOrEqual(5);
   });
 });
