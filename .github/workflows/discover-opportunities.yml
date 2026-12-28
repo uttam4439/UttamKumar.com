@@ -53,3 +53,13 @@ jobs:
           python -m scraper.cli discover --limit "${{ github.event.inputs.company_limit || '40' }}"
           python -m scraper.cli scrape --limit "${{ github.event.inputs.source_limit || '25' }}" --trigger github_actions
           python -m scraper.cli verify --limit 80 --trigger github_actions
+
+      - name: Sync verified active opportunities & notify Google Indexing API (if configured)
+        if: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON != '' }}
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON }}
+        run: |
+          node scripts/sync-verified-opportunities.mjs
+          node scripts/google-indexing-notify.mjs --limit=40

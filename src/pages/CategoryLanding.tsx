@@ -15,6 +15,11 @@ import {
   findPublishedCategoryBySlug,
   getPublishedCategoryPages,
 } from '../data/categoryPages';
+import {
+  filterVerifiedOpportunitiesForCategory,
+  getVerifiedOpportunityPath,
+  VERIFIED_OPPORTUNITIES,
+} from '../data/verifiedOpportunitiesRepository';
 import { sortCompanies } from '../utils/companyFilters';
 import { buildCategoryLandingSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
@@ -86,6 +91,11 @@ export function CategoryLanding() {
         )
         .filter((item): item is NonNullable<typeof item> => Boolean(item)),
     [categoryData.relatedSlugs, allPublishedCategories]
+  );
+
+  const matchingOpportunities = useMemo(
+    () => filterVerifiedOpportunitiesForCategory(VERIFIED_OPPORTUNITIES, categoryData),
+    [categoryData]
   );
 
   return (
@@ -178,6 +188,57 @@ export function CategoryLanding() {
           <span>Advanced Filters</span>
         </Link>
       </section>
+
+      {/* Verified Active Openings in this Domain (only when real listings match) */}
+      {matchingOpportunities.length > 0 && (
+        <section className="mt-8" aria-labelledby="category-openings-heading">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+            <h2 id="category-openings-heading" className="font-display text-lg sm:text-xl font-bold text-[#344B38]">
+              Verified Active Openings in {categoryData.name} ({matchingOpportunities.length})
+            </h2>
+            <Link
+              to="/jobs"
+              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#567254] hover:text-[#344B38] hover:underline"
+            >
+              <span>Browse all active jobs</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {matchingOpportunities.slice(0, 6).map((opp) => (
+              <Link
+                key={opp.id}
+                to={getVerifiedOpportunityPath(opp)}
+                className="group flex flex-col justify-between gap-2.5 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] p-4 shadow-xs hover:border-[#789575] transition-colors"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-[#567254] truncate">
+                      {opp.companyName}
+                    </span>
+                    <span className="shrink-0 rounded-sm bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#344B38]">
+                      Verified
+                    </span>
+                  </div>
+                  <h3 className="mt-1 font-display text-sm sm:text-[15px] font-bold text-[#344B38] group-hover:underline leading-snug line-clamp-2">
+                    {opp.title}
+                  </h3>
+                </div>
+                <p className="font-mono text-[11px] text-[#585E53] truncate">
+                  {[
+                    opp.locationRaw || [opp.city, opp.country].filter(Boolean).join(', ') || 'Official Portal',
+                    opp.workMode,
+                    opp.experienceLevel,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Verified Employers Grid */}
       <section className="mt-8" aria-labelledby="category-directory-heading">

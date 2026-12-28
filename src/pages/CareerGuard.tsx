@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -31,6 +32,7 @@ import { usePageSeo } from '../hooks/usePageSeo';
 import { runCareerGuardVerification } from '../services/careerGuardService';
 import type { CareerGuardAnswers, CareerGuardAssessmentReport } from '../types/careerGuard';
 import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
+import { isValidHttpUrl } from '../utils/jobValidation';
 import { CareerGuardResults } from '../components/CareerGuardResults';
 
 type ViewStage = 'intro' | 'questionnaire' | 'results';
@@ -79,12 +81,17 @@ function loadDraftAnswers(): CareerGuardAnswers | null {
 }
 
 export function CareerGuard() {
+  const [searchParams] = useSearchParams();
+  const preloadedUrlRaw = (searchParams.get('url') || '').trim();
+  const preloadedUrl = isValidHttpUrl(preloadedUrlRaw) ? preloadedUrlRaw : '';
+
   usePageSeo(
     buildStaticPageSeoData({
       path: '/career-guard',
       name: 'CareerGuard (Beta)',
       title: seoRoutes.careerGuard.title,
       description: seoRoutes.careerGuard.description,
+      robots: preloadedUrl ? 'noindex, follow' : 'index, follow',
     }),
   );
 
@@ -93,7 +100,12 @@ export function CareerGuard() {
   }, []);
 
   const [stage, setStage] = useState<ViewStage>('intro');
-  const [answers, setAnswers] = useState<CareerGuardAnswers>(() => loadDraftAnswers() ?? INITIAL_ANSWERS);
+  const [answers, setAnswers] = useState<CareerGuardAnswers>(() => {
+    if (preloadedUrl) {
+      return { ...INITIAL_ANSWERS, submittedUrl: preloadedUrl };
+    }
+    return loadDraftAnswers() ?? INITIAL_ANSWERS;
+  });
   const [currentStepId, setCurrentStepId] = useState<string>('q1');
   const [urlError, setUrlError] = useState<string | null>(null);
   const [officialUrlError, setOfficialUrlError] = useState<string | null>(null);
@@ -135,7 +147,11 @@ export function CareerGuard() {
     } catch {
       // Ignore
     }
-    setAnswers(INITIAL_ANSWERS);
+    setAnswers(
+      preloadedUrl
+        ? { ...INITIAL_ANSWERS, submittedUrl: preloadedUrl }
+        : INITIAL_ANSWERS,
+    );
     setCurrentStepId('q1');
     setUrlError(null);
     setOfficialUrlError(null);
@@ -328,6 +344,11 @@ export function CareerGuard() {
               <span className="font-mono text-[11px] sm:text-xs text-[#585E53]">
                 Free to use. No account required.
               </span>
+              {preloadedUrl && (
+                <p className="max-w-full truncate rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1 font-mono text-[11px] text-[#344B38]">
+                  Link pre-loaded for inspection: {preloadedUrl}
+                </p>
+              )}
             </div>
           </div>
 

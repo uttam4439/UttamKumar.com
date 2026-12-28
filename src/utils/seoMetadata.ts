@@ -280,11 +280,15 @@ export function buildCompanySeoData<
   }
   breadcrumbItems.push({ name: company.name, path: canonicalPath });
 
+  const cleanOrgDescription =
+    extractConciseCompanyOverview(company) ||
+    `${company.name} — ${company.industry}.`;
+
   const organizationNode: JsonLdNode = {
     '@type': 'Organization',
     '@id': `${canonicalUrl}#organization`,
     name: company.name,
-    description: company.description || company.famousFor || company.industry,
+    description: cleanOrgDescription,
     ...(portal.valid ? { url: portal.origin, sameAs: [company.careersUrl] } : {}),
   };
 
@@ -293,7 +297,7 @@ export function buildCompanySeoData<
       '@type': 'WebPage',
       '@id': `${canonicalUrl}#webpage`,
       url: canonicalUrl,
-      name: `${company.name} Careers & Official Career Page`,
+      name: `${company.name}`,
       description,
       dateModified: company.lastVerified,
       isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
@@ -577,6 +581,75 @@ export function buildStaticPageSeoData(params: {
           ...buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: params.name, path: cleanPath },
+          ]),
+        },
+      ],
+    },
+  };
+}
+
+export interface VerifiedOpportunityIndexItem {
+  id: string;
+  slug: string;
+  title: string;
+  companyName: string;
+}
+
+/**
+ * Generates CollectionPage + ItemList metadata for /jobs (no JobPosting markup on index pages).
+ */
+export function buildVerifiedJobsIndexSeoData(params: {
+  opportunities: VerifiedOpportunityIndexItem[];
+  title?: string;
+  description?: string;
+  hasQueryParams?: boolean;
+}): PageSeoSpec {
+  const canonicalUrl = `${SITE_ORIGIN}/jobs`;
+  const title = params.title || `Verified Active Jobs & Internships Directory | ${SITE_NAME}`;
+  const description = fitMetaText(
+    params.description ||
+      `Browse ${params.opportunities.length} verified active jobs and internships from official company ATS portals and corporate career pages with zero application fees.`,
+    158,
+  );
+  const topSample = params.opportunities.slice(0, 15);
+
+  return {
+    title,
+    description,
+    canonicalPath: '/jobs',
+    robots: params.hasQueryParams ? 'noindex, follow' : 'index, follow',
+    ogType: 'website',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: `Verified Active Openings — ${SITE_NAME}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${canonicalUrl}#webpage`,
+          url: canonicalUrl,
+          name: title,
+          description,
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+          mainEntity: { '@id': `${canonicalUrl}#itemlist` },
+          breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        },
+        {
+          '@type': 'ItemList',
+          '@id': `${canonicalUrl}#itemlist`,
+          numberOfItems: params.opportunities.length,
+          itemListElement: topSample.map((opp, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: `${opp.title} at ${opp.companyName}`,
+            url: `${SITE_ORIGIN}/opportunities/${opp.slug}`,
+          })),
+        },
+        {
+          '@id': `${canonicalUrl}#breadcrumb`,
+          ...buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Verified Jobs', path: '/jobs' },
           ]),
         },
       ],

@@ -31,7 +31,14 @@ export function PopularCategoriesSection() {
             </p>
           </div>
 
-          <div className="mt-4 md:mt-0">
+          <div className="mt-4 md:mt-0 flex flex-wrap items-center gap-4 shrink-0">
+            <Link
+              to="/jobs"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] border-b border-[#789575] pb-0.5 hover:text-[#567254] hover:border-[#344B38] transition-colors"
+            >
+              <span>Verified Active Openings</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
             <Link
               to="/categories"
               className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#344B38] border-b border-[#789575] pb-0.5 hover:text-[#567254] hover:border-[#344B38] transition-colors"

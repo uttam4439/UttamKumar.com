@@ -3,6 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assignUniqueCompanySlugs } from '../src/utils/companySlug.ts';
 import {
+  isOpportunityEligibleForPublicPage,
+  resolveOpportunitySlugPath,
+} from '../src/utils/jobPostingSeo.ts';
+import {
   MIN_PUBLISHED_CATEGORY_SIZE,
   SITE_ORIGIN,
   shouldIndexCompany,
@@ -28,6 +32,21 @@ if (hasMissingOrChangedSlug) {
 
 const categoryDefsPath = path.join(rootDir, 'src', 'data', 'categoryDefinitions.json');
 const categoryDefs = JSON.parse(fs.readFileSync(categoryDefsPath, 'utf-8'));
+
+// Load verified active opportunities synced from Supabase (never emit sample/expired URLs)
+const verifiedOppsPath = path.join(rootDir, 'src', 'data', 'verifiedOpportunities.json');
+const rawVerifiedOpps = fs.existsSync(verifiedOppsPath)
+  ? JSON.parse(fs.readFileSync(verifiedOppsPath, 'utf-8'))
+  : [];
+
+const seenOppPaths = new Set();
+const eligibleOpportunities = rawVerifiedOpps.filter((opp) => {
+  if (!isOpportunityEligibleForPublicPage(opp)) return false;
+  const oppPath = resolveOpportunitySlugPath(opp);
+  if (seenOppPaths.has(oppPath)) return false;
+  seenOppPaths.add(oppPath);
+  return true;
+});
 
 const indexableCompanies = companies.filter((company) => shouldIndexCompany(company));
 
@@ -59,7 +78,7 @@ const staticPages = [
   { path: '/companies', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/categories', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/career-guard', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
-  { path: '/jobs', priority: '0.6', changefreq: 'weekly', lastmod: TODAY },
+  { path: '/jobs', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/about', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },
   { path: '/contact', priority: '0.7', changefreq: 'monthly', lastmod: TODAY },
 ];
@@ -89,7 +108,18 @@ const companyPages = indexableCompanies.map((company) => ({
       : TODAY,
 }));
 
-const allPages = [...staticPages, ...categoryPages, ...companyPages];
+// Canonical individual verified active opportunity pages
+const opportunityPages = eligibleOpportunities.map((opp) => {
+  const rawDate = (opp.lastVerifiedAt || opp.postingDate || '').slice(0, 10);
+  return {
+    path: resolveOpportunitySlugPath(opp),
+    priority: '0.8',
+    changefreq: 'daily',
+    lastmod: /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : TODAY,
+  };
+});
+
+const allPages = [...staticPages, ...categoryPages, ...companyPages, ...opportunityPages];
 
 const xmlEntries = allPages
   .map(
@@ -116,7 +146,7 @@ if (!fs.existsSync(publicDir)) {
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 fs.writeFileSync(sitemapPath, sitemapXml, 'utf-8');
 console.log(
-  `✓ Generated ${sitemapPath} with ${allPages.length} canonical URLs (${staticPages.length} core + ${categoryPages.length} categories + ${companyPages.length} companies)`,
+  `✓ Generated ${sitemapPath} with ${allPages.length} canonical URLs (${staticPages.length} core + ${categoryPages.length} categories + ${companyPages.length} companies + ${opportunityPages.length} opportunities)`,
 );
 
 const robotsTxt = `# https://www.robotstxt.org/robotstxt.html

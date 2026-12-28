@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { FilterPanel } from '../components/FilterPanel';
 import { JobList } from '../components/JobList';
 import { SearchBar } from '../components/SearchBar';
 import { SelectDropdown } from '../components/SelectDropdown';
-import { ALL_JOBS } from '../data/jobsRepository';
+import { VERIFIED_JOBS, VERIFIED_OPPORTUNITIES } from '../data/verifiedOpportunitiesRepository';
 import type { JobFilterState, JobSortOption } from '../types/job';
 import {
   DEFAULT_FILTER_STATE,
@@ -20,27 +20,40 @@ import {
   parseLocation,
   resolveCountryStateChange,
 } from '../utils/locationUtils';
-import { buildStaticPageSeoData } from '../utils/seoMetadata';
+import { buildVerifiedJobsIndexSeoData } from '../utils/seoMetadata';
 import { usePageSeo } from '../hooks/usePageSeo';
 import seoRoutes from '../data/seoRoutes.json';
+
+const JOBS_PAGE_BATCH_SIZE = 24;
+
+const CURATED_DOMAIN_HUBS = [
+  { label: 'Software Engineering', to: '/categories/software-companies' },
+  { label: 'iOS & Mobile', to: '/categories/mobile-development' },
+  { label: 'Java Developer', to: '/categories/java-developer' },
+  { label: 'Frontend & React', to: '/categories/web-development' },
+  { label: 'AI / Machine Learning', to: '/categories/ai-machine-learning' },
+  { label: 'Data & Analytics', to: '/categories/data-science' },
+  { label: 'UI/UX Design', to: '/categories/design' },
+  { label: 'Internships', to: '/categories/internships' },
+];
 
 export function Jobs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(JOBS_PAGE_BATCH_SIZE);
 
   const hasQueryParams = searchParams.toString().length > 0;
 
   usePageSeo(
-    buildStaticPageSeoData({
-      path: '/jobs',
-      name: 'Explore Opportunities',
+    buildVerifiedJobsIndexSeoData({
+      opportunities: VERIFIED_OPPORTUNITIES,
       title: seoRoutes.jobs.title,
       description: seoRoutes.jobs.description,
-      robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
+      hasQueryParams,
     }),
   );
 
-  const filterOptions = useMemo(() => getUniqueFilterOptions(ALL_JOBS), []);
+  const filterOptions = useMemo(() => getUniqueFilterOptions(VERIFIED_JOBS), []);
 
   const filters: JobFilterState = useMemo(() => {
     const rawCountry = searchParams.get('country');
@@ -109,7 +122,7 @@ export function Jobs() {
   };
 
   const filteredAndSortedJobs = useMemo(() => {
-    const filtered = filterJobs(ALL_JOBS, filters);
+    const filtered = filterJobs(VERIFIED_JOBS, filters);
     return sortJobs(filtered, sortBy);
   }, [filters, sortBy]);
 
@@ -157,18 +170,31 @@ export function Jobs() {
       {/* Header */}
       <div className="border-b border-[#C9D0B6] pb-6">
         <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
-          Live Directory
+          Verified Official Openings
         </span>
         <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-bold tracking-tight text-[#344B38] leading-[1.12] text-balance">
-          Explore Opportunities
+          Explore Verified Opportunities
         </h1>
-        <p className="mt-2 text-[13.5px] sm:text-sm text-[#585E53] max-w-[60ch] leading-relaxed text-pretty">
-          Preview structured opportunity cards and role filters. Records marked as <strong className="text-[#344B38]">Sample</strong> are illustrative templates — browse our{' '}
+        <p className="mt-2 text-[13.5px] sm:text-sm text-[#585E53] max-w-[66ch] leading-relaxed text-pretty">
+          Browse <strong className="text-[#344B38]">{VERIFIED_JOBS.length} verified active roles</strong> sourced from official corporate ATS feeds and employer career portals — or explore our{' '}
           <Link to="/companies" className="font-semibold text-[#344B38] underline hover:text-[#567254]">
-            Verified Company Directory
-          </Link>{' '}
-          for live official corporate career portals.
+            743 Verified Company Portals
+          </Link>
+          . Zero middlemen and zero application fees.
         </p>
+
+        {/* Domain Hubs Strip */}
+        <nav aria-label="Domain Career Hubs" className="mt-4 flex flex-wrap gap-1.5">
+          {CURATED_DOMAIN_HUBS.map((hub) => (
+            <Link
+              key={hub.to}
+              to={hub.to}
+              className="inline-flex items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-1 font-mono text-[11px] font-medium text-[#344B38] hover:border-[#789575] hover:bg-[#E5E8CE] transition-colors"
+            >
+              {hub.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* Quick Filter Bar without emojis */}
         <div className="mt-5 flex flex-wrap gap-2">
@@ -364,7 +390,29 @@ export function Jobs() {
             )}
           </div>
 
-          <JobList jobs={filteredAndSortedJobs} onResetFilters={handleClearFilters} />
+          <JobList jobs={filteredAndSortedJobs.slice(0, visibleCount)} onResetFilters={handleClearFilters} />
+
+          {filteredAndSortedJobs.length > visibleCount && (
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#C9D0B6] pt-6">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + JOBS_PAGE_BATCH_SIZE)}
+                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
+              >
+                <span>
+                  Load {Math.min(JOBS_PAGE_BATCH_SIZE, filteredAndSortedJobs.length - visibleCount)} More
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredAndSortedJobs.length)}
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+              >
+                Show All ({filteredAndSortedJobs.length})
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

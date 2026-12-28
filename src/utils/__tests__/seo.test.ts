@@ -3,12 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_COMPANIES } from '../../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS, findPublishedCategoryBySlug, getPublishedCategoryPages } from '../../data/categoryPages';
-import {
-  assignUniqueCompanySlugs,
-  getCompanyPath,
-  resolveCompanyParam,
-  slugifyCompanyName,
-} from '../companySlug';
+import { assignUniqueCompanySlugs, getCompanyPath, resolveCompanyParam, slugifyCompanyName } from '../companySlug';
+import { VERIFIED_OPPORTUNITIES } from '../../data/verifiedOpportunitiesRepository';
+import { resolveOpportunitySlugPath } from '../jobPostingSeo';
 import {
   SITE_ORIGIN,
   buildCategoriesIndexSeoData,
@@ -202,13 +199,23 @@ describe('Technical SEO & Search Console Audit', () => {
       expect(xml).not.toContain(`<loc>${BASE_URL}/companies/${company.id}</loc>`);
     }
 
+    const expectedOppPaths = new Set(
+      VERIFIED_OPPORTUNITIES.map((opp) => `${BASE_URL}${resolveOpportunitySlugPath(opp)}`),
+    );
+    for (const oppLoc of expectedOppPaths) {
+      expect(xml).toContain(`<loc>${oppLoc}</loc>`);
+    }
+
     const locMatches = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
     for (const loc of locMatches) {
       expect(loc).not.toContain('?');
       expect(loc).not.toContain('#');
       expect(loc).not.toMatch(/\/companies\/COMP-\d+/i);
+      expect(loc).not.toContain('SAMPLE-');
     }
-    expect(locMatches.length).toBe(7 + publishedCategories.length + indexableCompanies.length);
+    expect(locMatches.length).toBe(
+      7 + publishedCategories.length + indexableCompanies.length + expectedOppPaths.size,
+    );
   });
 
   it('avoids crawlable query-parameter contact links in navigation components', () => {

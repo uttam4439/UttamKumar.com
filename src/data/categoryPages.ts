@@ -5,6 +5,7 @@ export interface CategoryMatchRule {
   categories?: string[];
   industries?: string[];
   workModes?: string[];
+  skills?: string[];
 }
 
 export interface CategoryPageDefinition {

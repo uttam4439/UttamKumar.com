@@ -105,7 +105,7 @@ export function detectDuplicateJobs(jobs: Job[]): DuplicateJobIssue[] {
 
 export function formatDisplayDate(isoDate: string | null | undefined): string {
   if (!isoDate) return 'Not specified';
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/.exec(isoDate.trim());
   if (!match) return isoDate;
 
   const [, year, month, day] = match;

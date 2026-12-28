@@ -73,10 +73,11 @@ export function usePageSeo({
     upsertMeta('name', 'twitter:image', ogImage);
     upsertMeta('name', 'twitter:image:alt', ogImageAlt);
 
+    const existingScripts = Array.from(
+      document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]'),
+    );
+
     if (jsonLdSerialized) {
-      const existingScripts = Array.from(
-        document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]'),
-      );
       let targetScript =
         existingScripts.find((node) => node.dataset.seoManaged === 'true') || existingScripts[0];
 
@@ -92,6 +93,13 @@ export function usePageSeo({
       // Remove extra stale JSON-LD blocks left from previous routes or static fallback
       for (const scriptNode of existingScripts) {
         if (scriptNode !== targetScript) {
+          scriptNode.remove();
+        }
+      }
+    } else {
+      // Drop managed structured data on routes without explicit schema (e.g., noindex/search states)
+      for (const scriptNode of existingScripts) {
+        if (scriptNode.dataset.seoManaged === 'true') {
           scriptNode.remove();
         }
       }

@@ -29,7 +29,10 @@ export function JobCard({ job }: JobCardProps) {
                 {job.company}
               </span>
               <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-[#344B38] transition-colors group-hover:text-[#27392A]">
-                <Link to={`/jobs/${encodeURIComponent(job.id)}`} className="hover:underline">
+                <Link
+                  to={job.detailPath || `/jobs/${encodeURIComponent(job.id)}`}
+                  className="hover:underline"
+                >
                   {job.role}
                 </Link>
               </h3>
@@ -85,7 +88,7 @@ export function JobCard({ job }: JobCardProps) {
         </div>
 
         <Link
-          to={`/jobs/${encodeURIComponent(job.id)}`}
+          to={job.detailPath || `/jobs/${encodeURIComponent(job.id)}`}
           className="btn-sage-primary group/btn inline-flex items-center gap-1 rounded-sm px-3.5 py-1.5 font-mono text-xs font-bold"
         >
           <span>View Details</span>

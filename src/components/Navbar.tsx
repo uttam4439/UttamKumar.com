@@ -13,6 +13,7 @@ interface NavItemConfig {
 const NAV_ITEMS: NavItemConfig[] = [
   { label: 'Home', to: '/' },
   { label: 'Companies', to: '/companies' },
+  { label: 'Jobs', to: '/jobs' },
   { label: 'CareerGuard', to: '/career-guard', beta: FEATURE_FLAGS.CAREER_GUARD_BETA },
   { label: 'About Us', to: '/about' },
 ];

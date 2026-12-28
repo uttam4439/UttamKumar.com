@@ -11,6 +11,11 @@ import {
 import { CompanyBadge } from '../components/CompanyBadge';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS } from '../data/categoryPages';
+import {
+  ALL_VERIFIED_OPPORTUNITIES,
+  getVerifiedOpportunityPath,
+  resolveOpportunityParam,
+} from '../data/verifiedOpportunitiesRepository';
 import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import {
   buildCompanySeoData,
@@ -332,6 +337,11 @@ export function CompanyDetails() {
                   [opp.city, opp.country].filter(Boolean).join(', ') ||
                   'Location specified on portal';
                 const experienceText = opp.experienceRaw || opp.experienceLevel;
+                const canonicalOpp = resolveOpportunityParam(
+                  opp.id,
+                  ALL_VERIFIED_OPPORTUNITIES,
+                ).opportunity;
+                const detailPath = canonicalOpp ? getVerifiedOpportunityPath(canonicalOpp) : null;
 
                 return (
                   <div
@@ -341,7 +351,13 @@ export function CompanyDetails() {
                     <div className="min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#344B38] leading-snug break-words">
-                          {opp.title}
+                          {detailPath ? (
+                            <Link to={detailPath} className="hover:underline">
+                              {opp.title}
+                            </Link>
+                          ) : (
+                            opp.title
+                          )}
                         </h3>
                         <span className="shrink-0 rounded-sm bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] font-medium text-[#344B38]">
                           Verified
@@ -355,17 +371,27 @@ export function CompanyDetails() {
                       </p>
                     </div>
 
-                    {applyUrl && (
-                      <div className="flex justify-end pt-1">
-                        <a
-                          href={applyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-sage-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-sm px-3.5 py-1.5 font-mono text-xs font-medium"
-                        >
-                          <span>Apply</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </a>
+                    {(detailPath || applyUrl) && (
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        {detailPath && (
+                          <Link
+                            to={detailPath}
+                            className="inline-flex min-h-[36px] items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                          >
+                            View Details
+                          </Link>
+                        )}
+                        {applyUrl && (
+                          <a
+                            href={applyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-sage-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-sm px-3.5 py-1.5 font-mono text-xs font-medium"
+                          >
+                            <span>Apply</span>
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>

@@ -6,9 +6,11 @@
   "description": "Free, static-first corporate job, internship, and fresher opportunity discovery platform.",
   "scripts": {
     "dev": "vite",
+    "sync:opportunities": "node scripts/sync-verified-opportunities.mjs",
     "sitemap": "node scripts/generate-sitemap.js",
     "prerender": "node scripts/prerender-routes.js",
-    "build": "npm run sitemap && tsc -b && vite build && npm run prerender",
+    "indexing:dry-run": "node scripts/google-indexing-notify.mjs --dry-run",
+    "build": "npm run sync:opportunities && npm run sitemap && tsc -b && vite build && npm run prerender",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

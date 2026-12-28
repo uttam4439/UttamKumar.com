@@ -483,3 +483,76 @@ export async function fetchCompanyVerifiedOpportunities(companyId: string): Prom
   setCachedQuery(cacheKey, valid);
   return { opportunities: valid, error: null };
 }
+
+export interface VerifiedOpportunityLiveStatus {
+  found: boolean;
+  isActive: boolean;
+  verificationStatus: 'VERIFIED' | 'NEEDS_RECHECK' | 'UNVERIFIED' | null;
+  applicationDeadline: string | null;
+  lastVerifiedAt: string | null;
+  error: string | null;
+}
+
+/**
+ * Checks real-time active & verification status for an individual opportunity from Supabase
+ * so expired or closed listings drop JobPosting structured data immediately.
+ */
+export async function fetchVerifiedOpportunityLiveStatus(
+  opportunityId: string,
+): Promise<VerifiedOpportunityLiveStatus> {
+  const cleanId = String(opportunityId || '').trim();
+  if (!cleanId) {
+    return {
+      found: false,
+      isActive: false,
+      verificationStatus: null,
+      applicationDeadline: null,
+      lastVerifiedAt: null,
+      error: 'Missing opportunity ID.',
+    };
+  }
+
+  const { data, error } = await postgrestFetch<Array<Record<string, unknown>>>(
+    `/opportunities?select=id,verification_status,is_active,application_deadline,last_verified_at&id=eq.${encodeURIComponent(cleanId)}&limit=1`,
+  );
+
+  if (error) {
+    return {
+      found: false,
+      isActive: true,
+      verificationStatus: null,
+      applicationDeadline: null,
+      lastVerifiedAt: null,
+      error: error.message,
+    };
+  }
+
+  const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+  if (!row) {
+    return {
+      found: false,
+      isActive: false,
+      verificationStatus: 'NEEDS_RECHECK',
+      applicationDeadline: null,
+      lastVerifiedAt: null,
+      error: null,
+    };
+  }
+
+  const rawStatus = String(row.verification_status || '').toUpperCase();
+  const verificationStatus: 'VERIFIED' | 'NEEDS_RECHECK' | 'UNVERIFIED' =
+    rawStatus === 'VERIFIED'
+      ? 'VERIFIED'
+      : rawStatus === 'NEEDS_RECHECK'
+        ? 'NEEDS_RECHECK'
+        : 'UNVERIFIED';
+
+  return {
+    found: true,
+    isActive: row.is_active === true,
+    verificationStatus,
+    applicationDeadline: typeof row.application_deadline === 'string' ? row.application_deadline : null,
+    lastVerifiedAt: typeof row.last_verified_at === 'string' ? row.last_verified_at : null,
+    error: null,
+  };
+}

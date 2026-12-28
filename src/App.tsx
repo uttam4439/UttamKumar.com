@@ -10,6 +10,7 @@ const Categories = lazy(() => import('./pages/Categories').then((m) => ({ defaul
 const CategoryLanding = lazy(() => import('./pages/CategoryLanding'));
 const Jobs = lazy(() => import('./pages/Jobs').then((m) => ({ default: m.Jobs })));
 const JobDetails = lazy(() => import('./pages/JobDetails').then((m) => ({ default: m.JobDetails })));
+const OpportunityDetails = lazy(() => import('./pages/OpportunityDetails'));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
 const CareerGuard = lazy(() => import('./pages/CareerGuard'));
@@ -50,6 +51,7 @@ export function App() {
               <Route path="/" element={<Home />} />
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/jobs/:id" element={<JobDetails />} />
+              <Route path="/opportunities/:slug" element={<OpportunityDetails />} />
               <Route path="/companies" element={<Companies />} />
               <Route path="/discover" element={<DiscoverToCompaniesRedirect />} />
               <Route path="/companies/:slug" element={<CompanyDetails />} />

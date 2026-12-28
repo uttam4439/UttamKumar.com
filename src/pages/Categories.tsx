@@ -31,6 +31,7 @@ import { usePageSeo } from '../hooks/usePageSeo';
 
 const CATEGORY_TO_SEO_SLUG: Partial<Record<CanonicalCareerCategory, string>> = {
   'Software Development': 'software-companies',
+  'Backend Development': 'java-developer',
   'Mobile Application Development': 'mobile-development',
   'Web Development': 'web-development',
   'UI/UX Design': 'design',

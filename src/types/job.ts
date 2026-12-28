@@ -13,6 +13,7 @@ export type JobStatus = 'active' | 'expired' | 'unverified';
 
 export interface Job {
   id: string;
+  detailPath?: string;
   company: string;
   companyLogo?: string;
   role: string;
