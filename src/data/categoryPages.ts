@@ -1,5 +1,6 @@
 import rawCategories from './categoryDefinitions.json';
 import type { Company } from '../types/company';
+import { matchesCategoryRule } from '../utils/seoMetadata';
 
 export interface CategoryMatchRule {
   categories?: string[];
@@ -31,27 +32,7 @@ export function matchesCategoryDefinition(
   company: Company,
   definition: CategoryPageDefinition
 ): boolean {
-  const { categories, industries, workModes } = definition.matchRule;
-
-  if (
-    categories &&
-    categories.some((cat) => company.categories.includes(cat as Company['categories'][number]))
-  ) {
-    return true;
-  }
-
-  if (industries && industries.includes(company.industry)) {
-    return true;
-  }
-
-  if (
-    workModes &&
-    workModes.some((mode) => company.workModes.includes(mode as Company['workModes'][number]))
-  ) {
-    return true;
-  }
-
-  return false;
+  return matchesCategoryRule(company, definition.matchRule);
 }
 
 export function getCompaniesForCategory(

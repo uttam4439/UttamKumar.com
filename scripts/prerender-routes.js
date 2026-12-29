@@ -19,6 +19,7 @@ import {
   findPrimaryCategoryHubForOpportunity,
   formatSourceTypeLabel,
   isOpportunityEligibleForPublicPage,
+  matchesOpportunityCategory,
   resolveOpportunitySlugPath,
 } from '../src/utils/jobPostingSeo.ts';
 import {
@@ -34,6 +35,7 @@ import {
   buildVerifiedJobsIndexSeoData,
   extractConciseCompanyOverview,
   filterRelevantCategoryHubs,
+  matchesCategoryRule,
   shouldIndexCompany,
 } from '../src/utils/seoMetadata.ts';
 
@@ -73,83 +75,6 @@ const rawVerifiedOpps = fs.existsSync(verifiedOppsPath)
   ? JSON.parse(fs.readFileSync(verifiedOppsPath, 'utf-8'))
   : [];
 const activeOpportunities = rawVerifiedOpps.filter((opp) => isOpportunityEligibleForPublicPage(opp));
-
-function matchesCategoryRule(company, rule = {}) {
-  if (Array.isArray(rule.categories) && rule.categories.length > 0) {
-    if (company.categories.some((c) => rule.categories.includes(c))) return true;
-  }
-  if (Array.isArray(rule.industries) && rule.industries.length > 0) {
-    if (rule.industries.includes(company.industry)) return true;
-  }
-  if (Array.isArray(rule.workModes) && rule.workModes.length > 0) {
-    if (company.workModes.some((w) => rule.workModes.includes(w))) return true;
-  }
-  return false;
-}
-
-function matchesOpportunityCategory(opp, def) {
-  const titleLow = (opp.title || '').toLowerCase();
-  const catLow = (opp.jobCategory || '').toLowerCase();
-  const domLow = (opp.domain || '').toLowerCase();
-  const skills = new Set((opp.requiredSkills || []).map((s) => s.toLowerCase()));
-  const slug = def.slug;
-  const rule = def.matchRule || {};
-
-  if (slug === 'internships' || (rule.categories || []).includes('Internships')) {
-    return opp.opportunityType === 'Internship' || /\bintern\b/.test(titleLow);
-  }
-  if (slug === 'fresher-opportunities') {
-    return (
-      opp.experienceLevel === 'Fresher / Entry-level' ||
-      opp.experienceLevel === 'Intern' ||
-      opp.opportunityType === 'Graduate / Fresher' ||
-      (opp.minExperienceYears != null && opp.minExperienceYears <= 1)
-    );
-  }
-  if (slug === 'remote-opportunities' || (rule.workModes || []).includes('Remote')) {
-    return (opp.workMode || '').toLowerCase() === 'remote';
-  }
-  if (slug === 'java-developer') {
-    return (
-      skills.has('java') ||
-      /\bjava\b(?!script)/i.test(titleLow) ||
-      /\bjava\b(?!script)/i.test(opp.description || '')
-    );
-  }
-  if (slug === 'mobile-development') {
-    return (
-      skills.has('ios') ||
-      skills.has('swift') ||
-      skills.has('android') ||
-      skills.has('kotlin') ||
-      /\b(ios|android|mobile|swift|kotlin)\b/i.test(titleLow)
-    );
-  }
-  if (slug === 'web-development') {
-    return (
-      skills.has('react') ||
-      skills.has('next.js') ||
-      ['web development', 'frontend development'].includes(catLow) ||
-      /\b(front[- ]?end|web engineer|react)\b/i.test(titleLow)
-    );
-  }
-  if (slug === 'ai-machine-learning') {
-    return (
-      catLow === 'artificial intelligence & machine learning' ||
-      skills.has('ai') ||
-      skills.has('machine learning') ||
-      skills.has('llm') ||
-      /\b(ai\b|ml\b|machine learning|llm)\b/i.test(titleLow)
-    );
-  }
-  if (slug === 'data-science') {
-    return catLow === 'data science & analytics' || /\b(data analy|analytics|data scien)\b/i.test(titleLow);
-  }
-  if (slug === 'design') {
-    return catLow === 'ui/ux design' || skills.has('figma') || /\b(design|ui\/ux|ux)\b/i.test(titleLow);
-  }
-  return (rule.categories || []).some((c) => c.toLowerCase() === catLow || c.toLowerCase() === domLow);
-}
 
 const publishedCategoriesWithCounts = categoryDefs
   .map((def) => ({
