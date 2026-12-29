@@ -10,6 +10,7 @@ import {
 import {
   MIN_PUBLISHED_CATEGORY_SIZE,
   SITE_ORIGIN,
+  matchesCategoryRule,
   shouldIndexCompany,
 } from '../src/utils/seoMetadata.ts';
 
@@ -50,19 +51,6 @@ const eligibleOpportunities = rawVerifiedOpps.filter((opp) => {
 });
 
 const indexableCompanies = companies.filter((company) => shouldIndexCompany(company));
-
-function matchesCategoryRule(company, rule = {}) {
-  if (Array.isArray(rule.categories) && rule.categories.length > 0) {
-    if (company.categories.some((c) => rule.categories.includes(c))) return true;
-  }
-  if (Array.isArray(rule.industries) && rule.industries.length > 0) {
-    if (rule.industries.includes(company.industry)) return true;
-  }
-  if (Array.isArray(rule.workModes) && rule.workModes.length > 0) {
-    if (company.workModes.some((w) => rule.workModes.includes(w))) return true;
-  }
-  return false;
-}
 
 function escapeXml(value) {
   return String(value)

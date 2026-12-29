@@ -1,5 +1,5 @@
 import type { CareerCategory, Company, WorkMode } from '../types/company.ts';
-import type { CategoryPageDefinition } from '../data/categoryPages.ts';
+import type { CategoryMatchRule, CategoryPageDefinition } from '../data/categoryPages.ts';
 import { getCompanySlug } from './companySlug.ts';
 
 export const SITE_ORIGIN = 'https://opportunityfinder.tech';
@@ -92,30 +92,38 @@ export function shouldIndexCompany(company: Company): boolean {
 }
 
 /**
+ * Matches a company record against a single category hub `matchRule`.
+ */
+export function matchesCategoryRule(
+  company: Company,
+  rule: CategoryMatchRule = {},
+): boolean {
+  const { categories, industries, workModes } = rule;
+  if (
+    categories?.length &&
+    categories.some((entry) => company.categories.includes(entry as CareerCategory))
+  ) {
+    return true;
+  }
+  if (industries?.length && industries.includes(company.industry)) {
+    return true;
+  }
+  if (
+    workModes?.length &&
+    workModes.some((mode) => company.workModes.includes(mode as WorkMode))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * Matches verified categories defined in categoryDefinitions.json for internal breadcrumb & hub linking.
  */
 export function findMatchingCategoryHubs<
   TCat extends Pick<CategoryPageDefinition, 'slug' | 'name' | 'matchRule'>,
 >(company: Company, categoryDefinitions: readonly TCat[]): TCat[] {
-  return categoryDefinitions.filter((cat) => {
-    const { categories, industries, workModes } = cat.matchRule;
-    if (
-      categories?.length &&
-      categories.some((entry) => company.categories.includes(entry as CareerCategory))
-    ) {
-      return true;
-    }
-    if (industries?.length && industries.includes(company.industry)) {
-      return true;
-    }
-    if (
-      workModes?.length &&
-      workModes.some((mode) => company.workModes.includes(mode as WorkMode))
-    ) {
-      return true;
-    }
-    return false;
-  });
+  return categoryDefinitions.filter((cat) => matchesCategoryRule(company, cat.matchRule));
 }
 
 /**
