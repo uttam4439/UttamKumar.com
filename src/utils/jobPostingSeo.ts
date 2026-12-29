@@ -464,3 +464,110 @@ export function buildJobPostingIndexingPlan(
 
   return { eligibleUrls, notifications };
 }
+
+/**
+ * Canonical category/domain matcher for individual verified opportunities, shared across
+ * CategoryLanding pages and the static prerender script.
+ */
+export function matchesOpportunityCategory(
+  opp: VerifiedOpportunityEntry,
+  definition: Pick<CategoryPageDefinition, 'slug' | 'matchRule'>,
+): boolean {
+  const titleLow = (opp.title || '').toLowerCase();
+  const catLow = (opp.jobCategory || '').toLowerCase();
+  const domLow = (opp.domain || '').toLowerCase();
+  const skillSet = new Set((opp.requiredSkills || []).map((s) => s.toLowerCase()));
+  const slug = definition.slug;
+  const { categories = [], industries = [], workModes = [], skills = [] } =
+    definition.matchRule || {};
+
+  if (slug === 'internships' || categories.includes('Internships')) {
+    return opp.opportunityType === 'Internship' || /\bintern\b/.test(titleLow);
+  }
+
+  if (slug === 'fresher-opportunities') {
+    return (
+      opp.experienceLevel === 'Fresher / Entry-level' ||
+      opp.experienceLevel === 'Intern' ||
+      opp.opportunityType === 'Graduate / Fresher' ||
+      (opp.minExperienceYears != null && opp.minExperienceYears <= 1)
+    );
+  }
+
+  if (slug === 'remote-opportunities' || workModes.includes('Remote')) {
+    return (opp.workMode || '').toLowerCase() === 'remote';
+  }
+
+  if (slug === 'java-developer') {
+    return (
+      skillSet.has('java') ||
+      /\bjava\b(?!script)/i.test(titleLow) ||
+      /\bjava\b(?!script)/i.test(opp.description || '')
+    );
+  }
+
+  if (slug === 'mobile-development') {
+    return (
+      skillSet.has('ios') ||
+      skillSet.has('swift') ||
+      skillSet.has('android') ||
+      skillSet.has('kotlin') ||
+      skillSet.has('react native') ||
+      skillSet.has('flutter') ||
+      ['mobile application development', 'ios development', 'android development'].includes(catLow) ||
+      /\b(ios|android|mobile|swift|kotlin)\b/i.test(titleLow)
+    );
+  }
+
+  if (slug === 'web-development') {
+    return (
+      skillSet.has('react') ||
+      skillSet.has('next.js') ||
+      ['web development', 'frontend development'].includes(catLow) ||
+      /\b(front[- ]?end|web engineer|react)\b/i.test(titleLow)
+    );
+  }
+
+  if (slug === 'ai-machine-learning') {
+    return (
+      catLow === 'artificial intelligence & machine learning' ||
+      skillSet.has('ai') ||
+      skillSet.has('machine learning') ||
+      skillSet.has('llm') ||
+      /\b(ai\b|ml\b|machine learning|llm|deep learning)\b/i.test(titleLow)
+    );
+  }
+
+  if (slug === 'data-science') {
+    return (
+      catLow === 'data science & analytics' ||
+      /\b(data analy|analytics|data scien|bi analyst)\b/i.test(titleLow)
+    );
+  }
+
+  if (slug === 'design') {
+    return (
+      catLow === 'ui/ux design' ||
+      catLow === 'graphic design' ||
+      skillSet.has('figma') ||
+      /\b(design|ui\/ux|ux)\b/i.test(titleLow)
+    );
+  }
+
+  if (skills.some((sk) => skillSet.has(sk.toLowerCase()))) {
+    return true;
+  }
+
+  if (categories.some((c) => c.toLowerCase() === catLow || c.toLowerCase() === domLow)) {
+    return true;
+  }
+
+  if (
+    industries.length > 0 &&
+    (industries.includes(opp.companyIndustry || '') || industries.includes(opp.domain || ''))
+  ) {
+    return true;
+  }
+
+  return false;
+}
