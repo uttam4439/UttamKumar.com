@@ -32,8 +32,3 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>
 );
-
-// Clean up scoped pre-render fallback stylesheet once React commits to #root
-window.requestAnimationFrame(() => {
-  document.getElementById('of-prerender-style')?.remove();
-});

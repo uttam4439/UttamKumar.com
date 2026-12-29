@@ -47,7 +47,7 @@ export function TrustTransparency() {
         <div className="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6 pb-8 sm:pb-12 border-b border-[#C9D0B6]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
+              <span className="editorial-tag text-[#435B41] normal-case tracking-normal font-semibold">
                 Trust and Transparency
               </span>
             </div>
@@ -86,7 +86,7 @@ export function TrustTransparency() {
                     {item.description}
                   </p>
                 </div>
-                <div className="mt-6 pt-3 border-t border-[#DDE2CB] font-mono text-[10px] text-[#777D72]">
+                <div className="mt-6 pt-3 border-t border-[#DDE2CB] font-mono text-[10px] text-[#585E53]">
                   Our Commitment
                 </div>
               </div>

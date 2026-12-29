@@ -309,7 +309,7 @@ export function Hero() {
 
         {/* 2. BRAND MESSAGE & PRIMARY H1 */}
         <div className="mt-4 sm:mt-10 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
-          <h1 className="font-display text-[clamp(1.125rem,4.6vw,1.875rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#567254] text-balance">
+          <h1 className="font-display text-[clamp(1.125rem,4.6vw,1.875rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#435B41] text-balance">
             <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
             <span className="inline-block text-[#344B38]">YOU JUST APPLY.</span>
           </h1>

@@ -123,7 +123,7 @@ export function CompanyCard({
               <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
             </a>
           ) : (
-            <span className="inline-flex min-h-[34px] sm:min-h-[30px] w-full items-center justify-center rounded-xs border border-[#DDE2CB] bg-[#EEF1DF]/60 px-2 py-1 font-mono text-[10px] text-[#777D72]">
+            <span className="inline-flex min-h-[34px] sm:min-h-[30px] w-full items-center justify-center rounded-xs border border-[#DDE2CB] bg-[#EEF1DF]/60 px-2 py-1 font-mono text-[10px] text-[#585E53]">
               Link Pending
             </span>
           )}
@@ -191,7 +191,7 @@ export function CompanyCard({
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-[#585E53]">
               <span className="text-[#292D29] font-medium">{company.locations[0]}</span>
               {company.locations.length > 1 && (
-                <span className="text-[10px] text-[#777D72]">+{company.locations.length - 1} more locations</span>
+                <span className="text-[10px] text-[#585E53]">+{company.locations.length - 1} more locations</span>
               )}
             </div>
           </div>
@@ -221,7 +221,7 @@ export function CompanyCard({
                 <span className="truncate">{company.locations.join(' • ')}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-1 text-[#585E53]">
-                <Briefcase className="h-3 w-3 shrink-0 text-[#777D72]" aria-hidden="true" />
+                <Briefcase className="h-3 w-3 shrink-0 text-[#585E53]" aria-hidden="true" />
                 <span>{company.workModes.join(' / ')}</span>
               </span>
             </div>
@@ -255,7 +255,7 @@ export function CompanyCard({
             <CheckCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
             <span>Official Portal Verified</span>
           </span>
-          <span className="text-[9px] text-[#777D72]">Checked {formatDisplayDate(company.lastVerified)}</span>
+          <span className="text-[9px] text-[#585E53]">Checked {formatDisplayDate(company.lastVerified)}</span>
         </div>
 
         {hasValidUrl ? (
@@ -272,7 +272,7 @@ export function CompanyCard({
           <button
             type="button"
             disabled
-            className="min-h-[40px] sm:min-h-0 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-4 py-2 font-mono text-xs font-bold text-[#777D72]"
+            className="min-h-[40px] sm:min-h-0 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-4 py-2 font-mono text-xs font-bold text-[#585E53]"
           >
             Link Pending
           </button>

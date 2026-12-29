@@ -289,6 +289,7 @@ describe('Technical SEO & Search Console Audit', () => {
   it('prevents unstyled FOUC shells and recovers from stale hashed asset caches', () => {
     const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
     const mainTsx = fs.readFileSync(path.join(rootDir, 'src/main.tsx'), 'utf-8');
+    const appTsx = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf-8');
     const prerenderScript = fs.readFileSync(
       path.join(rootDir, 'scripts/prerender-routes.js'),
       'utf-8',
@@ -300,6 +301,8 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(indexHtml).toContain('of_asset_recovery_ts');
     expect(mainTsx).toContain('vite:preloadError');
     expect(mainTsx).toContain('ErrorBoundary');
+    expect(mainTsx).not.toContain('of-prerender-style');
+    expect(appTsx).toContain("getElementById('of-prerender-style')?.remove()");
     expect(prerenderScript).toContain('id="of-prerender-style"');
     expect(prerenderScript).toContain('.of-ssr');
     expect(prerenderScript).toContain('class="of-ssr-hero"');

@@ -17,7 +17,7 @@ export function RecentlyAddedCompanies() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-[#C9D0B6] pb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
+              <span className="editorial-tag text-[#435B41] normal-case tracking-normal font-semibold">
                 Recently Verified Companies
               </span>
             </div>
@@ -52,7 +52,7 @@ export function RecentlyAddedCompanies() {
               >
                 {/* Left: Index number + Company info */}
                 <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-                  <span className="font-mono text-xs font-bold text-[#777D72] w-6 shrink-0 mt-1 sm:mt-0">
+                  <span className="font-mono text-xs font-bold text-[#585E53] w-6 shrink-0 mt-1 sm:mt-0">
                     0{idx + 1}
                   </span>
                   <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />

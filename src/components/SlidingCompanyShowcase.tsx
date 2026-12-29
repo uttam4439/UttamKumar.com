@@ -102,11 +102,11 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 mb-4">
         <div className="flex items-start sm:items-center gap-2 min-w-0">
           <Building2 className="h-4 w-4 text-[#567254] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-          <h3 className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em] sm:tracking-[0.1em] text-[#344B38] leading-snug text-balance">
+          <h2 className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em] sm:tracking-[0.1em] text-[#344B38] leading-snug text-balance">
             <span className="inline-block">Underrated Market Giants</span>{' '}
-            <span className="text-[#777D72]" aria-hidden="true">•</span>{' '}
+            <span className="text-[#585E53]" aria-hidden="true">•</span>{' '}
             <span className="inline-block text-[#585E53]">Millions of Daily Users</span>
-          </h3>
+          </h2>
         </div>
 
         <Link
@@ -168,9 +168,9 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
                     <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" priority />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1.5">
-                        <h4 className="font-display text-xs font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
+                        <h3 className="font-display text-xs font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
                           {company.name}
-                        </h4>
+                        </h3>
                         <ArrowUpRight
                           className="h-3.5 w-3.5 shrink-0 text-[#777D72] opacity-80 transition-all group-hover:opacity-100 group-hover:text-[#344B38] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           aria-hidden="true"

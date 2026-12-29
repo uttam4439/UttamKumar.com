@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -20,7 +20,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 function RouteLoadingFallback() {
   return (
     <div
-      className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#585E53]"
+      className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#585E53]"
       aria-live="polite"
     >
       Loading directory view...
@@ -34,6 +34,11 @@ function DiscoverToCompaniesRedirect() {
 }
 
 export function App() {
+  useEffect(() => {
+    // Remove static pre-render stylesheet strictly after React commits #root DOM
+    document.getElementById('of-prerender-style')?.remove();
+  }, []);
+
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">

@@ -40,7 +40,7 @@ export function CareerGuardSection() {
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-md border border-[#C9D0B6] bg-[#E5E8CE]/65 p-5">
-            <div className="flex items-center justify-between text-[#567254]">
+            <div className="flex items-center justify-between text-[#435B41]">
               <span className="font-mono text-[10px] font-semibold">01. Recruitment Process</span>
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             </div>
@@ -53,7 +53,7 @@ export function CareerGuardSection() {
           </div>
 
           <div className="rounded-md border border-[#C9D0B6] bg-[#E5E8CE]/65 p-5">
-            <div className="flex items-center justify-between text-[#567254]">
+            <div className="flex items-center justify-between text-[#435B41]">
               <span className="font-mono text-[10px] font-semibold">02. Payment &amp; Data Safety</span>
               <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
             </div>
@@ -66,7 +66,7 @@ export function CareerGuardSection() {
           </div>
 
           <div className="rounded-md border border-[#C9D0B6] bg-[#E5E8CE]/65 p-5">
-            <div className="flex items-center justify-between text-[#567254]">
+            <div className="flex items-center justify-between text-[#435B41]">
               <span className="font-mono text-[10px] font-semibold">03. Source Verification</span>
               <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             </div>

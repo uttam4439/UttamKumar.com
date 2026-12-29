@@ -58,7 +58,7 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
               Discovery
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
@@ -107,7 +107,7 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
               Project &amp; Community
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
@@ -147,7 +147,7 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#777D72] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
               Curator
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
@@ -174,7 +174,7 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <span className="inline-block py-1 font-mono text-[10px] text-[#777D72]">
+                <span className="inline-block py-1 font-mono text-[10px] text-[#585E53]">
                   Curated by Uttam Kumar
                 </span>
               </li>

@@ -72,7 +72,7 @@ export function HowItWorks() {
               }`}
             >
               <div>
-                <span className="font-display text-4xl sm:text-7xl font-bold text-[#789575]/45 leading-none block">
+                <span className="font-display text-4xl sm:text-7xl font-bold text-[#6B8769] leading-none block">
                   {step.num}
                 </span>
 
@@ -99,7 +99,7 @@ export function HowItWorks() {
 
         {/* Autonomy & Direct Control */}
         <div className="mt-12 sm:mt-16 rounded-md border border-[#A9B99B] bg-[#E5E8CE] p-5 sm:p-8 text-center">
-          <span className="editorial-tag text-[#567254] block mb-2 normal-case tracking-normal">
+          <span className="editorial-tag text-[#435B41] block mb-2 normal-case tracking-normal">
             Autonomy &amp; Direct Control
           </span>
           <p className="font-display text-[clamp(1.0625rem,3.6vw,2.15rem)] font-bold uppercase tracking-tight leading-snug text-[#344B38] text-balance">
