@@ -77,7 +77,15 @@
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <script>
       // Restore clean URL after GitHub Pages 404.html SPA redirect
       (function (l) {
@@ -92,6 +100,44 @@
           window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
         }
       })(window.location);
+
+      // Recover automatically when cached HTML references deleted hashed assets after a deploy
+      (function () {
+        var RECOVERY_KEY = 'of_asset_recovery_ts';
+        function recoverStaleAssets(assetUrl) {
+          if (!assetUrl || assetUrl.indexOf('/assets/') === -1) return;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          try {
+            var now = Date.now();
+            var prev = Number(window.sessionStorage.getItem(RECOVERY_KEY) || '0');
+            if (now - prev < 15000) return;
+            window.sessionStorage.setItem(RECOVERY_KEY, String(now));
+          } catch (_) {}
+          try {
+            window
+              .fetch(window.location.href, { cache: 'reload' })
+              .catch(function () {})
+              .finally(function () {
+                window.location.reload();
+              });
+          } catch (_) {
+            window.location.reload();
+          }
+        }
+        window.addEventListener(
+          'error',
+          function (event) {
+            var target = event && event.target;
+            if (!target || !target.tagName) return;
+            if (target.tagName === 'SCRIPT' && target.src) {
+              recoverStaleAssets(target.src);
+            } else if (target.tagName === 'LINK' && target.rel === 'stylesheet' && target.href) {
+              recoverStaleAssets(target.href);
+            }
+          },
+          true,
+        );
+      })();
     </script>
   </head>
   <body>

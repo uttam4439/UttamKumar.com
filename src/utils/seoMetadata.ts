@@ -329,7 +329,7 @@ export function buildCompanySeoData<
 export function buildHomeSeoData(totalCompanies: number, totalCategories: number): PageSeoSpec {
   const title = `Opportunity Finder — Verified Company Career Portals | I Find, You Apply`;
   const description = fitMetaText(
-    `I find opportunities, you just apply. Explore ${totalCompanies}+ verified company career pages across ${totalCategories} career categories and apply directly on official websites with zero fees.`,
+    `I find opportunities, you just apply. Explore ${totalCompanies}+ verified company career pages across ${totalCategories} career categories and apply directly, zero fees.`,
     158,
   );
 

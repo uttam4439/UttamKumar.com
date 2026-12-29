@@ -285,4 +285,23 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(hubs.some((h) => h.slug === 'remote-opportunities')).toBe(false);
     expect(hubs.length).toBeLessThanOrEqual(5);
   });
+
+  it('prevents unstyled FOUC shells and recovers from stale hashed asset caches', () => {
+    const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
+    const mainTsx = fs.readFileSync(path.join(rootDir, 'src/main.tsx'), 'utf-8');
+    const prerenderScript = fs.readFileSync(
+      path.join(rootDir, 'scripts/prerender-routes.js'),
+      'utf-8',
+    );
+    const homeSeo = buildHomeSeoData(ALL_COMPANIES.length, getPublishedCategoryPages(ALL_COMPANIES).length);
+
+    expect(homeSeo.description.endsWith('with.')).toBe(false);
+    expect(indexHtml).toContain("media=\"print\"");
+    expect(indexHtml).toContain('of_asset_recovery_ts');
+    expect(mainTsx).toContain('vite:preloadError');
+    expect(mainTsx).toContain('ErrorBoundary');
+    expect(prerenderScript).toContain('id="of-prerender-style"');
+    expect(prerenderScript).toContain('.of-ssr');
+    expect(prerenderScript).toContain('class="of-ssr-hero"');
+  });
 });

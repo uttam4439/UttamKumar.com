@@ -229,11 +229,11 @@
     0 10px 18px -6px rgba(52, 75, 56, 0.16);
 }
 
-/* Subtle Hero Entrance Animations */
+/* Subtle Hero Entrance Animations — keep initial paint visible to prevent FOUC blank gaps */
 @keyframes heroMonumentFade {
   0% {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.92;
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -243,8 +243,8 @@
 
 @keyframes heroFadeUp {
   0% {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.92;
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -253,23 +253,23 @@
 }
 
 .hero-monument-reveal {
-  animation: heroMonumentFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: heroMonumentFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .hero-rupee-reveal {
-  animation: heroMonumentFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  animation: heroMonumentFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both;
 }
 
 .hero-subhead-reveal {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+  animation: heroFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
 }
 
 .hero-message-reveal {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+  animation: heroFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
 }
 
 .hero-cta-reveal {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+  animation: heroFadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }
 
 /* Editorial Warm-White Card Surface */
