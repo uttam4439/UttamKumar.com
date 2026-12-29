@@ -304,7 +304,7 @@ export function Companies() {
       }
       setSearchResult(data);
     },
-    [filters, searchResult],
+    [filters],
   );
 
   useEffect(() => {

@@ -12,6 +12,7 @@ interface NavItemConfig {
 
 const NAV_ITEMS: NavItemConfig[] = [
   { label: 'Home', to: '/' },
+  { label: 'Live Opportunities', to: '/live-opportunities' },
   { label: 'Companies', to: '/companies' },
   ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ label: 'Jobs', to: '/jobs' }] : []),
   { label: 'CareerGuard', to: '/career-guard', beta: FEATURE_FLAGS.CAREER_GUARD_BETA },
@@ -43,7 +44,7 @@ export function Navbar() {
           </Link>
 
           {/* Center Navigation Links */}
-          <nav className="hidden items-center gap-4 lg:gap-7 md:flex shrink-0" aria-label="Primary Navigation">
+          <nav className="hidden items-center gap-3 lg:gap-6 md:flex shrink-0" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.label}

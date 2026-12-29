@@ -317,28 +317,30 @@ class SupabaseStorage:
                 prefer="resolution=merge-duplicates",
             )
 
-        # Append verification audit log
-        self._request(
-            "POST",
-            "verification_logs",
-            json_body={
-                "opportunity_id": opp_id,
-                "career_source_id": opp.career_source_id,
-                "scraper_run_id": scraper_run_id,
-                "check_type": "full_recheck",
-                "checked_url": payload["official_application_url"],
-                "final_url": verdict.final_url,
-                "http_status": verdict.http_status,
-                "redirect_chain": verdict.redirect_chain,
-                "ownership_verified": verdict.ownership_verified,
-                "listing_present": verdict.listing_present,
-                "expired": verdict.expired,
-                "previous_status": existing.get("verification_status") if existing else None,
-                "new_status": verdict.status,
-                "reason": verdict.reason,
-                "evidence": verdict.evidence,
-            },
-        )
+        # Append verification audit log only on creation, status change, or non-VERIFIED outcomes
+        prev_status = existing.get("verification_status") if existing else None
+        if not existing or prev_status != verdict.status or verdict.status != "VERIFIED":
+            self._request(
+                "POST",
+                "verification_logs",
+                json_body={
+                    "opportunity_id": opp_id,
+                    "career_source_id": opp.career_source_id,
+                    "scraper_run_id": scraper_run_id,
+                    "check_type": "full_recheck",
+                    "checked_url": payload["official_application_url"],
+                    "final_url": verdict.final_url,
+                    "http_status": verdict.http_status,
+                    "redirect_chain": verdict.redirect_chain,
+                    "ownership_verified": verdict.ownership_verified,
+                    "listing_present": verdict.listing_present,
+                    "expired": verdict.expired,
+                    "previous_status": prev_status,
+                    "new_status": verdict.status,
+                    "reason": verdict.reason,
+                    "evidence": verdict.evidence,
+                },
+            )
         return action
 
     def fetch_opportunities_due_for_recheck(self, limit: int = 50) -> list[dict[str, Any]]:
@@ -397,27 +399,28 @@ class SupabaseStorage:
                     "new_status": verdict.status,
                 },
             )
-        self._request(
-            "POST",
-            "verification_logs",
-            json_body={
-                "opportunity_id": row["id"],
-                "career_source_id": row.get("career_source_id"),
-                "scraper_run_id": scraper_run_id,
-                "check_type": "full_recheck",
-                "checked_url": row["official_application_url"],
-                "final_url": verdict.final_url,
-                "http_status": verdict.http_status,
-                "redirect_chain": verdict.redirect_chain,
-                "ownership_verified": verdict.ownership_verified,
-                "listing_present": verdict.listing_present,
-                "expired": verdict.expired,
-                "previous_status": row.get("verification_status"),
-                "new_status": verdict.status,
-                "reason": verdict.reason,
-                "evidence": verdict.evidence,
-            },
-        )
+        if row.get("verification_status") != verdict.status or verdict.status != "VERIFIED":
+            self._request(
+                "POST",
+                "verification_logs",
+                json_body={
+                    "opportunity_id": row["id"],
+                    "career_source_id": row.get("career_source_id"),
+                    "scraper_run_id": scraper_run_id,
+                    "check_type": "full_recheck",
+                    "checked_url": row["official_application_url"],
+                    "final_url": verdict.final_url,
+                    "http_status": verdict.http_status,
+                    "redirect_chain": verdict.redirect_chain,
+                    "ownership_verified": verdict.ownership_verified,
+                    "listing_present": verdict.listing_present,
+                    "expired": verdict.expired,
+                    "previous_status": row.get("verification_status"),
+                    "new_status": verdict.status,
+                    "reason": verdict.reason,
+                    "evidence": verdict.evidence,
+                },
+            )
 
 
 def load_companies_from_json(json_path: str, limit: int = 50) -> list[dict[str, Any]]:

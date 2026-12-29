@@ -59,24 +59,6 @@ function getAllowedPublicKeys(): Set<string> {
   return keys;
 }
 
-function getAdminClient() {
-  const url = Deno.env.get('SUPABASE_URL')?.trim();
-  let secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim();
-  if (!secret) {
-    const secretRaw = Deno.env.get('SUPABASE_SECRET_KEYS');
-    if (secretRaw) {
-      try {
-        const parsed = JSON.parse(secretRaw) as Record<string, string>;
-        secret = parsed.default || Object.values(parsed)[0];
-      } catch {
-        // ignore
-      }
-    }
-  }
-  if (!url || !secret) return null;
-  return createClient(url, secret, { auth: { persistSession: false } });
-}
-
 async function sha256Hex(input: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
   return Array.from(new Uint8Array(digest))
@@ -85,7 +67,6 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 async function enforceRateLimit(
-  adminClient: ReturnType<typeof createClient> | null,
   req: Request,
 ): Promise<{ allowed: boolean; retryAfterSec?: number }> {
   const rawIp =
@@ -97,44 +78,9 @@ async function enforceRateLimit(
   const bucketKey = `ai-search:${ipHash}`;
   const now = Date.now();
 
-  if (adminClient) {
-    try {
-      const { data: existing } = await adminClient
-        .from('career_guard_rate_limits')
-        .select('window_start, request_count')
-        .eq('key', bucketKey)
-        .maybeSingle();
-
-      if (!existing) {
-        await adminClient.from('career_guard_rate_limits').upsert({
-          key: bucketKey,
-          window_start: new Date(now).toISOString(),
-          request_count: 1,
-        });
-        return { allowed: true };
-      }
-
-      const windowStartMs = new Date(existing.window_start).getTime();
-      if (now - windowStartMs >= RATE_LIMIT_WINDOW_MS) {
-        await adminClient
-          .from('career_guard_rate_limits')
-          .update({ window_start: new Date(now).toISOString(), request_count: 1 })
-          .eq('key', bucketKey);
-        return { allowed: true };
-      }
-
-      if (existing.request_count >= RATE_LIMIT_MAX_REQUESTS) {
-        const retryAfterSec = Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - windowStartMs)) / 1000));
-        return { allowed: false, retryAfterSec };
-      }
-
-      await adminClient
-        .from('career_guard_rate_limits')
-        .update({ request_count: existing.request_count + 1 })
-        .eq('key', bucketKey);
-      return { allowed: true };
-    } catch {
-      // fall through to in-memory limiter
+  if (memoryRateMap.size > 500) {
+    for (const [k, v] of memoryRateMap.entries()) {
+      if (now - v.windowStart >= RATE_LIMIT_WINDOW_MS) memoryRateMap.delete(k);
     }
   }
 
@@ -588,8 +534,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Unauthorized client key' }, 401);
   }
 
-  const adminClient = getAdminClient();
-  const rateCheck = await enforceRateLimit(adminClient, req);
+  const rateCheck = await enforceRateLimit(req);
   if (!rateCheck.allowed) {
     return jsonResponse(
       {
@@ -745,20 +690,6 @@ Deno.serve(async (req: Request) => {
 
   if (rpcError) {
     console.error('hybrid_search_companies RPC error:', rpcError);
-    if (adminClient) {
-      await adminClient.from('ai_search_logs').insert({
-        query_hash: (await sha256Hex(intent.normalizedQuery)).slice(0, 32),
-        query_length: intent.normalizedQuery.length,
-        parsed_intent: intent.inferredIntent,
-        unverified_requests: intent.unverifiedRequests,
-        result_count: 0,
-        embedding_generated: embeddingGenerated,
-        embedding_latency_ms: embeddingLatencyMs,
-        rpc_latency_ms: rpcLatencyMs,
-        total_latency_ms: Date.now() - startedAt,
-        status: 'failed',
-      });
-    }
     return jsonResponse({ error: `Search execution failed: ${rpcError.message}` }, 500);
   }
 
@@ -837,29 +768,6 @@ Deno.serve(async (req: Request) => {
   });
 
   const totalLatencyMs = Date.now() - startedAt;
-
-  if (adminClient) {
-    try {
-      await adminClient.from('ai_search_logs').insert({
-        query_hash: (await sha256Hex(intent.normalizedQuery)).slice(0, 32),
-        query_length: intent.normalizedQuery.length,
-        parsed_intent: {
-          explicitFilters: intent.explicitFilters,
-          inferredIntent: intent.inferredIntent,
-          appliedTechnologies,
-        },
-        unverified_requests: intent.unverifiedRequests,
-        result_count: formattedResults.length,
-        embedding_generated: embeddingGenerated,
-        embedding_latency_ms: embeddingLatencyMs,
-        rpc_latency_ms: rpcLatencyMs,
-        total_latency_ms: totalLatencyMs,
-        status: 'completed',
-      });
-    } catch {
-      // telemetry failure must never fail user search
-    }
-  }
 
   return jsonResponse({
     query: intent.normalizedQuery,

@@ -11,6 +11,8 @@ const Categories = lazy(() => import('./pages/Categories').then((m) => ({ defaul
 const CategoryLanding = lazy(() => import('./pages/CategoryLanding'));
 const Jobs = lazy(() => import('./pages/Jobs').then((m) => ({ default: m.Jobs })));
 const JobDetails = lazy(() => import('./pages/JobDetails').then((m) => ({ default: m.JobDetails })));
+const LiveOpportunities = lazy(() => import('./pages/LiveOpportunities'));
+const LiveOpportunityDetailPage = lazy(() => import('./pages/LiveOpportunityDetailPage'));
 const OpportunityDetails = lazy(() => import('./pages/OpportunityDetails'));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
@@ -33,6 +35,14 @@ function DiscoverToCompaniesRedirect() {
   return <Navigate to={`/companies${search}`} replace />;
 }
 
+function ScrollToTopOnPathnameChange() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
+
 export function AppShell() {
   useEffect(() => {
     // Remove static pre-render stylesheet strictly after React commits #root DOM
@@ -41,6 +51,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">
+      <ScrollToTopOnPathnameChange />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#344B38] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#F7F7EF] shadow-lg"
@@ -54,6 +65,8 @@ export function AppShell() {
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/live-opportunities" element={<LiveOpportunities />} />
+            <Route path="/live-opportunities/:slug" element={<LiveOpportunityDetailPage />} />
             {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
               <>
                 <Route path="/jobs" element={<Jobs />} />

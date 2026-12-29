@@ -54,10 +54,7 @@ async function sha256Hex(input: string): Promise<string> {
     .join('');
 }
 
-async function checkRateLimit(
-  supabaseAdmin: ReturnType<typeof createClient> | null,
-  req: Request,
-): Promise<{ allowed: boolean; retryAfterSec?: number }> {
+async function checkRateLimit(req: Request): Promise<{ allowed: boolean; retryAfterSec?: number }> {
   const ip =
     req.headers.get('cf-connecting-ip') ||
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -65,44 +62,9 @@ async function checkRateLimit(
   const bucketKey = `ai_opp_search:${await sha256Hex(ip)}`.slice(0, 48);
   const now = Date.now();
 
-  if (supabaseAdmin) {
-    try {
-      const { data: existing } = await supabaseAdmin
-        .from('career_guard_rate_limits')
-        .select('window_started_at, request_count')
-        .eq('bucket_key', bucketKey)
-        .maybeSingle();
-
-      if (existing) {
-        const winStart = new Date(existing.window_started_at).getTime();
-        if (now - winStart < RATE_LIMIT_WINDOW_MS) {
-          if (existing.request_count >= RATE_LIMIT_MAX_PER_MIN) {
-            return {
-              allowed: false,
-              retryAfterSec: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - winStart)) / 1000)),
-            };
-          }
-          await supabaseAdmin
-            .from('career_guard_rate_limits')
-            .update({ request_count: existing.request_count + 1 })
-            .eq('bucket_key', bucketKey);
-          return { allowed: true };
-        }
-      }
-
-      await supabaseAdmin
-        .from('career_guard_rate_limits')
-        .upsert(
-          {
-            bucket_key: bucketKey,
-            window_started_at: new Date(now).toISOString(),
-            request_count: 1,
-          },
-          { onConflict: 'bucket_key' },
-        );
-      return { allowed: true };
-    } catch {
-      // Fallback safely to edge memory limiter
+  if (memoryRateMap.size > 500) {
+    for (const [k, v] of memoryRateMap.entries()) {
+      if (now - v.windowStart >= RATE_LIMIT_WINDOW_MS) memoryRateMap.delete(k);
     }
   }
 
@@ -933,6 +895,24 @@ function mapCompanyDto(c: Record<string, unknown>) {
   };
 }
 
+function getAllowedPublicKeys(): Set<string> {
+  const keys = new Set<string>();
+  const legacyAnon = Deno.env.get('SUPABASE_ANON_KEY')?.trim();
+  if (legacyAnon) keys.add(legacyAnon);
+  const pubRaw = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
+  if (pubRaw) {
+    try {
+      const parsed = JSON.parse(pubRaw) as Record<string, string>;
+      for (const val of Object.values(parsed)) {
+        if (typeof val === 'string' && val.trim()) keys.add(val.trim());
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return keys;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -941,23 +921,26 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
 
-  const startedAt = performance.now();
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+  const allowedKeys = getAllowedPublicKeys();
+  const providedKey = req.headers.get('apikey')?.trim() || '';
+  const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() || '';
+  if (allowedKeys.size > 0 && !allowedKeys.has(providedKey) && !allowedKeys.has(bearer)) {
+    return jsonResponse({ error: 'Unauthorized: valid project apikey header required.' }, 401);
+  }
 
-  if (!supabaseUrl || (!serviceRoleKey && !anonKey)) {
+  const startedAt = performance.now();
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')?.trim() ?? '';
+  const publicKey = providedKey || bearer || Deno.env.get('SUPABASE_ANON_KEY')?.trim() || '';
+
+  if (!supabaseUrl || !publicKey) {
     return jsonResponse({ error: 'Supabase configuration is unavailable' }, 500);
   }
 
-  const supabasePublic = createClient(supabaseUrl, anonKey || serviceRoleKey, {
+  const supabasePublic = createClient(supabaseUrl, publicKey, {
     auth: { persistSession: false },
   });
-  const supabaseAdmin = serviceRoleKey
-    ? createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
-    : null;
 
-  const rateCheck = await checkRateLimit(supabaseAdmin, req);
+  const rateCheck = await checkRateLimit(req);
   if (!rateCheck.allowed) {
     return jsonResponse(
       { error: `Rate limit reached. Please retry in ${rateCheck.retryAfterSec ?? 30}s.` },
@@ -1234,24 +1217,6 @@ Deno.serve(async (req: Request) => {
   const totalMatchingOpportunities = finalResults.reduce((acc, r) => acc + r.matchingOpportunities.length, 0);
   const totalLatencyMs = Math.round(performance.now() - startedAt);
   const searchMode = vector ? 'unified_hybrid' : 'unified_fts';
-
-  if (supabaseAdmin && rawQuery) {
-    try {
-      await supabaseAdmin.from('search_queries').insert({
-        query_hash: (await sha256Hex(rawQuery.toLowerCase())).slice(0, 32),
-        normalized_query: intent.normalizedQuery.slice(0, 180),
-        parsed_intent: intent.inferredIntent,
-        mandatory_constraints: intent.mandatoryConstraints,
-        preferred_constraints: intent.preferredConstraints,
-        matched_opportunities_count: totalMatchingOpportunities,
-        matched_companies_count: finalResults.length,
-        search_mode: 'hybrid_opportunities',
-        latency_ms: totalLatencyMs,
-      });
-    } catch {
-      // Never fail user search on telemetry insert
-    }
-  }
 
   return jsonResponse({
     query: rawQuery,

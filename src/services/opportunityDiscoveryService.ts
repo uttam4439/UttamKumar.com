@@ -360,6 +360,45 @@ export async function executeUnifiedDirectorySearch(
       return { data: offline, error: null, statusCode: 200 };
     }
 
+    // Category A + B: Browser-first processing over a single cached, projection-scoped PostgREST
+    // snapshot of active verified opportunities (0 telemetry writes, 0 Edge Function cold starts)
+    let postgrestSucceeded = false;
+    try {
+      const selectCols =
+        'id,company_id,company_name,career_source_id,ats_job_id,title,job_category,domain,specialization,required_skills,preferred_skills,experience_level,min_experience_years,max_experience_years,experience_raw,opportunity_type,employment_type,location_raw,country,state,city,work_mode,salary_min,salary_max,stipend_amount,currency,compensation_raw,application_deadline,posting_date,original_source_url,official_application_url,source_type,verification_status,is_active,last_discovered_at,last_verified_at';
+      const { data: rows, error: pgError } = await postgrestFetch<Record<string, unknown>[]>(
+        `/opportunities?select=${selectCols}&verification_status=eq.VERIFIED&is_active=eq.true&order=last_verified_at.desc&limit=250`,
+      );
+
+      if (!pgError && Array.isArray(rows)) {
+        postgrestSucceeded = true;
+        const verifiedOpps = rows
+          .map(mapDbRowToVerifiedOpportunity)
+          .filter((item): item is VerifiedOpportunityRecord => Boolean(item));
+        const localUnified = toUnifiedSearchResult(
+          buildUnifiedCompanySearchResults(
+            ALL_COMPANIES,
+            verifiedOpps,
+            intent,
+            params.weights,
+            limit,
+          ),
+          cleanQuery,
+          'unified_fts',
+          startedAt,
+        );
+
+        const isMultiWordDescriptive = cleanQuery.split(/\s+/).filter(Boolean).length >= 2;
+        if (localUnified.results.length > 0 || !isMultiWordDescriptive || intent.isLikelyCompanyName) {
+          setCachedQuery(cacheKey, localUnified);
+          return { data: localUnified, error: null, statusCode: 200 };
+        }
+      }
+    } catch {
+      // Fall through cleanly to Edge Function or local directory fallback
+    }
+
+    // Escalate to Edge Function only when semantic/pgvector expansion is genuinely needed
     const { data, statusCode, error } = await invokeEdgeFunction<
       UnifiedCompanySearchResult & { error?: string }
     >('ai-opportunity-search', {
@@ -375,41 +414,10 @@ export async function executeUnifiedDirectorySearch(
       return { data: sanitized, error: null, statusCode };
     }
 
-    // Fallback 1: PostgREST verified active opportunities grouped through the shared matching engine
-    try {
-      const selectCols =
-        'id,company_id,company_name,career_source_id,ats_job_id,title,description,job_category,domain,specialization,required_skills,preferred_skills,experience_level,min_experience_years,max_experience_years,experience_raw,opportunity_type,employment_type,location_raw,country,state,city,work_mode,salary_min,salary_max,stipend_amount,currency,compensation_raw,application_deadline,posting_date,original_source_url,official_application_url,source_type,verification_status,is_active,last_discovered_at,last_verified_at';
-      const { data: rows, error: pgError } = await postgrestFetch<Record<string, unknown>[]>(
-        `/opportunities?select=${selectCols}&verification_status=eq.VERIFIED&is_active=eq.true&order=last_verified_at.desc&limit=150`,
-      );
-
-      if (!pgError && Array.isArray(rows)) {
-        const verifiedOpps = rows
-          .map(mapDbRowToVerifiedOpportunity)
-          .filter((item): item is VerifiedOpportunityRecord => Boolean(item));
-        const fallbackUnified = toUnifiedSearchResult(
-          buildUnifiedCompanySearchResults(
-            ALL_COMPANIES,
-            verifiedOpps,
-            intent,
-            params.weights,
-            limit,
-          ),
-          cleanQuery,
-          'unified_fts',
-          startedAt,
-        );
-        setCachedQuery(cacheKey, fallbackUnified);
-        return { data: fallbackUnified, error: null, statusCode: 200 };
-      }
-    } catch {
-      // Fall through safely to local directory matching (0 fabricated vacancies)
-    }
-
     const offline = toUnifiedSearchResult(
       buildUnifiedCompanySearchResults(ALL_COMPANIES, [], intent, params.weights, limit),
       cleanQuery,
-      'offline_directory',
+      postgrestSucceeded ? 'unified_fts' : 'offline_directory',
       startedAt,
     );
     setCachedQuery(cacheKey, offline);
@@ -451,24 +459,8 @@ export async function fetchCompanyVerifiedOpportunities(companyId: string): Prom
     return { opportunities: [], error: null };
   }
 
-  const { data, error } = await invokeEdgeFunction<{
-    opportunities?: Array<Record<string, unknown>>;
-    error?: string;
-  }>('ai-opportunity-search', {
-    action: 'company_opportunities',
-    companyId: cleanId,
-  });
-
-  if (!error && data && Array.isArray(data.opportunities)) {
-    const valid = data.opportunities
-      .map(mapDbRowToVerifiedOpportunity)
-      .filter((item): item is VerifiedOpportunityRecord => Boolean(item));
-    setCachedQuery(cacheKey, valid);
-    return { opportunities: valid, error: null };
-  }
-
   const selectCols =
-    'id,company_id,company_name,career_source_id,ats_job_id,title,description,job_category,domain,specialization,required_skills,preferred_skills,experience_level,min_experience_years,max_experience_years,experience_raw,opportunity_type,employment_type,location_raw,country,state,city,work_mode,salary_min,salary_max,stipend_amount,currency,compensation_raw,application_deadline,posting_date,original_source_url,official_application_url,source_type,verification_status,is_active,last_discovered_at,last_verified_at';
+    'id,company_id,company_name,career_source_id,ats_job_id,title,job_category,domain,specialization,required_skills,preferred_skills,experience_level,min_experience_years,max_experience_years,experience_raw,opportunity_type,employment_type,location_raw,country,state,city,work_mode,salary_min,salary_max,stipend_amount,currency,compensation_raw,application_deadline,posting_date,original_source_url,official_application_url,source_type,verification_status,is_active,last_discovered_at,last_verified_at';
   const { data: pgRows, error: pgError } = await postgrestFetch<Record<string, unknown>[]>(
     `/opportunities?select=${selectCols}&company_id=eq.${encodeURIComponent(cleanId)}&verification_status=eq.VERIFIED&is_active=eq.true&order=last_verified_at.desc&limit=30`,
   );

@@ -3,6 +3,7 @@ import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
 import { TrustTransparency } from '../components/TrustTransparency';
 import { PopularCompanies } from '../components/PopularCompanies';
+import { LiveOpportunitiesShowcase } from '../components/LiveOpportunitiesShowcase';
 import { PopularCategoriesSection } from '../components/PopularCategoriesSection';
 import { RecentlyAddedCompanies } from '../components/RecentlyAddedCompanies';
 import { CareerGuardSection } from '../components/CareerGuardSection';
@@ -53,6 +54,9 @@ export function Home() {
 
       {/* 4. Featured Companies: "COMPANIES WORTH EXPLORING." (Charcoal Canvas) */}
       <PopularCompanies />
+
+      {/* 5. Live Opportunities Feed Preview */}
+      <LiveOpportunitiesShowcase />
 
       <PopularCategoriesSection />
 

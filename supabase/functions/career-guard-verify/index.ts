@@ -15,11 +15,9 @@ import {
   analyzePathRoleShape,
   CHAT_REDIRECT_HOSTS,
   checkFreeThreatIntelligence,
-  checkPersistentRateLimit,
   detectAtsFromUrl,
   detectServerLookalikeOrSpoof,
   extractJobIdFromUrl,
-  generateCapabilityToken,
   getAdminClient,
   getAllowedPublicKeys,
   inspectUrlWithRedirects,
@@ -30,6 +28,8 @@ import {
   normalizeCanonicalUrl,
   normalizeCompanyToken,
   parseDomainWithPsl,
+  RATE_LIMIT_MAX_REQUESTS,
+  RATE_LIMIT_WINDOW_MS,
   resolveDnsProfile,
   RESTRICTED_ACCESS_MESSAGE,
   sha256Hex,
@@ -59,28 +59,32 @@ const NO_CACHE_HEADERS = {
   Expires: '0',
 };
 
+const statelessDedupCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+const memoryVerifyRateMap = new Map<string, { windowStart: number; count: number }>();
+
+async function checkMemoryVerifyRateLimit(clientIp: string): Promise<boolean> {
+  const bucketKey = (await sha256Hex(`verify:${clientIp}`)).slice(0, 32);
+  const now = Date.now();
+  if (memoryVerifyRateMap.size > 500) {
+    for (const [k, v] of memoryVerifyRateMap.entries()) {
+      if (now - v.windowStart >= RATE_LIMIT_WINDOW_MS) memoryVerifyRateMap.delete(k);
+    }
+  }
+  const existing = memoryVerifyRateMap.get(bucketKey);
+  if (!existing || now - existing.windowStart >= RATE_LIMIT_WINDOW_MS) {
+    memoryVerifyRateMap.set(bucketKey, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) return false;
+  existing.count += 1;
+  return true;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS, 'Content-Type': 'application/json' },
   });
-}
-
-function normalizeStoredVerdict(raw?: string | null): EvidenceVerdict {
-  switch (raw) {
-    case 'VERIFIED LEGITIMATE':
-    case 'LEGITIMATE OPPORTUNITY':
-    case 'Lower Risk – Verified Source':
-      return 'VERIFIED LEGITIMATE';
-    case 'LIKELY LEGITIMATE':
-      return 'LIKELY LEGITIMATE';
-    case 'SUSPICIOUS / POTENTIALLY UNSAFE':
-    case 'HIGH RISK':
-    case 'High Risk – Suspicious Activity':
-      return 'SUSPICIOUS / POTENTIALLY UNSAFE';
-    default:
-      return 'NEEDS MANUAL VERIFICATION';
-  }
 }
 
 Deno.serve(async (req) => {
@@ -108,7 +112,7 @@ Deno.serve(async (req) => {
   }
 
   const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous';
-  if (!(await checkPersistentRateLimit(admin, forwardedFor))) {
+  if (!(await checkMemoryVerifyRateLimit(forwardedFor))) {
     return jsonResponse({ error: 'Rate limit exceeded. Please wait before scanning again.' }, 429);
   }
 
@@ -154,130 +158,50 @@ Deno.serve(async (req) => {
     })
   );
 
-  // Server-side 30s request deduplication
-  const dedupSince = new Date(Date.now() - 30_000).toISOString();
-  const { data: recentDup } = await admin
-    .from('career_guard_assessments')
-    .select('id, created_at, normalized_domain, risk_level, assessment_status')
-    .eq('request_hash', requestHash)
-    .neq('assessment_status', 'pending')
-    .gte('created_at', dedupSince)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (recentDup?.id) {
-    const { data: recentScan } = await admin
-      .from('career_guard_scan_results')
-      .select('*')
-      .eq('assessment_id', recentDup.id)
-      .order('scanned_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (recentScan) {
-      const domCheck = (recentScan.domain_check || {}) as Record<string, unknown>;
-      const redirCheck = (recentScan.redirect_check || {}) as Record<string, unknown>;
-      const evSummary = (recentScan.evidence_summary || {}) as Record<string, unknown>;
-      const scanStatus = (recentScan.scan_status || 'completed') as 'completed' | 'failed' | 'inconclusive';
-      const verdict = normalizeStoredVerdict(recentDup.risk_level);
-      const accessibilityStatus = (recentScan.accessibility_status || redirCheck.accessibilityStatus || 'accessible') as AccessibilityStatus;
-      const riskLabel: RiskLevelLabel =
-        verdict === 'VERIFIED LEGITIMATE' || verdict === 'LIKELY LEGITIMATE'
-          ? 'Low'
-          : verdict === 'SUSPICIOUS / POTENTIALLY UNSAFE'
-          ? 'High'
-          : accessibilityStatus === 'timeout' || accessibilityStatus === 'network_error'
-          ? 'Inconclusive'
-          : 'Medium';
-
-      return jsonResponse({
-        assessmentId: recentDup.id,
-        accessToken: null,
-        scanId: recentScan.id,
-        deduplicated: true,
-        assessmentStatus: recentDup.assessment_status,
-        scanStatus,
-        serverClassification: verdict,
-        serverRiskLevel: riskLabel,
-        verificationConfidence: recentScan.verification_confidence || 'Moderate',
-        accessibilityStatus,
-        accessibilityRestricted: isAccessRestrictedStatus(accessibilityStatus),
-        accessibilityNote: isAccessRestrictedStatus(accessibilityStatus) ? RESTRICTED_ACCESS_MESSAGE : undefined,
-        cachedDomainHit: true,
-        createdAt: recentDup.created_at,
-        scannedAt: recentScan.scanned_at,
-        serverVerified: true,
-        submittedUrl: canonicalSubmittedUrl,
-        normalizedHostname: urlCheck.parsed.hostname.toLowerCase(),
-        publicSuffix: submittedPsl.publicSuffix,
-        finalUrl: (redirCheck.finalUrl as string) || canonicalSubmittedUrl,
-        finalHostname: (redirCheck.finalHostname as string) || urlCheck.parsed.hostname.toLowerCase(),
-        registrableDomain: recentDup.normalized_domain || submittedRegDomain,
-        httpsAvailable: Boolean(redirCheck.httpsAvailable),
-        dnsResult: domCheck.dns,
-        rdapInfo: recentScan.rdap_info,
-        redirectResult: redirCheck,
-        companyVerification: recentScan.company_verification,
-        jobPostingInspection: recentScan.job_posting_inspection,
-        applicationDestination: recentScan.application_destination,
-        reputationResult: recentScan.reputation_check,
-        directoryMatch: recentScan.official_domain_match,
-        evidenceBreakdown: recentScan.evidence_breakdown,
-        evidenceReasons: Array.isArray(evSummary.reasons) ? evSummary.reasons : [],
-        evidenceSources: Array.isArray(recentScan.evidence_sources) ? recentScan.evidence_sources : [],
-        diagnostics: { requestId, durationMs: Date.now() - startedAt, deduplicated: true },
-      });
+  // Stateless isolate 30s request deduplication (zero Postgres assessment writes)
+  if (statelessDedupCache.size > 200) {
+    const now = Date.now();
+    for (const [k, v] of statelessDedupCache.entries()) {
+      if (now >= v.expiresAt) statelessDedupCache.delete(k);
     }
   }
-
-  const accessToken = generateCapabilityToken();
-  const accessTokenHash = await sha256Hex(accessToken);
-
-  const { data: insertedAssessment, error: insertAssessmentErr } = await admin
-    .from('career_guard_assessments')
-    .insert({
-      access_token_hash: accessTokenHash,
-      request_hash: requestHash,
-      opportunity_type: opportunityType,
-      company_name: companyName || null,
-      job_title: jobTitleInput || null,
-      source: source || null,
-      questionnaire_answers: sanitizedAnswers,
-      submitted_url: canonicalSubmittedUrl,
-      normalized_domain: submittedRegDomain,
-      risk_level: 'NEEDS MANUAL VERIFICATION',
-      assessment_status: 'pending',
-    })
-    .select('id, created_at')
-    .single();
-
-  if (insertAssessmentErr || !insertedAssessment?.id) {
-    return jsonResponse(
-      { error: `Failed to create assessment record: ${insertAssessmentErr?.message || 'Unknown error'}` },
-      500
-    );
+  const recentHit = statelessDedupCache.get(requestHash);
+  if (recentHit && Date.now() < recentHit.expiresAt) {
+    return jsonResponse({
+      ...recentHit.payload,
+      deduplicated: true,
+      diagnostics: { requestId, durationMs: Date.now() - startedAt, deduplicated: true },
+    });
   }
 
-  const assessmentId = insertedAssessment.id as string;
-  const { data: insertedScan, error: insertScanErr } = await admin
-    .from('career_guard_scan_results')
-    .insert({ assessment_id: assessmentId, scan_status: 'pending' })
-    .select('id')
-    .single();
-  const scanId = insertedScan?.id as string | undefined;
+  const assessmentId = crypto.randomUUID();
+  const createdAtIso = new Date().toISOString();
 
   const { data: cachedDomain } = await admin
     .from('career_guard_domain_cache')
     .select('*')
     .eq('registrable_domain', submittedRegDomain)
-    .gt('expires_at', new Date().toISOString())
+    .gt('expires_at', createdAtIso)
     .maybeSingle();
+
+  const hasFreshCleanDomainRep =
+    Boolean(cachedDomain) &&
+    cachedDomain.reputation_status === 'passed' &&
+    Array.isArray(cachedDomain.reputation_threats) &&
+    cachedDomain.reputation_threats.length === 0;
 
   // Execute Layer C/D (Redirects+HTML+DNS), Layer E (Reputation & RDAP), and Layer B (Directory) concurrently
   const [inspectSettled, repSettled, rdapSettled, companiesSettled] = await Promise.allSettled([
     inspectUrlWithRedirects(urlCheck.parsed.toString()),
-    checkFreeThreatIntelligence(admin, [canonicalSubmittedUrl], [urlCheck.parsed.hostname.toLowerCase(), submittedRegDomain]),
+    hasFreshCleanDomainRep
+      ? Promise.resolve({
+          status: 'passed' as const,
+          provider: 'cached_domain_intelligence',
+          threats: [] as string[],
+          note: `Reused recent domain reputation cache for ${submittedRegDomain} (zero external lookups).`,
+          sources: [] as EvidenceSourceItem[],
+        })
+      : checkFreeThreatIntelligence(admin, [canonicalSubmittedUrl], [urlCheck.parsed.hostname.toLowerCase(), submittedRegDomain]),
     lookupRdapInfo(submittedRegDomain, submittedPsl.isIpLiteral),
     admin.from('companies').select('id, name, careers_url, last_verified_at').limit(1000),
   ]);
@@ -663,7 +587,12 @@ Deno.serve(async (req) => {
       : 'Application destination could not be fully verified.',
   };
 
-  if (dnsCheck.resolved && !redirectResult.shortenerDetected && !redirectResult.thirdPartyFormDetected) {
+  if (
+    dnsCheck.resolved &&
+    !redirectResult.shortenerDetected &&
+    !redirectResult.thirdPartyFormDetected &&
+    (!cachedDomain || finalRegDomain !== submittedRegDomain)
+  ) {
     await admin.from('career_guard_domain_cache').upsert({
       registrable_domain: finalRegDomain,
       dns_verified: dnsCheck.safe && dnsCheck.resolved,
@@ -1159,63 +1088,6 @@ Deno.serve(async (req) => {
     .map((i) => i.detail);
 
   const scannedAt = new Date().toISOString();
-  await admin.from('career_guard_assessments').update({
-    normalized_domain: finalRegDomain,
-    risk_level: serverClassification,
-    assessment_status: scanStatus,
-  }).eq('id', assessmentId);
-
-  if (scanId && !insertScanErr) {
-    await admin.from('career_guard_scan_results').update({
-      scan_status: scanStatus,
-      accessibility_status: accessibilityStatus,
-      rdap_info: rdapInfo,
-      verification_confidence: confidence,
-      evidence_breakdown: evidenceBreakdown,
-      domain_check: {
-        submittedHostname: urlCheck.parsed.hostname.toLowerCase(),
-        publicSuffix: finalPsl.publicSuffix,
-        finalHostname: finalHost,
-        registrableDomain: finalRegDomain,
-        httpsAvailable: redirectResult.httpsAvailable,
-        tlsValid: redirectResult.tlsValid,
-        officialUrlProvided: Boolean(officialUrl),
-        dns: dnsResult,
-      },
-      reputation_check: {
-        status: reputationResult.status,
-        provider: reputationResult.provider,
-        threats: reputationResult.threats,
-        note: reputationResult.note,
-      },
-      redirect_check: {
-        status: redirectResult.status,
-        accessibilityStatus,
-        httpsAvailable: redirectResult.httpsAvailable,
-        tlsValid: redirectResult.tlsValid,
-        finalUrl: redirectResult.finalUrl,
-        finalHostname: finalHost,
-        httpStatus: redirectResult.httpStatus,
-        wafProtected: redirectResult.wafProtected,
-        captchaDetected: redirectResult.captchaDetected,
-        redirectChain: redirectResult.redirectChain,
-        shortenerDetected: redirectResult.shortenerDetected,
-        thirdPartyFormDetected: redirectResult.thirdPartyFormDetected,
-        chatRedirectDetected: redirectResult.chatRedirectDetected,
-        pageTitle: pageSignals?.pageTitle,
-        note: redirectResult.note,
-      },
-      official_domain_match: directoryMatch,
-      company_verification: companyVerification,
-      job_posting_inspection: jobPostingInspection,
-      application_destination: applicationDestination,
-      evidence_summary: { classification: serverClassification, riskLevel: serverRiskLevel, confidence, reasons: evidenceReasons },
-      evidence_sources: evidenceSources,
-      error_message: errorMessage,
-      scanned_at: scannedAt,
-    }).eq('id', scanId);
-  }
-
   const durationMs = Date.now() - startedAt;
   console.info(
     JSON.stringify({
@@ -1234,15 +1106,17 @@ Deno.serve(async (req) => {
       classification: serverClassification,
       confidence,
       scanStatus,
+      stateless: true,
       durationMs,
     })
   );
 
-  return jsonResponse({
+  const responsePayload = {
     assessmentId,
-    accessToken,
-    scanId: scanId ?? null,
+    accessToken: null,
+    scanId: null,
     deduplicated: false,
+    persistedToDatabase: false,
     assessmentStatus: scanStatus,
     scanStatus,
     serverClassification,
@@ -1252,7 +1126,7 @@ Deno.serve(async (req) => {
     accessibilityRestricted,
     accessibilityNote: accessibilityRestricted ? RESTRICTED_ACCESS_MESSAGE : undefined,
     cachedDomainHit: Boolean(cachedDomain),
-    createdAt: insertedAssessment.created_at,
+    createdAt: createdAtIso,
     scannedAt,
     serverVerified: true,
     submittedUrl: canonicalSubmittedUrl,
@@ -1294,6 +1168,15 @@ Deno.serve(async (req) => {
     evidenceBreakdown,
     evidenceReasons,
     evidenceSources,
+  };
+
+  statelessDedupCache.set(requestHash, {
+    expiresAt: Date.now() + 30_000,
+    payload: responsePayload,
+  });
+
+  return jsonResponse({
+    ...responsePayload,
     diagnostics: { requestId, durationMs, deduplicated: false },
   });
 });

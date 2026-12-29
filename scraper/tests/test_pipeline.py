@@ -12,7 +12,8 @@ from scraper.extractors import extract_from_source
 from scraper.http_client import HttpClient, HttpResponseData
 from scraper.normalizer import build_normalized_opportunity, normalize_title_key
 from scraper.robots import RobotsPolicyChecker
-from scraper.verifier import verify_opportunity_listing
+from scraper.storage import SupabaseStorage
+from scraper.verifier import VerificationVerdict, verify_opportunity_listing
 
 
 class FakeHttpClient(HttpClient):
@@ -326,6 +327,53 @@ class PipelineTests(unittest.TestCase):
             http_client=client,
         )
         self.assertEqual(v_lookalike.status, "UNVERIFIED")
+
+    def test_skips_redundant_verification_logs_when_unchanged_verified(self) -> None:
+        storage = SupabaseStorage("https://example.supabase.co", "service-role-test")
+        recorded: list[tuple[str, str]] = []
+
+        def fake_request(method: str, path: str, *, params=None, json_body=None, prefer=None):
+            recorded.append((method, path))
+            if method == "POST" and path == "opportunities":
+                return [{"id": "opp-1"}]
+            return []
+
+        storage._request = fake_request  # type: ignore[method-assign]
+        row = {
+            "id": "opp-1",
+            "career_source_id": "src-1",
+            "official_application_url": "https://boards.greenhouse.io/acme/jobs/1",
+            "verification_status": "VERIFIED",
+        }
+        verdict_ok = VerificationVerdict(
+            status="VERIFIED",
+            ownership_verified=True,
+            listing_present=True,
+            expired=False,
+            apply_url_reachable=True,
+            http_status=200,
+            final_url="https://boards.greenhouse.io/acme/jobs/1",
+            redirect_chain=[],
+            reason="Still active",
+            evidence={},
+        )
+        storage.update_verification_result(row, verdict_ok, scraper_run_id="run-1")
+        self.assertNotIn(("POST", "verification_logs"), recorded)
+
+        verdict_closed = VerificationVerdict(
+            status="CLOSED",
+            ownership_verified=True,
+            listing_present=False,
+            expired=True,
+            apply_url_reachable=False,
+            http_status=404,
+            final_url="https://boards.greenhouse.io/acme/jobs/1",
+            redirect_chain=[],
+            reason="404 Not Found",
+            evidence={},
+        )
+        storage.update_verification_result(row, verdict_closed, scraper_run_id="run-1")
+        self.assertIn(("POST", "verification_logs"), recorded)
 
 
 if __name__ == "__main__":

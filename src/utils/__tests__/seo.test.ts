@@ -183,6 +183,7 @@ describe('Technical SEO & Search Console Audit', () => {
     const corePages = [
       `${BASE_URL}/`,
       `${BASE_URL}/companies`,
+      `${BASE_URL}/live-opportunities`,
       `${BASE_URL}/categories`,
       `${BASE_URL}/career-guard`,
       ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [`${BASE_URL}/jobs`] : []),
@@ -218,7 +219,7 @@ describe('Technical SEO & Search Console Audit', () => {
       expect(loc).not.toMatch(/\/companies\/COMP-\d+/i);
       expect(loc).not.toContain('SAMPLE-');
     }
-    const expectedCoreCount = FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 7 : 6;
+    const expectedCoreCount = FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 8 : 7;
     expect(locMatches.length).toBe(
       expectedCoreCount + publishedCategories.length + indexableCompanies.length + expectedOppPaths.size,
     );

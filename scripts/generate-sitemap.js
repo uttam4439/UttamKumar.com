@@ -64,6 +64,7 @@ function escapeXml(value) {
 // Core canonical, indexable pages (never include query-string URLs, disabled routes, or legacy ID URLs)
 const staticPages = [
   { path: '', priority: '1.0', changefreq: 'daily', lastmod: TODAY },
+  { path: '/live-opportunities', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/companies', priority: '0.9', changefreq: 'daily', lastmod: TODAY },
   { path: '/categories', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/career-guard', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },

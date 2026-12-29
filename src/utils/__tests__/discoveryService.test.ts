@@ -84,17 +84,13 @@ describe('Unified Directory Discovery Service, History & SEO Consolidation', () 
     ).toBe(true);
   });
 
-  it('falls back cleanly to PostgREST verified RPC if Edge Function fails and returns grouped unique companies', async () => {
+  it('resolves verified directory search browser-first from cached PostgREST opportunities without Edge Function cold starts', async () => {
     vi.spyOn(supabaseClientModule, 'getSupabaseStatus').mockReturnValue({
       isConfigured: true,
       url: 'https://example.supabase.co',
       keyType: 'publishable',
     });
-    vi.spyOn(supabaseClientModule, 'invokeEdgeFunction').mockResolvedValue({
-      data: null,
-      statusCode: 504,
-      error: new Error('Timeout'),
-    });
+    const invokeSpy = vi.spyOn(supabaseClientModule, 'invokeEdgeFunction');
     vi.spyOn(supabaseClientModule, 'postgrestFetch').mockResolvedValue({
       data: [
         {
@@ -144,6 +140,7 @@ describe('Unified Directory Discovery Service, History & SEO Consolidation', () 
 
     expect(res.error).toBeNull();
     expect(res.data?.meta.searchMode).toBe('unified_fts');
+    expect(invokeSpy).not.toHaveBeenCalled();
     const sarvam = res.data?.results.find((r) => r.company.name === 'Sarvam AI');
     expect(sarvam).toBeDefined();
     expect(sarvam?.matchingOpportunities.length).toBe(1);
@@ -151,44 +148,45 @@ describe('Unified Directory Discovery Service, History & SEO Consolidation', () 
     expect(res.data?.results.some((r) => r.company.name === 'Fake Corp')).toBe(false);
   });
 
-  it('loads and filters only non-expired VERIFIED openings for a single company profile', async () => {
+  it('loads and filters only non-expired VERIFIED openings for a single company directly via PostgREST without Edge Function overhead', async () => {
     vi.spyOn(supabaseClientModule, 'getSupabaseStatus').mockReturnValue({
       isConfigured: true,
       url: 'https://example.supabase.co',
       keyType: 'publishable',
     });
-    vi.spyOn(supabaseClientModule, 'invokeEdgeFunction').mockResolvedValue({
-      data: {
-        opportunities: [
-          {
-            id: 'opp-valid',
-            companyId: 'COMP-642',
-            companyName: 'Stripe',
-            title: 'Backend Engineer',
-            officialApplicationUrl: 'https://stripe.com/jobs/listing/backend/123',
-            originalSourceUrl: 'https://stripe.com/jobs',
-            verificationStatus: 'VERIFIED',
-            isActive: true,
-          },
-          {
-            id: 'opp-expired',
-            companyId: 'COMP-642',
-            companyName: 'Stripe',
-            title: 'Old Expired Role',
-            officialApplicationUrl: 'https://stripe.com/jobs/listing/old/999',
-            originalSourceUrl: 'https://stripe.com/jobs',
-            applicationDeadline: '2020-01-01T00:00:00Z',
-            verificationStatus: 'VERIFIED',
-            isActive: true,
-          },
-        ],
-      },
-      statusCode: 200,
+    const invokeSpy = vi.spyOn(supabaseClientModule, 'invokeEdgeFunction');
+    vi.spyOn(supabaseClientModule, 'postgrestFetch').mockResolvedValue({
+      data: [
+        {
+          id: 'opp-valid',
+          company_id: 'COMP-642',
+          company_name: 'Stripe',
+          title: 'Backend Engineer',
+          official_application_url: 'https://stripe.com/jobs/listing/backend/123',
+          original_source_url: 'https://stripe.com/jobs',
+          source_type: 'official_career_page',
+          verification_status: 'VERIFIED',
+          is_active: true,
+        },
+        {
+          id: 'opp-expired',
+          company_id: 'COMP-642',
+          company_name: 'Stripe',
+          title: 'Old Expired Role',
+          official_application_url: 'https://stripe.com/jobs/listing/old/999',
+          original_source_url: 'https://stripe.com/jobs',
+          application_deadline: '2020-01-01T00:00:00Z',
+          source_type: 'official_career_page',
+          verification_status: 'VERIFIED',
+          is_active: true,
+        },
+      ],
       error: null,
     });
 
     const { opportunities, error } = await fetchCompanyVerifiedOpportunities('COMP-642');
     expect(error).toBeNull();
+    expect(invokeSpy).not.toHaveBeenCalled();
     expect(opportunities.map((o) => o.id)).toEqual(['opp-valid']);
   });
 });

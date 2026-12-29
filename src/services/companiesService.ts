@@ -21,6 +21,9 @@ interface SupabaseCompanyRow {
   last_verified_at: string;
 }
 
+const COMPANIES_UI_SELECT_COLS =
+  'id,name,slug,logo_url,description,famous_for,industry,categories,careers_url,locations,work_modes,is_hiring_checked,featured,is_sample,last_verified_at';
+
 function mapRowToCompany(row: SupabaseCompanyRow): Company {
   return {
     id: row.id,
@@ -62,7 +65,7 @@ export async function fetchCompanies(): Promise<FetchCompaniesResult> {
   }
 
   const { data, error } = await postgrestFetch<SupabaseCompanyRow[]>(
-    '/companies?select=*&order=featured.desc,last_verified_at.desc'
+    `/companies?select=${COMPANIES_UI_SELECT_COLS}&order=featured.desc,last_verified_at.desc`
   );
 
   if (error || !data || data.length === 0) {
@@ -93,7 +96,7 @@ export async function fetchCompanyById(id: string): Promise<{ company: Company |
   }
 
   const { data, error } = await postgrestFetch<SupabaseCompanyRow[]>(
-    `/companies?id=eq.${encodeURIComponent(id)}&limit=1`
+    `/companies?select=${COMPANIES_UI_SELECT_COLS}&id=eq.${encodeURIComponent(id)}&limit=1`
   );
 
   if (error || !data || data.length === 0) {

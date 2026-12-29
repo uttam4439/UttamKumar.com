@@ -6,9 +6,13 @@
  * - Disables browser & in-memory query caching in DEV so DB edits surface immediately
  */
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
-const IS_DEV = Boolean(import.meta.env?.DEV);
+function getSupabaseCredentials(): { url: string; anonKey: string; isDev: boolean } {
+  return {
+    url: (import.meta.env.VITE_SUPABASE_URL || '').trim(),
+    anonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim(),
+    isDev: Boolean(import.meta.env?.DEV),
+  };
+}
 
 interface CacheEntry<T> {
   value: T;
@@ -16,10 +20,11 @@ interface CacheEntry<T> {
 }
 
 const queryCache = new Map<string, CacheEntry<unknown>>();
+const inFlightGetRequests = new Map<string, Promise<{ data: unknown; error: Error | null }>>();
 const DEFAULT_PROD_CACHE_TTL_MS = 60_000;
 
 export function getQueryCacheTtlMs(): number {
-  return IS_DEV ? 0 : DEFAULT_PROD_CACHE_TTL_MS;
+  return getSupabaseCredentials().isDev ? 0 : DEFAULT_PROD_CACHE_TTL_MS;
 }
 
 export function getCachedQuery<T>(key: string): T | null {
@@ -72,27 +77,29 @@ export function getSupabaseStatus(): SupabaseConfigStatus {
     return { isConfigured: false };
   }
 
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getSupabaseCredentials();
   const isConfigured = Boolean(
-    SUPABASE_URL &&
-      SUPABASE_ANON_KEY &&
-      SUPABASE_URL.startsWith('http') &&
-      SUPABASE_ANON_KEY.length > 20
+    supabaseUrl &&
+      supabaseAnonKey &&
+      supabaseUrl.startsWith('http') &&
+      supabaseAnonKey.length > 20
   );
 
   return {
     isConfigured,
-    url: isConfigured ? SUPABASE_URL.replace(/\/+$/, '') : undefined,
-    keyType: isConfigured ? (isJwtKey(SUPABASE_ANON_KEY) ? 'legacy_jwt' : 'publishable') : undefined,
+    url: isConfigured ? supabaseUrl.replace(/\/+$/, '') : undefined,
+    keyType: isConfigured ? (isJwtKey(supabaseAnonKey) ? 'legacy_jwt' : 'publishable') : undefined,
   };
 }
 
 function buildSupabaseHeaders(extra?: HeadersInit): Headers {
+  const { anonKey: supabaseAnonKey } = getSupabaseCredentials();
   const headers = new Headers(extra || {});
-  headers.set('apikey', SUPABASE_ANON_KEY);
+  headers.set('apikey', supabaseAnonKey);
   // Modern sb_publishable_... keys must NOT be sent on Authorization: Bearer (fails JWT check).
   // Only include Bearer token when using a real JWT anon key.
-  if (isJwtKey(SUPABASE_ANON_KEY) && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${SUPABASE_ANON_KEY}`);
+  if (isJwtKey(supabaseAnonKey) && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${supabaseAnonKey}`);
   }
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -125,44 +132,63 @@ export async function postgrestFetch<T>(
     if (cached !== null) {
       return { data: cached, error: null };
     }
+    const existingFlight = inFlightGetRequests.get(cacheKey);
+    if (existingFlight) {
+      return existingFlight as Promise<{ data: T | null; error: Error | null }>;
+    }
   }
 
   const url = `${status.url}/rest/v1${cleanPath}`;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers: buildSupabaseHeaders(options.headers),
-      cache: IS_DEV ? 'no-store' : options.cache,
-      signal: controller.signal,
-    });
+  const runRequest = async (): Promise<{ data: T | null; error: Error | null }> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-    clearTimeout(timeoutId);
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers: buildSupabaseHeaders(options.headers),
+        cache: getSupabaseCredentials().isDev ? 'no-store' : options.cache,
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errText = await response.text();
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errText = await response.text();
+        return {
+          data: null,
+          error: new Error(`PostgREST error ${response.status}: ${errText}`),
+        };
+      }
+
+      const json = (await response.json()) as T;
+      if (isRead) {
+        setCachedQuery(cacheKey, json);
+      } else {
+        invalidateQueryCache('pg:');
+      }
+      return { data: json, error: null };
+    } catch (err) {
+      clearTimeout(timeoutId);
       return {
         data: null,
-        error: new Error(`PostgREST error ${response.status}: ${errText}`),
+        error: err instanceof Error ? err : new Error('Network request failed'),
       };
+    } finally {
+      if (isRead) {
+        inFlightGetRequests.delete(cacheKey);
+      }
     }
+  };
 
-    const json = (await response.json()) as T;
-    if (isRead) {
-      setCachedQuery(cacheKey, json);
-    } else {
-      invalidateQueryCache('pg:');
-    }
-    return { data: json, error: null };
-  } catch (err) {
-    clearTimeout(timeoutId);
-    return {
-      data: null,
-      error: err instanceof Error ? err : new Error('Network request failed'),
-    };
+  if (isRead) {
+    const flight = runRequest();
+    inFlightGetRequests.set(cacheKey, flight as Promise<{ data: unknown; error: Error | null }>);
+    return flight;
   }
+
+  return runRequest();
 }
 
 /**
@@ -194,7 +220,7 @@ export async function invokeEdgeFunction<T>(
     const response = await fetchFn(endpoint, {
       method: 'POST',
       headers: buildSupabaseHeaders(),
-      cache: IS_DEV ? 'no-store' : 'default',
+      cache: getSupabaseCredentials().isDev ? 'no-store' : 'default',
       signal: controller.signal,
       body: JSON.stringify(body),
     });

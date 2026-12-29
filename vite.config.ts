@@ -75,6 +75,13 @@ export default defineConfig(({ isSsrBuild }) => ({
       Expires: '0',
     },
   },
+  preview: {
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      Pragma: 'no-cache',
+      Expires: '0',
+    },
+  },
   build: {
     chunkSizeWarningLimit: 650,
     rollupOptions: isSsrBuild

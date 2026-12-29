@@ -143,6 +143,7 @@ function renderShellHtml({ bodyContent }) {
       <a href="/" class="of-ssr-brand"><span class="of-ssr-mark" aria-hidden="true">OF</span><span>Opportunity Finder</span></a>
       <nav aria-label="Primary Navigation" class="of-ssr-nav">
         <a href="/companies">Companies</a>
+        <a href="/live-opportunities">Live Opportunities</a>
         ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs">Verified Jobs</a>' : ''}
         <a href="/categories">Categories</a>
         <a href="/career-guard">CareerGuard (Beta)</a>
@@ -157,6 +158,7 @@ function renderShellHtml({ bodyContent }) {
     <div class="of-ssr-footer-inner">
       <p style="margin:0;">Opportunity Finder — Independent discovery index mapping companies and verified career opportunities directly to official employer portals.</p>
       <nav aria-label="Footer Links">
+        <a href="/live-opportunities">Live Opportunities</a>
         <a href="/companies">Company Directory</a>
         ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs">Verified Active Jobs</a>' : ''}
         <a href="/categories">Categories</a>
@@ -353,6 +355,23 @@ function buildOpportunityBodyHtml(opp, company, primaryHub) {
   });
 }
 
+function buildLiveOpportunitiesIndexBodyHtml(opps) {
+  const listHtml = opps
+    .slice(0, 40)
+    .map((opp) => {
+      const slug = encodeURIComponent(opp.slug || opp.id);
+      const loc = opp.locationRaw || [opp.city, opp.country].filter(Boolean).join(', ') || 'Official Portal';
+      return `<li><a href="/live-opportunities/${slug}">${escapeHtml(opp.title)}</a> at <strong>${escapeHtml(opp.companyName)}</strong> — ${escapeHtml(loc)}${opp.workMode ? ` (${escapeHtml(opp.workMode)})` : ''}</li>`;
+    })
+    .join('\n');
+
+  return renderShellHtml({
+    bodyContent: `<h1>Live Opportunities (${opps.length} Active)</h1>
+    <p>We discover opportunities. We verify their sources. Users apply directly through official company channels.</p>
+    <ul>${listHtml}</ul>`,
+  });
+}
+
 function buildStaticBodyHtml(title, description, links = []) {
   const linkList =
     links.length > 0
@@ -508,6 +527,15 @@ const routeEntries = [
   {
     seo: buildCompaniesDirectorySeoData(companies, false),
     bodyHtml: buildCompaniesIndexBodyHtml(companies, publishedCategoriesWithCounts),
+  },
+  {
+    seo: buildStaticPageSeoData({
+      path: '/live-opportunities',
+      name: 'Live Opportunities',
+      title: 'Live Opportunities — Verified Drives, Internships & Openings | Opportunity Finder',
+      description: 'We discover opportunities. We verify their sources. Users apply directly through official company channels. Browse verified live openings with transparent timelines and source trails.',
+    }),
+    bodyHtml: buildLiveOpportunitiesIndexBodyHtml(activeOpportunities),
   },
   {
     seo: buildCategoriesIndexSeoData(publishedCategoriesWithCounts),
