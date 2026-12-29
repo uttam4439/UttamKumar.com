@@ -33,55 +33,61 @@ function DiscoverToCompaniesRedirect() {
   return <Navigate to={`/companies${search}`} replace />;
 }
 
-export function App() {
+export function AppShell() {
   useEffect(() => {
     // Remove static pre-render stylesheet strictly after React commits #root DOM
     document.getElementById('of-prerender-style')?.remove();
   }, []);
 
   return (
+    <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#344B38] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#F7F7EF] shadow-lg"
+      >
+        Skip to main content
+      </a>
+
+      <Navbar />
+
+      <main id="main-content" className="flex-1">
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
+              <>
+                <Route path="/jobs" element={<Jobs />} />
+                <Route path="/jobs/:id" element={<JobDetails />} />
+              </>
+            ) : (
+              <>
+                <Route path="/jobs" element={<Navigate to="/" replace />} />
+                <Route path="/jobs/*" element={<Navigate to="/" replace />} />
+              </>
+            )}
+            <Route path="/opportunities/:slug" element={<OpportunityDetails />} />
+            <Route path="/companies" element={<Companies />} />
+            <Route path="/discover" element={<DiscoverToCompaniesRedirect />} />
+            <Route path="/companies/:slug" element={<CompanyDetails />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/categories/:slug" element={<CategoryLanding />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/career-guard" element={<CareerGuard />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+export function App() {
+  return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#344B38] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#F7F7EF] shadow-lg"
-        >
-          Skip to main content
-        </a>
-
-        <Navbar />
-
-        <main id="main-content" className="flex-1">
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
-                <>
-                  <Route path="/jobs" element={<Jobs />} />
-                  <Route path="/jobs/:id" element={<JobDetails />} />
-                </>
-              ) : (
-                <>
-                  <Route path="/jobs" element={<Navigate to="/" replace />} />
-                  <Route path="/jobs/*" element={<Navigate to="/" replace />} />
-                </>
-              )}
-              <Route path="/opportunities/:slug" element={<OpportunityDetails />} />
-              <Route path="/companies" element={<Companies />} />
-              <Route path="/discover" element={<DiscoverToCompaniesRedirect />} />
-              <Route path="/companies/:slug" element={<CompanyDetails />} />
-              <Route path="/categories" element={<Categories />} />
-              <Route path="/categories/:slug" element={<CategoryLanding />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/career-guard" element={<CareerGuard />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </main>
-
-        <Footer />
-      </div>
+      <AppShell />
     </BrowserRouter>
   );
 }

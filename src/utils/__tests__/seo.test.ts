@@ -301,10 +301,11 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(indexHtml).toContain('of_asset_recovery_ts');
     expect(mainTsx).toContain('vite:preloadError');
     expect(mainTsx).toContain('ErrorBoundary');
+    expect(mainTsx).toContain('hydrateRoot');
     expect(mainTsx).not.toContain('of-prerender-style');
     expect(appTsx).toContain("getElementById('of-prerender-style')?.remove()");
-    expect(prerenderScript).toContain('id="of-prerender-style"');
-    expect(prerenderScript).toContain('.of-ssr');
-    expect(prerenderScript).toContain('class="of-ssr-hero"');
+    expect(prerenderScript).toContain('renderHomeHtml');
+    expect(prerenderScript).toContain("ssrPage: 'home'");
+    expect(prerenderScript).not.toContain('class="of-ssr-hero"');
   });
 });

@@ -61,9 +61,13 @@ if (!rawBase || rawBase === '/') {
   if (!rawBase.endsWith('/')) rawBase = `${rawBase}/`;
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: rawBase,
-  plugins: [react(), tailwindcss(), githubPagesSpaFallbackPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    ...(isSsrBuild ? [] : [githubPagesSpaFallbackPlugin()]),
+  ],
   server: {
     headers: {
       'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -73,21 +77,23 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 650,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('lucide-react')) return 'vendor-icons';
-            if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
-              return 'vendor-react';
-            }
-          }
-          if (id.includes('src/data/companies.json')) {
-            return 'companies-data';
-          }
-          return undefined;
+    rollupOptions: isSsrBuild
+      ? undefined
+      : {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules')) {
+                if (id.includes('lucide-react')) return 'vendor-icons';
+                if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
+                  return 'vendor-react';
+                }
+              }
+              if (id.includes('src/data/companies.json')) {
+                return 'companies-data';
+              }
+              return undefined;
+            },
+          },
         },
-      },
-    },
   },
-});
+}));

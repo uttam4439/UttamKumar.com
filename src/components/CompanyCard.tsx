@@ -255,7 +255,7 @@ export function CompanyCard({
             <CheckCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
             <span>Official Portal Verified</span>
           </span>
-          <span className="text-[9px] text-[#585E53]">Checked {formatDisplayDate(company.lastVerified)}</span>
+          <span className="text-[9px] text-[#585E53]" suppressHydrationWarning>Checked {formatDisplayDate(company.lastVerified)}</span>
         </div>
 
         {hasValidUrl ? (

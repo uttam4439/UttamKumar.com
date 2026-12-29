@@ -185,7 +185,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs font-mono text-[#585E53] text-center sm:text-left">
-          <p>© {currentYear} Opportunity Finder. All rights reserved.</p>
+          <p suppressHydrationWarning>© {currentYear} Opportunity Finder. All rights reserved.</p>
           <p className="break-words text-balance">Official Career Directory • Zero Resumes Collected • Always Free</p>
         </div>
 

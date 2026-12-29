@@ -8,7 +8,7 @@
     "dev": "vite",
     "sync:opportunities": "node scripts/sync-verified-opportunities.mjs",
     "sitemap": "node scripts/generate-sitemap.js",
-    "prerender": "node scripts/prerender-routes.js",
+    "prerender": "vite build --ssr src/entry-ssr.tsx --outDir dist-ssr && node scripts/prerender-routes.js",
     "indexing:dry-run": "node scripts/google-indexing-notify.mjs --dry-run",
     "build": "npm run sync:opportunities && npm run sitemap && tsc -b && vite build && npm run prerender",
     "preview": "vite preview",

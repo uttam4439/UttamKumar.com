@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
@@ -25,10 +25,21 @@ window.addEventListener('vite:preloadError', (event) => {
     });
 });
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root')!;
+const normalizedPath = window.location.pathname.replace(/\/index\.html$/i, '') || '/';
+const shouldHydrateHome =
+  rootElement.dataset.ssrPage === 'home' && normalizedPath === '/';
+
+const appTree = (
   <StrictMode>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
   </StrictMode>
 );
+
+if (shouldHydrateHome) {
+  hydrateRoot(rootElement, appTree);
+} else {
+  createRoot(rootElement).render(appTree);
+}

@@ -81,7 +81,7 @@ export function RecentlyAddedCompanies() {
                 <div className="flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-end gap-3 sm:gap-6 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#DDE2CB]">
                   <div className="font-mono text-xs text-[#585E53] flex items-center gap-1.5">
                     <CheckCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" />
-                    <span className="truncate">Checked {formatDisplayDate(company.lastVerified)}</span>
+                    <span className="truncate" suppressHydrationWarning>Checked {formatDisplayDate(company.lastVerified)}</span>
                   </div>
 
                   {hasValidUrl && (

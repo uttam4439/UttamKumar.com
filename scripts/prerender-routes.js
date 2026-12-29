@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FEATURE_FLAGS } from '../src/config/features.ts';
 import { assignUniqueCompanySlugs } from '../src/utils/companySlug.ts';
 import {
@@ -166,45 +166,6 @@ function renderShellHtml({ bodyContent }) {
     </div>
   </footer>
 </div>`;
-}
-
-function buildHomeBodyHtml(totalCompanies, categories, sampleOpps) {
-  const catLinks = categories
-    .slice(0, 10)
-    .map(
-      (cat) =>
-        `<li><a href="/categories/${escapeAttr(cat.slug)}">${escapeHtml(cat.name)} (${cat.companyCount} companies)</a></li>`,
-    )
-    .join('\n');
-  const jobLinks = sampleOpps
-    .slice(0, 8)
-    .map(
-      (opp) =>
-        `<li><a href="${escapeAttr(resolveOpportunitySlugPath(opp))}">${escapeHtml(opp.title)} at ${escapeHtml(opp.companyName)}</a></li>`,
-    )
-    .join('\n');
-
-  return renderShellHtml({
-    bodyContent: `<div class="of-ssr-hero">
-      <span class="of-ssr-pill">Verified Open Career Initiative • 100% Free Access</span>
-      <p class="of-ssr-motto" aria-hidden="true">PAY ₹0 TO GET A JOB</p>
-      <h1>I Find Opportunities. You Just Apply. — ${totalCompanies} Official Company Career Pages</h1>
-      <p>Opportunity Finder indexes ${totalCompanies} official employer career portals and ${sampleOpps.length} verified active roles so candidates apply directly with zero middlemen or application fees.</p>
-      <div class="of-ssr-actions">
-        <a href="/companies" class="of-ssr-btn-primary">Explore All ${totalCompanies} Companies</a>
-        ${FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '<a href="/jobs" class="of-ssr-btn-secondary">Browse Verified Active Jobs</a>' : ''}
-        <a href="/career-guard" class="of-ssr-btn-secondary">Run CareerGuard Link Check (Beta)</a>
-      </div>
-    </div>
-    <section aria-labelledby="home-cats">
-      <h2 id="home-cats">Career Categories</h2>
-      <ul>${catLinks}</ul>
-    </section>
-    <section aria-labelledby="home-jobs">
-      <h2 id="home-jobs">Featured Verified Active Opportunities</h2>
-      <ul>${jobLinks}</ul>
-    </section>`,
-  });
 }
 
 function buildCompaniesIndexBodyHtml(allCompanies, categories) {
@@ -404,7 +365,7 @@ function buildStaticBodyHtml(title, description, links = []) {
   });
 }
 
-function customizeHtml(template, seo, bodyContentHtml) {
+function customizeHtml(template, seo, bodyContentHtml, { useCriticalShell = true, ssrPage = '' } = {}) {
   const cleanPath = seo.canonicalPath.startsWith('/') ? seo.canonicalPath : `/${seo.canonicalPath}`;
   const canonicalUrl = cleanPath === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${cleanPath}`;
   const titleEscaped = escapeHtml(seo.title);
@@ -481,10 +442,11 @@ function customizeHtml(template, seo, bodyContentHtml) {
   }
 
   if (bodyContentHtml) {
-    if (!html.includes('id="of-prerender-style"')) {
+    if (useCriticalShell && !html.includes('id="of-prerender-style"')) {
       html = html.replace(/<\/head>/i, `  ${PRERENDER_CRITICAL_CSS}\n  </head>`);
     }
-    html = html.replace(/<div id="root"><\/div>/i, `<div id="root">\n${bodyContentHtml}\n</div>`);
+    const rootAttr = ssrPage ? ` data-ssr-page="${escapeAttr(ssrPage)}"` : '';
+    html = html.replace(/<div id="root"><\/div>/i, `<div id="root"${rootAttr}>${bodyContentHtml}</div>`);
   }
 
   return html;
@@ -517,10 +479,21 @@ function buildLegacyRedirectHtml(company, targetPath) {
 `;
 }
 
-// 1. Update dist/index.html with live company/category/opportunity counts & semantic home content
+// 1. Update dist/index.html using the exact canonical React Homepage SSR tree (1:1 with BrowserRouter Home)
+const ssrDir = path.join(rootDir, 'dist-ssr');
+const ssrEntryPath = path.join(ssrDir, 'entry-ssr.js');
+if (!fs.existsSync(ssrEntryPath)) {
+  throw new Error(`Missing SSR bundle at ${ssrEntryPath}. Run "vite build --ssr src/entry-ssr.tsx --outDir dist-ssr" first.`);
+}
+const { renderHomeHtml } = await import(pathToFileURL(ssrEntryPath).href);
 const homeSeo = buildHomeSeoData(companies.length, publishedCategoriesWithCounts.length);
-const homeBody = buildHomeBodyHtml(companies.length, publishedCategoriesWithCounts, activeOpportunities);
-fs.writeFileSync(templatePath, customizeHtml(templateHtml, homeSeo, homeBody), 'utf-8');
+const homeBody = renderHomeHtml();
+fs.writeFileSync(
+  templatePath,
+  customizeHtml(templateHtml, homeSeo, homeBody, { useCriticalShell: false, ssrPage: 'home' }),
+  'utf-8',
+);
+fs.rmSync(ssrDir, { recursive: true, force: true });
 
 // Group active opportunities by company for rich semantic HTML links
 const oppsByCompanyId = new Map();
