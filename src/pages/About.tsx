@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight,
   CheckCircle2,
   ExternalLink,
   Github,
@@ -292,7 +291,7 @@ export function About() {
             href="https://youtube.com/@uttams_life?si=rZkKrNt461NUbZlg"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 rounded-sm bg-[#99342C] px-4 py-2.5 font-mono text-xs font-bold text-[#F7F7EF] hover:bg-[#7D2821] active:scale-95 transition-all"
+            className="inline-flex min-h-[42px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 rounded-md bg-[#99342C] px-4 py-2 text-xs sm:text-sm font-medium text-[#F7F7EF] hover:bg-[#7D2821] transition-colors"
           >
             <Youtube className="h-4 w-4 shrink-0" />
             <span className="truncate min-w-0">Visit YouTube (@Uttams_life)</span>
@@ -303,7 +302,7 @@ export function About() {
             href="https://github.com/uttam4439/UttamKumar.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 rounded-sm border border-[#A9B99B] bg-[#E5E8CE]/70 px-4 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#E5E8CE] transition-colors"
+            className="btn-sage-secondary inline-flex min-h-[42px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium"
           >
             <Github className="h-4 w-4 shrink-0" />
             <span className="truncate min-w-0">Contribute on GitHub</span>
@@ -311,10 +310,9 @@ export function About() {
 
           <Link
             to="/companies"
-            className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center gap-1.5 rounded-sm px-4 py-2.5 font-mono text-xs font-bold"
+            className="btn-sage-primary inline-flex min-h-[42px] w-full sm:w-auto min-w-0 max-w-full overflow-hidden items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
           >
             <span className="truncate min-w-0">Browse Company Directory</span>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>
       </section>

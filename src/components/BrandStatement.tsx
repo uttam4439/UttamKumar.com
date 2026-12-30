@@ -1,75 +1,68 @@
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function BrandStatement() {
   return (
-    <section className="relative overflow-hidden border-b border-[#C9D0B6] bg-[#E5E8CE] py-10 sm:py-20 lg:py-28 text-[#292D29]">
+    <section className="relative overflow-hidden border-b border-[#C9D0B6] bg-[#E5E8CE] py-12 sm:py-16 lg:py-24 text-[#292D29]">
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
 
-        {/* Editorial Stamp */}
-        <div className="inline-flex items-center gap-2 border border-[#A9B99B] bg-[#F7F7EF] px-3.5 py-1.5 rounded-sm">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" />
-          <span className="editorial-tag text-[#344B38] normal-case tracking-normal">
-            Core Philosophy &amp; Mission
-          </span>
-        </div>
+        {/* Editorial Tagline */}
+        <span className="text-xs font-semibold text-[#567254]">
+          Core Philosophy &amp; Mission
+        </span>
 
         {/* Master Tagline */}
-        <h2 className="mt-5 sm:mt-8 font-display text-[clamp(1.35rem,5.2vw,4rem)] font-bold uppercase tracking-tight text-[#344B38] leading-[1.12] text-balance">
-          <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
-          <span className="inline-block text-[#567254]">YOU JUST APPLY.</span>
+        <h2 className="mt-3 sm:mt-4 font-display text-[clamp(1.35rem,4.5vw,3.25rem)] font-bold tracking-tight text-[#344B38] leading-[1.12] text-balance">
+          I find opportunities. You just apply.
         </h2>
 
         {/* Supporting Message */}
-        <p className="mx-auto mt-3 sm:mt-6 max-w-[54ch] text-[13px] sm:text-[clamp(0.95rem,2vw,1.125rem)] leading-[1.55] text-[#292D29] text-pretty">
+        <p className="mx-auto mt-3 sm:mt-4 max-w-[54ch] text-sm sm:text-base leading-relaxed text-[#292D29] text-pretty">
           <span className="sm:hidden">Official company career portals. Zero fees or middlemen.</span>
           <span className="hidden sm:inline">
-            Discover companies, explore career opportunities and apply directly through their official career pages.{' '}
-            No middlemen. No application fees. Your career journey in your hands.
+            Discover companies, explore career opportunities and apply directly through their official career pages. No middlemen. No application fees.
           </span>
         </p>
 
         {/* 3 Pillars Architectural Grid */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
-            <span className="font-mono text-xs font-bold text-[#567254]">01. Direct Applications</span>
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+            <span className="text-xs font-semibold text-[#567254]">01 · Direct Applications</span>
             <h3 className="mt-2 font-display text-base font-bold text-[#344B38]">
               Authentic Portals
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#585E53]">
+            <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#585E53]">
               Every listed company connects directly to its official verified career page or corporate ATS.
             </p>
           </div>
 
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
-            <span className="font-mono text-xs font-bold text-[#567254]">02. Privacy First</span>
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+            <span className="text-xs font-semibold text-[#567254]">02 · Privacy First</span>
             <h3 className="mt-2 font-display text-base font-bold text-[#344B38]">
               Zero Data Collection
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#585E53]">
+            <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#585E53]">
               We never collect candidate resumes, phone numbers, or passwords. Your job search remains private.
             </p>
           </div>
 
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
-            <span className="font-mono text-xs font-bold text-[#567254]">03. Open Access</span>
+          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+            <span className="text-xs font-semibold text-[#567254]">03 · Open Access</span>
             <h3 className="mt-2 font-display text-base font-bold text-[#344B38]">
               Free Access Forever
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#585E53]">
+            <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#585E53]">
               ₹0 to browse, search, and discover. No commissions, paywalls, or hidden charges.
             </p>
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="mt-10 sm:mt-12">
+        {/* Quiet Closing Navigation */}
+        <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-4">
           <Link
             to="/companies"
-            className="btn-sage-primary inline-flex items-center gap-2 rounded-sm px-7 py-3.5 font-mono text-xs font-bold shrink-0"
+            className="btn-sage-secondary inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-sm font-medium"
           >
-            <span>Explore Opportunities</span>
-            <ArrowUpRight className="h-4 w-4 shrink-0" />
+            Browse Company Directory
           </Link>
         </div>
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
 import { FilterPanel } from '../components/FilterPanel';
 import { JobList } from '../components/JobList';
 import { SearchBar } from '../components/SearchBar';
@@ -397,17 +397,14 @@ export function Jobs() {
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + JOBS_PAGE_BATCH_SIZE)}
-                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
+                className="btn-sage-primary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
               >
-                <span>
-                  Load {Math.min(JOBS_PAGE_BATCH_SIZE, filteredAndSortedJobs.length - visibleCount)} More
-                </span>
-                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Load {Math.min(JOBS_PAGE_BATCH_SIZE, filteredAndSortedJobs.length - visibleCount)} More
               </button>
               <button
                 type="button"
                 onClick={() => setVisibleCount(filteredAndSortedJobs.length)}
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+                className="btn-sage-secondary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
               >
                 Show All ({filteredAndSortedJobs.length})
               </button>

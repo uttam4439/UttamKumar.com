@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { FEATURE_FLAGS } from './config/features';
@@ -11,8 +11,8 @@ const Categories = lazy(() => import('./pages/Categories').then((m) => ({ defaul
 const CategoryLanding = lazy(() => import('./pages/CategoryLanding'));
 const Jobs = lazy(() => import('./pages/Jobs').then((m) => ({ default: m.Jobs })));
 const JobDetails = lazy(() => import('./pages/JobDetails').then((m) => ({ default: m.JobDetails })));
-const LiveOpportunities = lazy(() => import('./pages/LiveOpportunities'));
-const LiveOpportunityDetailPage = lazy(() => import('./pages/LiveOpportunityDetailPage'));
+const ActiveOpportunities = lazy(() => import('./pages/ActiveOpportunities'));
+const ActiveOpportunityDetailPage = lazy(() => import('./pages/ActiveOpportunityDetailPage'));
 const OpportunityDetails = lazy(() => import('./pages/OpportunityDetails'));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
@@ -33,6 +33,11 @@ function RouteLoadingFallback() {
 function DiscoverToCompaniesRedirect() {
   const { search } = useLocation();
   return <Navigate to={`/companies${search}`} replace />;
+}
+
+function LegacyLiveOpportunityRedirect() {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={slug ? `/active-opportunities/${slug}` : '/active-opportunities'} replace />;
 }
 
 function ScrollToTopOnPathnameChange() {
@@ -65,8 +70,10 @@ export function AppShell() {
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/live-opportunities" element={<LiveOpportunities />} />
-            <Route path="/live-opportunities/:slug" element={<LiveOpportunityDetailPage />} />
+            <Route path="/active-opportunities" element={<ActiveOpportunities />} />
+            <Route path="/active-opportunities/:slug" element={<ActiveOpportunityDetailPage />} />
+            <Route path="/live-opportunities" element={<Navigate to="/active-opportunities" replace />} />
+            <Route path="/live-opportunities/:slug" element={<LegacyLiveOpportunityRedirect />} />
             {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
               <>
                 <Route path="/jobs" element={<Jobs />} />

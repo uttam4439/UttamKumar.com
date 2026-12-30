@@ -1,60 +1,25 @@
 # Google Apps Script Setup for Opportunity Finder
 
-This directory contains the production Google Apps Script code to connect the Opportunity Finder submission form to a Google Spreadsheet.
+This directory contains the production Google Apps Script backend connecting `/contact` submissions to your Google Spreadsheet review queue and publishing **Approved** records directly to Supabase `public.active_opportunities`.
 
 ---
 
-## 1. Quick Setup (3 Minutes)
+## 1. Setup Steps
 
-1. Open or create your target Google Sheet (e.g., name it `Opportunity Finder Submissions`).
-2. In Google Sheets, click **Extensions > Apps Script** from the top menu.
-3. Replace any default code with the contents of [`Code.js`](./Code.js).
-4. Click **Save** (disk icon).
-
----
-
-## 2. Deploy Web App
-
-1. In the top right of Apps Script, click **Deploy > New deployment**.
-2. Click the gear icon next to "Select type" and choose **Web app**.
-3. Configure the fields:
-   - **Description**: `Opportunity Finder Submissions API`
-   - **Execute as**: `Me (your email)`
-   - **Who has access**: `Anyone` *(Crucial: allows visitors to submit without Google login)*
-4. Click **Deploy**.
-5. Copy the generated **Web App URL** (format: `https://script.google.com/macros/s/AKfycbx.../exec`).
+1. Open your Google Spreadsheet (`1ZA-AkVh3MYg-12VMpkWKoc4S3rLwkB2nZ3sQwgFEMJU`).
+2. Open **Extensions → Apps Script** and replace `Code.gs` with [`Code.js`](./Code.js).
+3. Go to **Project Settings → Script properties** and add:
+   - `SUPABASE_URL`: `https://hzhnkhvtamcgqglgojsg.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY`: your Supabase project service role key *(never stored in frontend code or Git)*.
+4. In the editor toolbar, run `installTriggersOnce` once and authorize permissions.
+5. Click **Deploy → Manage deployments → Edit → New version → Deploy** (Web app, Execute as **Me**, Who has access **Anyone**).
 
 ---
 
-## 3. Configure Local & Production Environment
+## 2. Review & Publishing Workflow
 
-Add the URL to your `.env` file in the project root:
-
-```env
-VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
-```
-
-Restart your Vite development server:
-```bash
-npm run dev
-```
-
----
-
-## 4. Spreadsheet Column Layout
-
-The script automatically initializes and formats the headers on the first submission:
-
-| Column # | Column Name | Sample Value |
-|---|---|---|
-| A | Submission ID | `SUB-20261126-7842` |
-| B | Submission Date | `2026-11-26 15:30:00 IST` |
-| C | Submission Type | `Official Career Page / Opportunity` |
-| D | Submitter Name | `Rahul Sharma` |
-| E | Email Address | `rahul@example.com` |
-| F | Company Name | `Zoho Corporation` |
-| G | Official Career Portal / Vacancy URL | `https://www.zoho.com/careers/` |
-| H | Specialty / Category Details | `SaaS, Cloud Software, Chennai HQ` |
-| I | Verification Status | `Pending` |
-
-All new submissions arrive with **Pending** status for manual verification before public directory inclusion.
+1. **Submit**: New opportunity submissions from `/contact` append to the **`Active Opportunities Queue`** tab with **`Review Status = Pending`** (never auto-published).
+2. **Review**: Verify Company Name, Opportunity Title, Type, Location, Compensation, Opening/Closing dates (`YYYY-MM-DD`, Asia/Kolkata), Source URL, Application URL, Eligibility, and Description in the row.
+3. **Approve & Publish**: Change **Column C (`Review Status`)** to **`Approved`** (or click **Opportunity Finder → Publish Selected Approved Row**). Apps Script validates every required field, blocks duplicates via Postgres unique constraints, sets `status = 'Active'` + `approved_at`, and records the published UUID in Column V.
+4. **Reject**: Change **Column C** to **`Rejected`** to keep an entry unpublished (or unpublish a previously synced row).
+5. **Auto-Expire**: Opportunities expire automatically in Postgres RLS (`Asia/Kolkata` timezone) the day after `Application End` (`application_end < today_ist`) while remaining preserved in `public.active_opportunities`.

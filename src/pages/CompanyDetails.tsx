@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowUpRight,
   ChevronRight,
   ExternalLink,
   Flag,
@@ -240,10 +239,10 @@ export function CompanyDetails() {
                 href={company.careersUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-mono text-xs font-semibold shadow-xs"
+                className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium"
               >
                 <span>Visit Official Careers Page</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
               </a>
             )}
             <Link
@@ -253,7 +252,7 @@ export function CompanyDetails() {
                 companyName: company.name,
                 officialUrl: company.careersUrl,
               }}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3.5 py-2 font-mono text-xs font-medium text-[#585E53] hover:border-[#789575] hover:text-[#344B38] transition-colors"
+              className="btn-sage-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#585E53]"
             >
               <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Report an Issue</span>
@@ -386,10 +385,10 @@ export function CompanyDetails() {
                             href={applyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-sage-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-sm px-3.5 py-1.5 font-mono text-xs font-medium"
+                            className="btn-sage-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-medium"
                           >
                             <span>Apply</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <ExternalLink className="h-3 w-3 shrink-0 opacity-85" aria-hidden="true" />
                           </a>
                         )}
                       </div>
@@ -399,7 +398,7 @@ export function CompanyDetails() {
               })}
             </div>
           ) : (
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/60 px-4 py-3.5">
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border border-[#DDE2CB] bg-[#EEF1DF]/60 px-4 py-3.5">
               <p className="text-sm text-[#585E53]">
                 No verified active opportunities currently available.
               </p>
@@ -408,10 +407,10 @@ export function CompanyDetails() {
                   href={company.careersUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3.5 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#344B38] hover:bg-[#E5E8CE] transition-colors"
+                  className="btn-sage-secondary inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-medium"
                 >
                   <span>Visit Official Careers Page</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -421,7 +420,7 @@ export function CompanyDetails() {
         {/* E. Related Categories — compact relevant discovery hubs only */}
         {relevantCategoryHubs.length > 0 && (
           <section aria-labelledby="related-categories-heading" className="border-t border-[#DDE2CB] pt-5">
-            <h2 id="related-categories-heading" className="font-mono text-xs font-semibold text-[#567254]">
+            <h2 id="related-categories-heading" className="text-xs font-semibold text-[#567254]">
               Related Categories
             </h2>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -429,10 +428,9 @@ export function CompanyDetails() {
                 <Link
                   key={hub.slug}
                   to={`/categories/${hub.slug}`}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] hover:bg-[#E5E8CE] transition-colors"
+                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] hover:bg-[#E5E8CE] transition-colors"
                 >
                   <span>{hub.name}</span>
-                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -454,9 +452,9 @@ export function CompanyDetails() {
             </h2>
             <Link
               to="/companies"
-              className="font-mono text-xs font-medium text-[#344B38] hover:underline shrink-0"
+              className="text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38] shrink-0"
             >
-              View All Companies
+              View all companies
             </Link>
           </div>
 
@@ -476,7 +474,7 @@ export function CompanyDetails() {
                         <h3 className="font-display text-sm font-bold text-[#344B38] group-hover:underline truncate">
                           {rel.name}
                         </h3>
-                        <p className="font-mono text-[11px] text-[#567254] truncate">
+                        <p className="text-xs text-[#567254] truncate">
                           {rel.industry}
                         </p>
                       </div>
@@ -488,9 +486,8 @@ export function CompanyDetails() {
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-[#DDE2CB] pt-2 font-mono text-[11px] font-medium text-[#567254]">
-                    <span>View Profile</span>
-                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <div className="mt-3 border-t border-[#DDE2CB] pt-2 text-xs font-medium text-[#567254] group-hover:text-[#344B38]">
+                    View profile
                   </div>
                 </Link>
               );

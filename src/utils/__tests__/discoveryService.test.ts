@@ -3,9 +3,13 @@ import seoRoutes from '../../data/seoRoutes.json';
 import * as supabaseClientModule from '../../services/supabaseClient';
 import {
   clearDiscoveryHistory,
+  createSearchHistoryRecorder,
   executeUnifiedDirectorySearch,
   fetchCompanyVerifiedOpportunities,
+  HISTORY_COMMIT_DELAY_MS,
+  isValidSearchHistoryQuery,
   loadDiscoveryHistory,
+  normalizeSearchHistoryQuery,
   saveDiscoveryHistory,
   UNIFIED_SEARCH_SUGGESTIONS,
 } from '../../services/opportunityDiscoveryService';
@@ -38,15 +42,96 @@ describe('Unified Directory Discovery Service, History & SEO Consolidation', () 
     expect(UNIFIED_SEARCH_SUGGESTIONS.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('persists, deduplicates, and clears recent discovery queries cleanly', () => {
-    saveDiscoveryHistory('Backend engineer in Bengaluru');
+  it('persists, deduplicates, normalizes, and clears recent discovery queries cleanly', () => {
+    saveDiscoveryHistory('  Backend   engineer in Bengaluru  ');
     saveDiscoveryHistory('Remote React jobs');
+    saveDiscoveryHistory('C++');
+    saveDiscoveryHistory('.NET');
     saveDiscoveryHistory('backend engineer in bengaluru');
     const saved = loadDiscoveryHistory();
     expect(saved[0]).toBe('backend engineer in bengaluru');
-    expect(saved.length).toBe(2);
+    expect(saved).toContain('C++');
+    expect(saved).toContain('.NET');
+    expect(saved.length).toBe(4);
     expect(clearDiscoveryHistory()).toEqual([]);
     expect(loadDiscoveryHistory()).toEqual([]);
+  });
+
+  it('rejects empty, 1-2 char, and trailing-slash partial inputs in search history', () => {
+    expect(isValidSearchHistoryQuery('')).toBe(false);
+    expect(isValidSearchHistoryQuery('   ')).toBe(false);
+    expect(isValidSearchHistoryQuery('a')).toBe(false);
+    expect(isValidSearchHistoryQuery('UI')).toBe(false);
+    expect(isValidSearchHistoryQuery('UI/')).toBe(false);
+    expect(isValidSearchHistoryQuery('...')).toBe(false);
+    expect(isValidSearchHistoryQuery('UI/UX')).toBe(true);
+    expect(isValidSearchHistoryQuery('C++')).toBe(true);
+    expect(isValidSearchHistoryQuery('.NET')).toBe(true);
+    expect(normalizeSearchHistoryQuery('  UI/UX   Developer  ')).toBe('UI/UX Developer');
+
+    saveDiscoveryHistory('a');
+    saveDiscoveryHistory('UI/');
+    expect(loadDiscoveryHistory()).toEqual([]);
+  });
+
+  it('handles Scenarios A-F in SearchHistoryRecorder without partial saves or stale clear timers', () => {
+    vi.useFakeTimers();
+    try {
+      const updates: string[][] = [];
+      const recorder = createSearchHistoryRecorder((next) => updates.push(next));
+
+      // Scenario A: Slowly typing "UI/UX Developer" with sub-1400ms pauses saves once
+      const partials = ['U', 'UI', 'UI/', 'UI/U', 'UI/UX', 'UI/UX ', 'UI/UX Deve', 'UI/UX Developer'];
+      for (const step of partials) {
+        recorder.scheduleFromTyping(step);
+        vi.advanceTimersByTime(500);
+      }
+      expect(loadDiscoveryHistory()).toEqual([]);
+      vi.advanceTimersByTime(HISTORY_COMMIT_DELAY_MS - 500);
+      expect(loadDiscoveryHistory()).toEqual(['UI/UX Developer']);
+
+      // Scenario B: Typing "React Developer", pausing past delay, then appending " India" replaces session draft
+      recorder.syncExternalQuery();
+      recorder.scheduleFromTyping('React Developer');
+      vi.advanceTimersByTime(HISTORY_COMMIT_DELAY_MS);
+      expect(loadDiscoveryHistory()).toEqual(['React Developer', 'UI/UX Developer']);
+
+      recorder.scheduleFromTyping('React Developer India');
+      vi.advanceTimersByTime(HISTORY_COMMIT_DELAY_MS);
+      expect(loadDiscoveryHistory()).toEqual(['React Developer India', 'UI/UX Developer']);
+
+      // Scenario C: Single character or 2-char input never saves even after long wait
+      recorder.syncExternalQuery();
+      recorder.scheduleFromTyping('J');
+      vi.advanceTimersByTime(5000);
+      expect(loadDiscoveryHistory()).toEqual(['React Developer India', 'UI/UX Developer']);
+
+      // Scenario D: Explicitly searching "Java Developer" twice moves one deduplicated entry to top
+      recorder.commitExplicit('Java Developer');
+      recorder.commitExplicit('Frontend Engineer');
+      recorder.commitExplicit('java developer');
+      expect(loadDiscoveryHistory()).toEqual([
+        'java developer',
+        'Frontend Engineer',
+        'React Developer India',
+        'UI/UX Developer',
+      ]);
+
+      // Scenario E: Clearing history while a typing timer is pending cancels timer cleanly
+      recorder.scheduleFromTyping('Cloud Security');
+      vi.advanceTimersByTime(600);
+      expect(recorder.clearAll()).toEqual([]);
+      vi.advanceTimersByTime(5000);
+      expect(loadDiscoveryHistory()).toEqual([]);
+      expect(updates[updates.length - 1]).toEqual([]);
+
+      // Scenario F: Committed query stays persisted and survives simulated page reload
+      recorder.commitExplicit('UI/UX Developer');
+      expect(loadDiscoveryHistory()).toEqual(['UI/UX Developer']);
+      recorder.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('rejects completely empty search requests without invoking backend', async () => {

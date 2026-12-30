@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Briefcase, CheckCheck, MapPin } from 'lucide-react';
+import { Briefcase, CheckCheck, MapPin } from 'lucide-react';
 import type { Job } from '../types/job';
 import { formatDisplayDate, getEffectiveJobStatus } from '../utils/jobValidation';
 import { CompanyBadge } from './CompanyBadge';
@@ -89,10 +89,9 @@ export function JobCard({ job }: JobCardProps) {
 
         <Link
           to={job.detailPath || `/jobs/${encodeURIComponent(job.id)}`}
-          className="btn-sage-primary group/btn inline-flex items-center gap-1 rounded-sm px-3.5 py-1.5 font-mono text-xs font-bold"
+          className="btn-sage-primary inline-flex items-center px-3.5 py-1.5 text-xs font-medium"
         >
-          <span>View Details</span>
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true" />
+          View Details
         </Link>
       </div>
     </article>

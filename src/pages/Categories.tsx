@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight,
   Brain,
   Briefcase,
   Bug,
@@ -224,10 +223,9 @@ export function Categories() {
                   {hub.tagline}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#DDE2CB] pt-3 font-mono text-[11px] font-bold text-[#344B38] group-hover:text-[#567254]">
-                <span>Explore Portals</span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </div>
+              <span className="mt-3 text-xs font-medium text-[#567254] block">
+                {hub.companyCount} verified portals
+              </span>
             </Link>
           ))}
         </div>
@@ -259,20 +257,20 @@ export function Categories() {
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#E5E8CE] border border-[#A9B99B] text-[#344B38]">
                       <Icon className="h-5 w-5 shrink-0 text-[#567254]" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#567254]">
+                    <span className="text-xs font-semibold text-[#567254]">
                       {count} {count === 1 ? 'Company' : 'Companies'}
                     </span>
                   </div>
 
-                  <span className="font-mono text-[10px] text-[#777D72] block mt-5">
+                  <span className="text-[11px] text-[#777D72] block mt-4">
                     {meta.motto}
                   </span>
 
-                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
+                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#344B38] group-hover:underline transition-colors">
                     {category}
                   </h3>
 
-                  <p className="mt-2 text-xs leading-relaxed text-[#585E53]">
+                  <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#585E53]">
                     {meta.description}
                   </p>
 
@@ -280,7 +278,7 @@ export function Categories() {
                     {meta.highlights.map((h) => (
                       <span
                         key={h}
-                        className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] text-[#344B38]"
+                        className="rounded-full border border-[#DDE2CB] bg-[#EEF1DF] px-2.5 py-0.5 text-[11px] text-[#344B38]"
                       >
                         {h}
                       </span>
@@ -288,9 +286,8 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#DDE2CB] pt-4 font-mono text-xs font-bold text-[#344B38] group-hover:text-[#567254] transition-colors">
-                  <span>View Directory</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <div className="mt-5 border-t border-[#E6E9D7] pt-3 text-xs font-medium text-[#344B38] group-hover:underline">
+                  View directory
                 </div>
               </Link>
             );

@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { ALL_COMPANIES } from '../data/companiesRepository';
+import {
+  normalizeSearchHistoryQuery,
+  saveDiscoveryHistory,
+} from '../utils/searchHistory';
 import { getCompanyPath, resolveCompanyParam } from '../utils/companySlug';
 import { extractLocationHierarchy, parseLocation } from '../utils/locationUtils';
 import { CompanyBadge } from './CompanyBadge';
@@ -9,12 +13,12 @@ import { SelectDropdown } from './SelectDropdown';
 import { SlidingCompanyShowcase } from './SlidingCompanyShowcase';
 
 const SEARCH_SUGGESTIONS = [
-  { label: 'iOS internships for freshers', q: 'iOS internships for freshers' },
-  { label: 'Remote Java developer jobs', q: 'Remote Java developer jobs' },
-  { label: 'React companies in India', q: 'React companies hiring in India' },
-  { label: 'AI/ML companies in India', q: 'AI/ML companies in India' },
-  { label: 'UI/UX internships in Bangalore', q: 'UI/UX internships in Bangalore' },
-  { label: 'Data analyst jobs for graduates', q: 'Data analyst jobs for graduates' },
+  { label: 'iOS internships', q: 'iOS internships for freshers' },
+  { label: 'Remote Java jobs', q: 'Remote Java developer jobs' },
+  { label: 'React companies', q: 'React companies hiring in India' },
+  { label: 'AI/ML companies', q: 'AI/ML companies in India' },
+  { label: 'UI/UX internships', q: 'UI/UX internships in Bangalore' },
+  { label: 'Data analyst jobs', q: 'Data analyst jobs for graduates' },
 ];
 
 interface UnderratedGiant {
@@ -102,9 +106,12 @@ export function Hero() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = query.trim();
+    const trimmed = normalizeSearchHistoryQuery(query);
     const params = new URLSearchParams();
-    if (trimmed) params.set('q', trimmed);
+    if (trimmed) {
+      saveDiscoveryHistory(trimmed);
+      params.set('q', trimmed);
+    }
 
     if (location === 'Remote') {
       params.set('workMode', 'Remote');
@@ -123,6 +130,7 @@ export function Hero() {
   };
 
   const handleSuggestionClick = (suggestionQuery: string) => {
+    saveDiscoveryHistory(suggestionQuery);
     navigate(`/companies?q=${encodeURIComponent(suggestionQuery)}`);
   };
 
@@ -179,14 +187,11 @@ export function Hero() {
             <span className="font-display text-xs font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
               {company.name}
             </span>
-            <div className="flex items-center gap-1 shrink-0">
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#777D72] transition-transform duration-200 group-hover:text-[#344B38] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
           </div>
-          <span className="font-mono text-[10.5px] font-bold text-[#567254] block mt-0.5 truncate tracking-tight">
+          <span className="text-[11px] font-semibold text-[#567254] block mt-0.5 truncate">
             {company.metric}
           </span>
-          <p className="font-mono text-[9.5px] text-[#585E53] truncate mt-0.5 leading-relaxed">
+          <p className="text-[11px] text-[#585E53] truncate mt-0.5 leading-snug">
             {company.tagline}
           </p>
         </div>
@@ -198,7 +203,7 @@ export function Hero() {
     <section
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative border-b border-[#C9D0B6] bg-[#E5E8CE] pt-5 pb-9 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20 overflow-hidden"
+      className="relative border-b border-[#C9D0B6] bg-[#E5E8CE] pt-4 pb-8 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14 overflow-hidden"
     >
       {/* Subtle editorial grid backdrop */}
       <div className="editorial-grid pointer-events-none absolute inset-0 opacity-60" />
@@ -212,8 +217,8 @@ export function Hero() {
         }}
       >
         <div className="flex items-center justify-center gap-1.5 px-1 mb-1">
-          <span className="font-mono text-[9px] font-bold text-[#585E53] uppercase tracking-wider">
-            High Impact • 100M+ Scale
+          <span className="text-[10.5px] font-medium text-[#585E53] tracking-wide">
+            High Impact · 100M+ Scale
           </span>
         </div>
         {renderFlankCard(LEFT_FLANK_COMPANIES[0], -1.2, 0)}
@@ -247,7 +252,7 @@ export function Hero() {
         }}
       >
         <div className="flex items-center justify-center gap-1.5 px-1 mb-1">
-          <span className="font-mono text-[9px] font-bold text-[#585E53] uppercase tracking-wider">
+          <span className="text-[10.5px] font-medium text-[#585E53] tracking-wide">
             Underrated Market Giants
           </span>
         </div>
@@ -276,44 +281,44 @@ export function Hero() {
 
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
 
-        {/* Campaign Identification Pill */}
-        <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 sm:px-4 py-1 sm:py-1.5 shadow-xs text-center">
-          <span className="font-mono text-[10.5px] sm:text-[11px] font-semibold tracking-[0.04em] sm:tracking-[0.08em] text-[#344B38] leading-snug whitespace-nowrap">
-            <span className="sm:hidden">100% Free • Direct Career Portals</span>
-            <span className="hidden sm:inline">Verified Open Career Initiative • 100% Free Access</span>
+        {/* Campaign Identification Eyebrow */}
+        <div className="inline-flex max-w-full items-center justify-center rounded-full border border-[#C9D0B6] bg-[#F7F7EF]/90 px-3.5 py-1 text-center">
+          <span className="text-[11px] sm:text-xs font-medium text-[#344B38] leading-snug whitespace-nowrap">
+            <span className="sm:hidden">100% Free · Direct Career Portals</span>
+            <span className="hidden sm:inline">Verified Open Career Initiative · 100% Free Access</span>
           </span>
         </div>
 
         {/* 1. MAIN HERO: PAY ₹ 0 TO GET A JOB (Display Motif) */}
         <div
           aria-label="Pay 0 rupees to get a job"
-          className="mt-4 sm:mt-10 flex flex-col items-center select-none w-full"
+          className="mt-3 sm:mt-6 flex flex-col items-center select-none w-full"
         >
-          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(2rem,8.5vw,4.25rem)] leading-none mb-1 sm:mb-4 md:mb-5 hero-subhead-reveal">
+          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.75rem,7vw,3.4rem)] leading-none mb-1 sm:mb-3 hero-subhead-reveal">
             PAY
           </span>
 
           <span className="flex items-baseline justify-center tracking-tight">
-            <span className="font-display font-bold text-[#789575] text-[clamp(4.4rem,16vw,10.5rem)] leading-[0.85] tracking-[-0.02em] mr-1.5 sm:mr-3 md:mr-4 hero-rupee-reveal">
+            <span className="font-display font-bold text-[#789575] text-[clamp(4rem,13.5vw,8.5rem)] leading-[0.85] tracking-[-0.02em] mr-1.5 sm:mr-3 hero-rupee-reveal">
               ₹
             </span>
-            <span className="font-display font-bold text-[#344B38] text-[clamp(8rem,31vw,17rem)] leading-[0.84] tracking-[-0.05em] hero-monument-reveal">
+            <span className="font-display font-bold text-[#344B38] text-[clamp(7.25rem,25vw,13.5rem)] leading-[0.84] tracking-[-0.05em] hero-monument-reveal">
               0
             </span>
           </span>
 
-          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.9rem,7.5vw,4.25rem)] leading-none mt-1.5 sm:mt-5 md:mt-6 hero-subhead-reveal">
+          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.65rem,6.5vw,3.4rem)] leading-none mt-1.5 sm:mt-3.5 hero-subhead-reveal">
             TO GET A JOB
           </span>
         </div>
 
         {/* 2. BRAND MESSAGE & PRIMARY H1 */}
-        <div className="mt-4 sm:mt-10 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
-          <h1 className="font-display text-[clamp(1.125rem,4.6vw,1.875rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#435B41] text-balance">
+        <div className="mt-3.5 sm:mt-6 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
+          <h1 className="font-display text-[clamp(1.125rem,4.5vw,1.75rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#435B41] text-balance">
             <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
             <span className="inline-block text-[#344B38]">YOU JUST APPLY.</span>
           </h1>
-          <p className="mt-2 sm:mt-4 text-[13px] sm:text-[clamp(0.95rem,2vw,1.125rem)] leading-[1.5] text-[#292D29] max-w-[54ch] mx-auto text-pretty">
+          <p className="mt-2 sm:mt-3 text-[13px] sm:text-[clamp(0.95rem,1.8vw,1.0625rem)] leading-[1.5] text-[#292D29] max-w-[54ch] mx-auto text-pretty">
             <span className="sm:hidden">
               {ALL_COMPANIES.length} verified company career pages. Direct links. Zero fees.
             </span>
@@ -324,29 +329,26 @@ export function Hero() {
         </div>
 
         {/* 3. CALL TO ACTION BUTTONS */}
-        <div className="mt-5 sm:mt-10 grid grid-cols-[1.35fr_1fr] sm:flex sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-4 w-full max-w-md hero-cta-reveal">
+        <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 w-full max-w-md hero-cta-reveal">
           <Link
             to="/companies"
-            className="btn-sage-primary group inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-sm px-3.5 sm:px-7 font-mono text-[11.5px] sm:text-sm font-bold whitespace-nowrap shrink-0"
+            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-5 sm:px-6 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
           >
-            <span className="sm:hidden">Explore All</span>
-            <span className="hidden sm:inline">Explore Opportunities</span>
-            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span>Explore Opportunities</span>
           </Link>
 
           <button
             type="button"
             onClick={handleScrollToHowItWorks}
-            className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 sm:px-7 font-mono text-[11.5px] sm:text-sm font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#EEF1DF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-sage-secondary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-4 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
           >
             <span>How It Works</span>
-            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#567254]" />
           </button>
         </div>
 
-        {/* 4. Tactile Search Console */}
-        <form onSubmit={handleSearch} className="mt-5 sm:mt-10 w-full max-w-3xl hero-cta-reveal">
-          <div className="flex flex-col sm:flex-row items-stretch gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] p-2 shadow-md focus-within:border-[#344B38] transition-colors">
+        {/* 4. Search Console */}
+        <form onSubmit={handleSearch} className="mt-4 sm:mt-6 w-full max-w-3xl hero-cta-reveal">
+          <div className="flex flex-col sm:flex-row items-stretch gap-2 rounded-md border border-[#A9B99B] bg-[#F7F7EF] p-1.5 sm:p-2 focus-within:border-[#344B38] transition-colors">
             <div className="relative flex-1 flex items-center min-w-0">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#777D72]" aria-hidden="true" />
               <input
@@ -404,30 +406,33 @@ export function Hero() {
 
               <button
                 type="submit"
-                className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm px-5 font-mono text-xs font-bold shrink-0 whitespace-nowrap"
+                className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center px-5 text-xs sm:text-sm font-medium shrink-0 whitespace-nowrap"
               >
                 <span>Search</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </button>
             </div>
           </div>
         </form>
 
-        {/* Suggestion Pills */}
-        <div className="mt-4 sm:mt-5 w-full max-w-2xl mx-auto flex flex-wrap items-center justify-center gap-2 hero-cta-reveal">
-          <span className="font-mono text-[11px] font-medium text-[#585E53] w-full sm:w-auto text-center sm:mr-0.5">
-            Popular searches:
-          </span>
-          {SEARCH_SUGGESTIONS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => handleSuggestionClick(item.q)}
-              className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-3 py-1.5 text-xs font-medium text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#EEF1DF] active:scale-95 cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
+        {/* Compact Explore by Interest Strip */}
+        <div className="mt-3.5 sm:mt-4 w-full max-w-4xl mx-auto hero-cta-reveal">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center gap-1.5 sm:gap-2">
+            <span className="text-[11px] font-medium text-[#585E53] text-center shrink-0">
+              Explore by interest:
+            </span>
+            <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center sm:justify-center sm:flex-wrap gap-1.5 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+              {SEARCH_SUGGESTIONS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleSuggestionClick(item.q)}
+                  className="inline-flex min-h-[30px] items-center justify-center whitespace-nowrap rounded-full border border-[#D4DAC2] bg-[#EEF1DF]/80 px-2.5 py-1 text-[11.5px] font-medium text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#DCE1C4] cursor-pointer shrink-0"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Underrated Giants Logo & Scale Sliding Showcase */}

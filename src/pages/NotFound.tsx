@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Compass } from 'lucide-react';
+import { ArrowLeft, Compass } from 'lucide-react';
 
 export function NotFound() {
   useEffect(() => {
@@ -41,10 +41,9 @@ export function NotFound() {
         </Link>
         <Link
           to="/companies"
-          className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm px-5 py-2.5 font-mono text-xs font-bold"
+          className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
         >
-          <span>Browse Companies</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          Browse Companies
         </Link>
       </div>
     </div>

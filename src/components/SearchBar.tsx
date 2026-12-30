@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { ArrowRight, MapPin, Search, X } from 'lucide-react';
+import { MapPin, Search, X } from 'lucide-react';
 import { SelectDropdown } from './SelectDropdown';
 
 interface SearchBarProps {
@@ -95,10 +95,9 @@ export function SearchBar({
         {showSubmitButton && (
           <button
             type="submit"
-            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm px-5 font-mono text-xs font-bold shrink-0 whitespace-nowrap"
+            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center px-5 text-xs sm:text-sm font-medium shrink-0 whitespace-nowrap"
           >
             <span>{submitLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </button>
         )}
       </div>

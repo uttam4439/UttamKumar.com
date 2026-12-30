@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowUpRight,
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -411,10 +410,10 @@ export function OpportunityDetails() {
                 href={applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-mono text-xs font-semibold shadow-xs"
+                className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium"
               >
                 <span>Apply on Official Portal</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
               </a>
             )}
             <Link
@@ -570,35 +569,31 @@ export function OpportunityDetails() {
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
                 to={companyPath}
-                className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
               >
                 <span>All {effectiveOpp.companyName} Opportunities</span>
-                <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               </Link>
               {primaryHub && (
                 <Link
                   to={`/categories/${primaryHub.slug}`}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
                 >
                   <span>{primaryHub.name}</span>
-                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
               )}
               {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
                 >
                   <span>Verified Jobs Directory</span>
-                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
               ) : (
                 <Link
                   to="/companies"
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
                 >
                   <span>Browse Company Directory</span>
-                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -615,9 +610,9 @@ export function OpportunityDetails() {
             </h2>
             <Link
               to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : primaryHub ? `/categories/${primaryHub.slug}` : '/companies'}
-              className="font-mono text-xs font-medium text-[#567254] hover:text-[#344B38] hover:underline"
+              className="text-xs font-medium text-[#567254] underline decoration-[#A9B99B] underline-offset-4 hover:text-[#344B38]"
             >
-              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'View all verified jobs →' : 'Explore similar portals →'}
+              {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'View all verified jobs' : 'Explore similar portals'}
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">

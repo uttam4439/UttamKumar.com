@@ -47,7 +47,31 @@ export const UNIFIED_SEARCH_SUGGESTIONS: ReadonlyArray<{ label: string; query: s
   { label: 'Data analyst for graduates', query: 'Data analyst jobs for graduates' },
 ];
 
-const DISCOVERY_HISTORY_KEY = 'of_discovery_search_history_v1';
+import {
+  clearDiscoveryHistory,
+  createSearchHistoryRecorder,
+  HISTORY_COMMIT_DELAY_MS,
+  isSameSearchSessionContinuation,
+  isValidSearchHistoryQuery,
+  loadDiscoveryHistory,
+  MIN_HISTORY_QUERY_LENGTH,
+  normalizeSearchHistoryQuery,
+  saveDiscoveryHistory,
+  type SearchHistoryRecorder,
+} from '../utils/searchHistory';
+
+export {
+  clearDiscoveryHistory,
+  createSearchHistoryRecorder,
+  HISTORY_COMMIT_DELAY_MS,
+  isSameSearchSessionContinuation,
+  isValidSearchHistoryQuery,
+  loadDiscoveryHistory,
+  MIN_HISTORY_QUERY_LENGTH,
+  normalizeSearchHistoryQuery,
+  saveDiscoveryHistory,
+  type SearchHistoryRecorder,
+};
 const CANONICAL_COMPANY_BY_ID = new Map(ALL_COMPANIES.map((c) => [c.id, c]));
 const inFlightUnifiedRequests = new Map<
   string,
@@ -229,41 +253,7 @@ function sanitizeEdgeUnifiedResponse(payload: UnifiedCompanySearchResult): Unifi
   };
 }
 
-export function loadDiscoveryHistory(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(DISCOVERY_HISTORY_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 6)
-      : [];
-  } catch {
-    return [];
-  }
-}
 
-export function saveDiscoveryHistory(query: string): string[] {
-  const clean = query.trim();
-  if (!clean || typeof window === 'undefined') return loadDiscoveryHistory();
-  const next = [clean, ...loadDiscoveryHistory().filter((q) => q.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
-  try {
-    window.localStorage.setItem(DISCOVERY_HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // ignore storage quota errors
-  }
-  return next;
-}
-
-export function clearDiscoveryHistory(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    window.localStorage.removeItem(DISCOVERY_HISTORY_KEY);
-  } catch {
-    // ignore storage errors
-  }
-  return [];
-}
 
 function toUnifiedSearchResult(
   base: Omit<UnifiedCompanySearchResult, 'query' | 'meta'>,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Menu, PlusCircle, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 
 import { FEATURE_FLAGS } from '../config/features';
 
@@ -12,7 +12,7 @@ interface NavItemConfig {
 
 const NAV_ITEMS: NavItemConfig[] = [
   { label: 'Home', to: '/' },
-  { label: 'Live Opportunities', to: '/live-opportunities' },
+  { label: 'Active Opportunities', to: '/active-opportunities' },
   { label: 'Companies', to: '/companies' },
   ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ label: 'Jobs', to: '/jobs' }] : []),
   { label: 'CareerGuard', to: '/career-guard', beta: FEATURE_FLAGS.CAREER_GUARD_BETA },
@@ -32,7 +32,7 @@ export function Navbar() {
           {/* Left: Brand Wordmark & Product Mark */}
           <Link
             to="/"
-            className="group flex items-center gap-2 sm:gap-2.5 min-w-0"
+            className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
             onClick={() => setMobileOpen(false)}
           >
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[#344B38] font-mono text-[11px] font-bold text-[#F7F7EF] transition-colors group-hover:bg-[#567254]">
@@ -43,8 +43,8 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center Navigation Links */}
-          <nav className="hidden items-center gap-3 lg:gap-6 md:flex shrink-0" aria-label="Primary Navigation">
+          {/* Center Navigation Links (lg+ where all 5 items fit cleanly without crowding brand) */}
+          <nav className="hidden items-center gap-5 xl:gap-6 lg:flex shrink-0" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.label}
@@ -78,7 +78,7 @@ export function Navbar() {
               }}
               aria-label="Search companies and opportunities"
               title="Search companies and verified opportunities"
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#E5E8CE]"
+              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-[#C9D0B6] bg-[#EEF1DF]/80 text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#E5E8CE] cursor-pointer"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -86,20 +86,19 @@ export function Navbar() {
             <Link
               to="/contact"
               state={{ type: 'submit' }}
-              className="btn-sage-primary hidden h-9 items-center gap-1.5 rounded-sm px-3.5 font-mono text-[11px] font-bold whitespace-nowrap sm:inline-flex"
+              className="btn-sage-primary hidden h-9 items-center justify-center px-3.5 text-xs font-medium whitespace-nowrap sm:inline-flex"
             >
-              <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Submit an Opportunity</span>
+              <span>Submit Opportunity</span>
             </Link>
 
-            {/* Mobile Menu Button (Accessible, 40x40px touch target inside compact 56px navbar) */}
+            {/* Mobile/Tablet Menu Button (Accessible, 40x40px touch target inside compact 56px navbar) */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE]/60 text-[#344B38] transition-colors hover:border-[#789575] md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-[#C9D0B6] bg-[#EEF1DF]/80 text-[#344B38] transition-colors hover:border-[#789575] lg:hidden cursor-pointer"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -110,12 +109,12 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Accessible Navigation Drawer */}
+        {/* Mobile/Tablet Accessible Navigation Drawer */}
         {mobileOpen && (
           <nav
             id="mobile-navigation"
             aria-label="Mobile Navigation"
-            className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-[#C9D0B6] bg-[#F7F7EF] px-4 py-3.5 md:hidden shadow-lg"
+            className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-[#C9D0B6] bg-[#F7F7EF] px-4 py-3.5 lg:hidden shadow-lg"
           >
             <div className="flex flex-col space-y-1">
               {NAV_ITEMS.map((item) => (
@@ -125,9 +124,9 @@ export function Navbar() {
                   end={item.to === '/'}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex min-h-[48px] items-center justify-between rounded-sm px-3 py-3 text-sm font-medium transition-colors ${
+                    `flex min-h-[44px] items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#E5E8CE] text-[#344B38] font-bold border-l-2 border-[#567254]'
+                        ? 'bg-[#E5E8CE] text-[#344B38] font-semibold border-l-2 border-[#567254]'
                         : 'text-[#585E53] hover:bg-[#EEF1DF] hover:text-[#344B38]'
                     }`
                   }
@@ -140,7 +139,6 @@ export function Navbar() {
                       </span>
                     )}
                   </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#777D72]" />
                 </NavLink>
               ))}
 
@@ -149,10 +147,9 @@ export function Navbar() {
                   to="/contact"
                   state={{ type: 'submit' }}
                   onClick={() => setMobileOpen(false)}
-                  className="btn-sage-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm px-4 py-3 font-mono text-xs font-bold whitespace-nowrap"
+                  className="btn-sage-primary flex min-h-[44px] w-full items-center justify-center px-4 py-2.5 text-sm font-medium whitespace-nowrap"
                 >
-                  <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Submit an Opportunity</span>
+                  <span>Submit Opportunity</span>
                 </Link>
               </div>
             </div>
@@ -160,18 +157,17 @@ export function Navbar() {
         )}
       </header>
 
-      {/* Mobile Primary Action Strip (< 640px): Compact action bar when drawer is closed */}
+      {/* Mobile Secondary Action Strip (< 640px): Understated link bar when drawer is closed */}
       {!isSubmissionPage && !mobileOpen && (
-        <div className="sm:hidden border-b border-[#C9D0B6] bg-[#EEF1DF]">
-          <div className="mx-auto max-w-7xl px-4 py-1.5">
+        <div className="sm:hidden border-b border-[#C9D0B6] bg-[#EEF1DF]/85">
+          <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-1.5">
             <Link
               to="/contact"
               state={{ type: 'submit' }}
               onClick={() => setMobileOpen(false)}
-              className="btn-sage-primary flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-bold whitespace-nowrap"
+              className="inline-flex min-h-[32px] items-center justify-center text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38] whitespace-nowrap"
             >
-              <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Submit an Opportunity</span>
+              <span>Submit an opportunity</span>
             </Link>
           </div>
         </div>

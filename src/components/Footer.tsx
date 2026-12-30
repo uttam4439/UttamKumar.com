@@ -58,13 +58,13 @@ export function Footer() {
 
           {/* Directory Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="text-xs font-semibold text-[#344B38] mb-3">
               Discovery
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
               <li>
-                <Link to="/live-opportunities" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
-                  Live Opportunities
+                <Link to="/active-opportunities" className="inline-block py-1.5 sm:py-0.5 font-semibold text-[#344B38] hover:underline transition-colors">
+                  Active Opportunities
                 </Link>
               </li>
               <li>
@@ -112,7 +112,7 @@ export function Footer() {
 
           {/* Project & Trust (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="text-xs font-semibold text-[#344B38] mb-3">
               Project &amp; Community
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
@@ -144,7 +144,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>GitHub Issues</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
               </li>
             </ul>
@@ -152,7 +152,7 @@ export function Footer() {
 
           {/* Creator & Links (2 cols) */}
           <div className="md:col-span-2">
-            <h2 className="editorial-tag text-[#585E53] mb-3 normal-case tracking-normal font-semibold">
+            <h2 className="text-xs font-semibold text-[#344B38] mb-3">
               Curator
             </h2>
             <ul className="space-y-1 sm:space-y-2 text-xs font-medium text-[#585E53]">
@@ -164,7 +164,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>YouTube: @Uttams_life</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
               </li>
               <li>
@@ -175,11 +175,11 @@ export function Footer() {
                   className="inline-flex items-center gap-1 py-1.5 sm:py-0.5 hover:text-[#344B38] transition-colors"
                 >
                   <span>GitHub Repository</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
               </li>
               <li>
-                <span className="inline-block py-1 font-mono text-[10px] text-[#585E53]">
+                <span className="inline-block py-1 text-[11px] text-[#585E53]">
                   Curated by Uttam Kumar
                 </span>
               </li>
@@ -189,9 +189,9 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs font-mono text-[#585E53] text-center sm:text-left">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#585E53] text-center sm:text-left">
           <p suppressHydrationWarning>© {currentYear} Opportunity Finder. All rights reserved.</p>
-          <p className="break-words text-balance">Official Career Directory • Zero Resumes Collected • Always Free</p>
+          <p className="break-words text-balance">Official Career Directory · Zero Resumes Collected · Always Free</p>
         </div>
 
       </div>

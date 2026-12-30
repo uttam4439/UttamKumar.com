@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowUpRight,
   Building2,
   CheckCircle2,
   ExternalLink,
@@ -868,20 +867,19 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                         ? getCompanyPath(matched)
                         : `/companies/${report.directoryMatch.companyId}`;
                     })()}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors"
+                    className="btn-sage-secondary inline-flex min-h-[36px] items-center px-3 py-1.5 text-xs font-medium"
                   >
-                    <span>View Official Profile</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    View Official Profile
                   </Link>
                   {report.directoryMatch.careersUrl && isValidHttpUrl(report.directoryMatch.careersUrl) && (
                     <a
                       href={report.directoryMatch.careersUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-sage-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 py-1.5 font-mono text-xs font-bold"
+                      className="btn-sage-primary inline-flex min-h-[36px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                     >
                       <span>Open Official Career Page</span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -896,10 +894,9 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                 </p>
                 <Link
                   to="/companies"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-xs font-bold text-[#344B38] hover:underline"
+                  className="mt-1 inline-flex items-center text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38]"
                 >
-                  <span>Browse 743 Verified Companies</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Browse 743 verified companies
                 </Link>
               </div>
             )}

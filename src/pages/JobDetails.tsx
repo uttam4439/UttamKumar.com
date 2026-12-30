@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowUpRight,
   Briefcase,
   Calendar,
   CheckCheck,
@@ -114,10 +113,10 @@ export function JobDetails() {
                 href={job.applicationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-sage-primary inline-flex items-center justify-center gap-2 rounded-sm px-5 sm:px-6 py-3 font-mono text-xs font-bold text-center"
+                className="btn-sage-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium text-center"
               >
                 <span>Apply on Company Website</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
               </a>
             ) : (
               <button
@@ -303,10 +302,10 @@ export function JobDetails() {
                     href={job.applicationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sage-primary inline-flex items-center gap-2 rounded-sm px-5 py-3 font-mono text-xs font-bold"
+                    className="btn-sage-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium"
                   >
                     <span>Apply on Company Website</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
                   </a>
                 </div>
               )}
@@ -319,14 +318,14 @@ export function JobDetails() {
       {relatedJobs.length > 0 && (
         <section className="mt-12 sm:mt-14">
           <div className="flex items-center justify-between border-b border-[#C9D0B6] pb-4">
-            <h2 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">
+            <h2 className="text-xs font-semibold text-[#344B38]">
               More Opportunities in {job.category}
             </h2>
             <Link
               to={`/jobs?category=${encodeURIComponent(job.category)}`}
-              className="font-mono text-xs font-bold text-[#344B38] hover:underline"
+              className="text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38]"
             >
-              View category →
+              View category
             </Link>
           </div>
           <div className="mt-6">

@@ -4,7 +4,6 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   Briefcase,
   Building2,
   Check,
@@ -335,13 +334,12 @@ export function CareerGuard() {
               <button
                 type="button"
                 onClick={handleStartFresh}
-                className="btn-sage-primary inline-flex min-h-[48px] sm:min-h-[52px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-sm px-8 py-3 font-mono text-xs sm:text-sm font-bold cursor-pointer"
+                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-7 py-2.5 text-sm font-medium"
               >
-                <span>Start Security Check</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Start Security Check
               </button>
 
-              <span className="font-mono text-[11px] sm:text-xs text-[#585E53]">
+              <span className="text-xs text-[#585E53]">
                 Free to use. No account required.
               </span>
               {preloadedUrl && (
@@ -747,10 +745,9 @@ export function CareerGuard() {
                     <button
                       type="button"
                       onClick={handleContinue}
-                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
+                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
                     >
-                      <span>Continue</span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Continue
                     </button>
                   </div>
                 </div>

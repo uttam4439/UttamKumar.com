@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowUpRight,
   CheckCircle2,
-  ChevronDown,
-  Compass,
   Globe,
   ShieldCheck,
 } from 'lucide-react';
@@ -183,10 +180,9 @@ export function CategoryLanding() {
         </div>
         <Link
           to={`/companies${categoryData.directoryQuery}`}
-          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#E5E8CE] px-4 py-2 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors whitespace-nowrap"
+          className="btn-sage-secondary inline-flex min-h-[40px] shrink-0 items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap"
         >
-          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Advanced Filters</span>
+          Advanced Filters
         </Link>
       </section>
 
@@ -200,10 +196,9 @@ export function CategoryLanding() {
             {FEATURE_FLAGS.PUBLIC_JOBS_PAGE && (
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#567254] hover:text-[#344B38] hover:underline"
+                className="text-xs font-medium text-[#567254] underline decoration-[#A9B99B] underline-offset-4 hover:text-[#344B38]"
               >
-                <span>Browse all active jobs</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Browse all active jobs
               </Link>
             )}
           </div>
@@ -266,17 +261,14 @@ export function CategoryLanding() {
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
-              className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold cursor-pointer"
+              className="btn-sage-primary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
             >
-              <span>
-                Load {Math.min(PAGE_BATCH_SIZE, sortedCompanies.length - visibleCount)} More
-              </span>
-              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Load {Math.min(PAGE_BATCH_SIZE, sortedCompanies.length - visibleCount)} More
             </button>
             <button
               type="button"
               onClick={() => setVisibleCount(sortedCompanies.length)}
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+              className="btn-sage-secondary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
             >
               Show All ({sortedCompanies.length})
             </button>
@@ -313,12 +305,11 @@ export function CategoryLanding() {
                 className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 hover:border-[#789575]"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] text-[#567254]">
+                  <div className="flex items-center justify-between text-xs text-[#567254]">
                     <span className="inline-flex items-center gap-1">
                       <Globe className="h-3 w-3" aria-hidden="true" />
                       <span>{rel.companyCount} Portals</span>
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#777D72] group-hover:text-[#344B38]" aria-hidden="true" />
                   </div>
                   <h3 className="mt-2 font-display text-base font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
                     {rel.name}

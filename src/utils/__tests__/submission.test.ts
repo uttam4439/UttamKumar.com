@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { submitOpportunity } from '../../services/submissionService';
+import { submitActiveOpportunity, submitOpportunity } from '../../services/submissionService';
 
 // Mock localStorage for node test environment
 const storageMock: Record<string, string> = {};
@@ -144,5 +144,55 @@ describe('Opportunity Submission Service & Google Sheets Integration', () => {
     expect(queued[0].companyName).toBe('Zomato');
     expect(queued[0].officialUrl).toBe('https://www.zomato.com/careers');
     expect(queued[0].message).toBe('Restaurant discovery and food delivery.');
+  });
+
+  it('queues UIDAI Bengaluru Internship Programme 2026 as Pending, rejects duplicates, and strips undisclosed numbers', async () => {
+    const uidaiRes = await submitActiveOpportunity({
+      companyName: 'UIDAI Technology Centre',
+      title: 'UIDAI Bengaluru Internship Programme 2026',
+      opportunityType: 'Internship',
+      location: 'Bengaluru',
+      compensationStatus: 'Not disclosed',
+      salaryMin: 99999, // Must be cleared to null when Not disclosed
+      salaryMax: 99999,
+      compensationPeriod: 'monthly',
+      applicationStart: null,
+      applicationEnd: '2027-01-04',
+      sourceName: 'UIDAI LinkedIn Announcement',
+      sourceUrl: 'https://lnkd.in/p/g-_Ax2Ep',
+      applicationUrl: 'https://lnkd.in/d53WBznY',
+      eligibility: 'Refer to official announcement details link (https://lnkd.in/dtxkaBTb).',
+      description: 'UIDAI Technology Centre in Bengaluru Internship Programme 2026 with attractive stipend.',
+      email: 'curator@example.com',
+    });
+
+    expect(uidaiRes.success).toBe(true);
+    expect(uidaiRes.submissionId).toMatch(/^SUB-/);
+
+    const queued = JSON.parse(localStorageMock.getItem('of_pending_submissions') || '[]');
+    expect(queued).toHaveLength(1);
+    expect(queued[0].reviewStatus).toBe('Pending');
+    expect(queued[0].salaryMin).toBeNull();
+    expect(queued[0].salaryMax).toBeNull();
+    expect(queued[0].applicationStart).toBeNull();
+    expect(queued[0].applicationEnd).toBe('2027-01-04');
+
+    // Duplicate submission must be rejected cleanly
+    const dupRes = await submitActiveOpportunity({
+      companyName: '  uidai technology centre ',
+      title: 'UIDAI Bengaluru Internship Programme 2026',
+      opportunityType: 'Internship',
+      location: 'Bengaluru',
+      compensationStatus: 'Not disclosed',
+      applicationEnd: '2027-01-04',
+      sourceName: 'UIDAI LinkedIn Announcement',
+      sourceUrl: 'https://lnkd.in/p/g-_Ax2Ep',
+      applicationUrl: 'https://lnkd.in/d53WBznY',
+      eligibility: 'Same criteria',
+      description: 'Duplicate submission test for UIDAI Bengaluru Internship Programme 2026.',
+      email: 'curator@example.com',
+    });
+    expect(dupRes.success).toBe(false);
+    expect(dupRes.error?.message).toContain('already submitted');
   });
 });
