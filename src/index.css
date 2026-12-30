@@ -447,6 +447,7 @@
   color: var(--of-bg-surface);
   border: 1px solid var(--of-brand-forest);
   font-weight: 600;
+  text-decoration: none;
   transition: background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
 }
 
@@ -455,6 +456,7 @@
 .btn-primary:hover {
   background-color: var(--of-brand-forest-hover);
   border-color: var(--of-brand-forest-hover);
+  color: var(--of-bg-surface);
   box-shadow: 0 4px 10px -3px rgba(53, 75, 59, 0.25);
 }
 
@@ -463,6 +465,7 @@
 .btn-primary:active {
   background-color: #1F2E22;
   border-color: #1F2E22;
+  color: var(--of-bg-surface);
 }
 
 .btn-sage-secondary,

@@ -83,15 +83,6 @@ export function ActiveOpportunities() {
           }
           description="Explore internships, fellowships, and verified recruitment announcements with transparent deadlines and direct official application links."
           borderBottom={false}
-          action={
-            <Link
-              to="/contact"
-              state={{ type: 'active_opportunity' }}
-              className="btn-sage-secondary inline-flex min-h-[42px] items-center justify-center px-4 py-2 text-xs sm:text-[13px] whitespace-nowrap"
-            >
-              Submit an Opportunity
-            </Link>
-          }
         />
 
         {/* Compact Single-Row Horizontal Bar (Desktop) & Search + Filter Toggle (Mobile/Tablet) */}

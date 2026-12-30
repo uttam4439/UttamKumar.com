@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
 
 import { FEATURE_FLAGS } from '../config/features';
@@ -22,8 +22,6 @@ const NAV_ITEMS: NavItemConfig[] = [
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const isSubmissionPage = pathname === '/contact';
 
   return (
     <>
@@ -86,7 +84,7 @@ export function Navbar() {
             <Link
               to="/contact"
               state={{ type: 'active_opportunity' }}
-              className="btn-sage-primary hidden h-9 items-center justify-center px-3.5 text-xs font-medium whitespace-nowrap sm:inline-flex"
+              className="btn-sage-primary hidden h-9 items-center justify-center px-3.5 text-xs whitespace-nowrap sm:inline-flex"
             >
               <span>Submit Opportunity</span>
             </Link>
@@ -147,7 +145,7 @@ export function Navbar() {
                   to="/contact"
                   state={{ type: 'active_opportunity' }}
                   onClick={() => setMobileOpen(false)}
-                  className="btn-sage-primary flex min-h-[44px] w-full items-center justify-center px-4 py-2.5 text-sm font-medium whitespace-nowrap"
+                  className="btn-sage-primary flex min-h-[44px] w-full items-center justify-center px-4 py-2.5 text-sm whitespace-nowrap"
                 >
                   <span>Submit Opportunity</span>
                 </Link>
@@ -156,22 +154,6 @@ export function Navbar() {
           </nav>
         )}
       </header>
-
-      {/* Mobile Secondary Action Strip (< 640px): Understated link bar when drawer is closed */}
-      {!isSubmissionPage && !mobileOpen && (
-        <div className="sm:hidden border-b border-[#D4D9C4] bg-[#EEF0DF]/85">
-          <div className="of-container flex items-center justify-center py-1.5">
-            <Link
-              to="/contact"
-              state={{ type: 'active_opportunity' }}
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex min-h-[32px] items-center justify-center text-xs font-medium text-[#354B3B] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#354B3B] whitespace-nowrap"
-            >
-              <span>Submit an opportunity</span>
-            </Link>
-          </div>
-        </div>
-      )}
     </>
   );
 }
