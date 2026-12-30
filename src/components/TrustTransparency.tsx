@@ -1,4 +1,6 @@
 import { CheckCircle2, Globe, Info, Lock, ShieldCheck, UserCheck } from 'lucide-react';
+import { PageContainer } from './ui/PageContainer';
+import { SectionHeader } from './ui/SectionHeader';
 
 export function TrustTransparency() {
   const pillars = [
@@ -40,44 +42,38 @@ export function TrustTransparency() {
   ];
 
   return (
-    <section className="border-b border-[#C9D0B6] bg-[#E5E8CE] py-12 sm:py-16 lg:py-20 text-[#292D29]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* Header */}
-        <div className="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 sm:pb-8 border-b border-[#C9D0B6]">
-          <div>
-            <span className="text-xs font-semibold text-[#435B41]">
-              Trust &amp; Transparency
-            </span>
-            <h2 className="mt-2 font-display text-[clamp(1.65rem,4.5vw,2.75rem)] font-bold tracking-tight leading-[1.1] text-[#344B38] text-balance">
-              The Zero Rupee Standard
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#585E53] max-w-[54ch] leading-relaxed text-pretty">
-              Our pledge to job seekers, students, and professionals navigating their career search.
+    <section className="border-b border-[#D4D9C4] bg-[#E5E8CE] py-12 sm:py-16 lg:py-20 text-[#30372F]">
+      <PageContainer>
+        <SectionHeader
+          eyebrow="Trust & Transparency"
+          eyebrowIcon={ShieldCheck}
+          title="The Zero Rupee Standard"
+          description="Our pledge to job seekers, students, and professionals navigating their career search."
+          action={
+            <p className="text-xs text-[#585E53] md:text-right">
+              <span className="block font-semibold text-[#354B3B]">Free Career Discovery</span>
+              <span>Privacy-First Architecture</span>
             </p>
-          </div>
-
-          <p className="text-xs text-[#585E53] lg:text-right">
-            <span className="block font-semibold text-[#344B38]">Free Career Discovery</span>
-            <span>Privacy-First Architecture</span>
-          </p>
-        </div>
+          }
+        />
 
         {/* 5 Pillars Grid */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {pillars.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5"
+                className="of-surface flex flex-col justify-between p-5"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[#567254]">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-[#567254]">{item.tag}</span>
-                    <Icon className="h-4 w-4 shrink-0 text-[#789575]" aria-hidden="true" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D4D9C4] bg-[#EEF0DF] text-[#354B3B]">
+                      <Icon className="h-4 w-4 text-[#567254]" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
                   </div>
-                  <h3 className="mt-3 font-display text-base font-bold tracking-tight text-[#344B38]">
+                  <h3 className="mt-3.5 font-display text-base font-bold tracking-tight text-[#354B3B]">
                     {item.title}
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#585E53] text-pretty">
@@ -90,21 +86,22 @@ export function TrustTransparency() {
         </div>
 
         {/* Explicit Disclosure & Disclaimer Box */}
-        <div className="mt-8 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6">
+        <div className="of-surface mt-6 p-5 sm:p-6">
           <div className="flex items-start gap-3.5">
-            <Info className="h-5 w-5 shrink-0 text-[#567254] mt-0.5" aria-hidden="true" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4D9C4] bg-[#EEF0DF]">
+              <Info className="h-4 w-4 text-[#567254]" aria-hidden="true" />
+            </span>
             <div>
-              <span className="text-xs sm:text-sm font-semibold text-[#344B38] block">
+              <span className="text-xs sm:text-sm font-semibold text-[#354B3B] block">
                 Important Transparency Notice: The Free Access Guarantee
               </span>
-              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#292D29] text-pretty">
-                The <strong className="text-[#344B38]">&ldquo;0 ₹ TO GET A JOB&rdquo;</strong> message communicates <strong className="text-[#344B38]">100% free and open access</strong> to this career discovery platform. Opportunity Finder does not charge application fees, subscriptions, or placement fees. We are an open discovery index, <strong className="text-[#344B38]">not an employer or job agency</strong>. We do not promise, guarantee, or award job offers — hiring evaluations, selections, and outcomes remain solely in the control of the respective corporate employers.
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#30372F] text-pretty">
+                Opportunity Finder serves exclusively as a career navigation directory. We direct users straight to authentic corporate careers websites — never request payments, deposits, OTPs, or personal fees from candidates.
               </p>
             </div>
           </div>
         </div>
-
-      </div>
+      </PageContainer>
     </section>
   );
 }

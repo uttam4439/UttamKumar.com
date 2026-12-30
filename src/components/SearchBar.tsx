@@ -41,7 +41,7 @@ export function SearchBar({
       aria-label="Search job opportunities"
       className="w-full"
     >
-      <div className="group relative flex flex-col gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] p-2 shadow-sm transition-colors focus-within:border-[#344B38] md:flex-row md:items-center">
+      <div className="of-surface rounded-xl p-2 flex flex-col gap-2 md:flex-row md:items-center focus-within:border-[#354B3B] focus-within:ring-2 focus-within:ring-[#789575]/20 transition-all">
         {/* Main Search Input */}
         <div className="relative flex flex-1 items-center min-w-0">
           <Search
@@ -57,14 +57,14 @@ export function SearchBar({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className={`h-11 sm:h-10 w-full bg-transparent pl-9.5 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#292D29] placeholder:text-[#777D72] focus:outline-none text-ellipsis`}
+            className={`h-11 sm:h-10 w-full bg-transparent pl-9.5 ${value ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm font-medium text-[#30372F] placeholder:text-[#74796F] focus:outline-none text-ellipsis`}
           />
           {value && (
             <button
               type="button"
               onClick={() => onChange('')}
               aria-label="Clear search query"
-              className="absolute right-2 rounded-sm p-1.5 text-[#777D72] transition-colors hover:text-[#344B38] cursor-pointer"
+              className="absolute right-2 rounded p-1.5 text-[#74796F] transition-colors hover:text-[#354B3B] cursor-pointer"
             >
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -73,14 +73,14 @@ export function SearchBar({
 
         {/* Optional Location Select */}
         {showLocationSelect && onLocationChange && (
-          <div className="border-t border-[#DDE2CB] pt-2 md:border-l md:border-t-0 md:pl-2.5 md:pt-0">
+          <div className="border-t border-[#E4E7D4] pt-2 md:border-l md:border-t-0 md:pl-2.5 md:pt-0">
             <SelectDropdown
               leftIcon={MapPin}
               value={location}
               onChange={(e) => onLocationChange(e.target.value)}
               aria-label="Filter by location"
               wrapperClassName="w-full md:w-44"
-              selectClassName="bg-[#EEF1DF]/60 text-[#292D29]"
+              selectClassName="bg-[#EEF0DF]/65 text-[#30372F]"
             >
               {locationOptions.map((opt) => (
                 <option key={opt} value={opt}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { isValidHttpUrl } from '../utils/jobValidation';
 import { getCompanyPngLogo } from '../data/companyLogos';
+import { isValidHttpUrl } from '../utils/jobValidation';
 
 interface CompanyBadgeProps {
   company: string;
@@ -9,82 +9,110 @@ interface CompanyBadgeProps {
   priority?: boolean;
 }
 
-export function CompanyBadge({ company, logoUrl, size = 'sm', priority = false }: CompanyBadgeProps) {
-  const [imgError, setImgError] = useState(false);
+const MONOGRAM_PALETTES = [
+  'bg-[#EEF0DF] text-[#354B3B] border-[#C9D2BA]',
+  'bg-[#E3EFE4] text-[#265C35] border-[#B6D3BA]',
+  'bg-[#EAEAD8] text-[#3D4B32] border-[#C8CCAE]',
+  'bg-[#E5EBE7] text-[#2A4942] border-[#BDCBC4]',
+  'bg-[#F1EFE3] text-[#454E39] border-[#D2CEB8]',
+];
 
-  const initials = company
-    .replace(/\(sample\)/i, '')
+function resolveMonogramPalette(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return MONOGRAM_PALETTES[hash % MONOGRAM_PALETTES.length];
+}
+
+function resolveInitials(company: string): string {
+  const words = company
+    .replace(/[()]/g, ' ')
     .trim()
     .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
+    .filter(Boolean);
 
-  const sizeClass =
-    size === 'lg'
-      ? 'h-14 w-14 text-base rounded-sm'
-      : size === 'md'
-      ? 'h-11 w-11 text-xs rounded-sm'
-      : 'h-9 w-9 text-[11px] rounded-sm';
+  if (words.length === 0) return 'OF';
 
-  const pixelSize = size === 'lg' ? 56 : size === 'md' ? 44 : 36;
-  const loadingMode = priority ? 'eager' : 'lazy';
+  const first = words[0];
+  if (/^[A-Z0-9]{2,6}$/.test(first)) {
+    return first.slice(0, 2);
+  }
 
-  // 1. First priority: Check embedded verified authentic PNG logo (data-URI)
-  // This guarantees 100% reliable, zero-latency rendering across all base paths and environments.
-  const embeddedPng = getCompanyPngLogo(logoUrl || '') || getCompanyPngLogo(company);
+  if (words.length === 1) {
+    return first.slice(0, 2).toUpperCase();
+  }
 
-  if (embeddedPng) {
+  return `${first[0]}${words[1][0]}`.toUpperCase();
+}
+
+export function CompanyBadge({
+  company,
+  logoUrl,
+  size = 'sm',
+  priority = false,
+}: CompanyBadgeProps) {
+  const [imgError, setImgError] = useState(false);
+
+  const boxSizeClasses = {
+    sm: 'h-9 w-9 text-xs rounded-lg',
+    md: 'h-11 w-11 text-sm rounded-lg',
+    lg: 'h-14 w-14 text-base rounded-xl',
+  }[size];
+
+  const imgPadding = size === 'lg' ? 'p-1.5' : 'p-1';
+
+  const pxSize = {
+    sm: 36,
+    md: 44,
+    lg: 56,
+  }[size];
+
+  const rawTrimmed = logoUrl?.trim();
+  const baseUrl = import.meta.env.BASE_URL ?? '/';
+  const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+
+  const embeddedDataUri =
+    getCompanyPngLogo(rawTrimmed || '') || getCompanyPngLogo(company);
+
+  const externalOrLocalSrc = rawTrimmed
+    ? isValidHttpUrl(rawTrimmed)
+      ? rawTrimmed
+      : rawTrimmed.startsWith('/')
+        ? `${cleanBase}${rawTrimmed}`
+        : undefined
+    : undefined;
+
+  const imgSrc = embeddedDataUri || externalOrLocalSrc;
+
+  if (imgSrc && !imgError) {
     return (
-      <img
-        src={embeddedPng}
-        alt={`${company} logo`}
-        width={pixelSize}
-        height={pixelSize}
-        loading={loadingMode}
-        decoding="async"
-        className={`${sizeClass} shrink-0 border border-[#C9D0B6] bg-[#F7F7EF] object-contain p-1`}
-      />
+      <div
+        className={`flex shrink-0 items-center justify-center overflow-hidden border border-[#D4D9C4] bg-[#FCFBF7] shadow-[0_1px_2px_rgba(53,75,59,0.05)] ${imgPadding} ${boxSizeClasses}`}
+      >
+        <img
+          src={imgSrc}
+          alt={`${company} logo`}
+          width={pxSize}
+          height={pxSize}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+          onError={() => setImgError(true)}
+          className="h-full w-full object-contain"
+        />
+      </div>
     );
   }
 
-  // 2. Second priority: If an external or custom logoUrl is provided
-  const isLocalOrValid =
-    Boolean(logoUrl) &&
-    (logoUrl?.startsWith('/') ||
-      logoUrl?.startsWith('./') ||
-      logoUrl?.startsWith('data:') ||
-      isValidHttpUrl(logoUrl));
+  const palette = resolveMonogramPalette(company);
 
-  if (logoUrl && isLocalOrValid && !imgError) {
-    const baseUrl = import.meta.env.BASE_URL ?? '/';
-    const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
-    const resolvedSrc =
-      logoUrl.startsWith('/') && cleanBase && !logoUrl.startsWith(cleanBase)
-        ? `${cleanBase}${logoUrl}`
-        : logoUrl;
-
-    return (
-      <img
-        src={resolvedSrc}
-        alt={`${company} logo`}
-        width={pixelSize}
-        height={pixelSize}
-        loading={loadingMode}
-        decoding="async"
-        onError={() => setImgError(true)}
-        className={`${sizeClass} shrink-0 border border-[#C9D0B6] bg-[#F7F7EF] object-contain p-1`}
-      />
-    );
-  }
-
-  // 3. Fallback: Styled initials monogram
   return (
     <div
+      className={`flex shrink-0 items-center justify-center border font-display font-bold tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] select-none ${palette} ${boxSizeClasses}`}
       aria-hidden="true"
-      className={`${sizeClass} flex shrink-0 items-center justify-center border border-[#A9B99B] bg-[#E5E8CE] font-mono font-bold tracking-tight text-[#344B38] select-none`}
     >
-      {initials || 'OF'}
+      {resolveInitials(company)}
     </div>
   );
 }

@@ -160,7 +160,7 @@ export function Hero() {
     <div className="relative flex flex-col items-center">
       {/* Subtle 3D Hanging Pin & Thread Anchor */}
       <div className="flex flex-col items-center pointer-events-none select-none -mb-px z-10" aria-hidden="true">
-        <span className="h-2 w-2 rounded-full border border-[#567254] bg-[#F7F7EF] shadow-xs" />
+        <span className="h-2 w-2 rounded-full border border-[#567254] bg-[#F8F8F0] shadow-xs" />
         <span className="h-2.5 w-px bg-[#8CA17E]" />
       </div>
 
@@ -179,12 +179,12 @@ export function Hero() {
             '--sparkle-delay': `${index * 0.4}s`,
           } as React.CSSProperties
         }
-        className="hero-hanging-card group flex items-start gap-3 rounded-md p-3.5 w-56 2xl:w-64"
+        className="hero-hanging-card group flex items-start gap-3 rounded-xl p-3.5 w-56 2xl:w-64"
       >
         <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" priority />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="font-display text-xs font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
+            <span className="font-display text-xs font-bold text-[#354B3B] group-hover:text-[#27392A] transition-colors truncate">
               {company.name}
             </span>
           </div>
@@ -203,7 +203,7 @@ export function Hero() {
     <section
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative border-b border-[#C9D0B6] bg-[#E5E8CE] pt-4 pb-8 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14 overflow-hidden"
+      className="relative border-b border-[#D4D9C4] bg-[#E5E8CE] pt-4 pb-8 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14 overflow-hidden"
     >
       {/* Subtle editorial grid backdrop */}
       <div className="editorial-grid pointer-events-none absolute inset-0 opacity-60" />
@@ -279,11 +279,11 @@ export function Hero() {
         {renderFlankCard(RIGHT_FLANK_COMPANIES[2], 0.8, 5)}
       </div>
 
-      <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+      <div className="relative of-container flex flex-col items-center text-center">
 
         {/* Campaign Identification Eyebrow */}
-        <div className="inline-flex max-w-full items-center justify-center rounded-full border border-[#C9D0B6] bg-[#F7F7EF]/90 px-3.5 py-1 text-center">
-          <span className="text-[11px] sm:text-xs font-medium text-[#344B38] leading-snug whitespace-nowrap">
+        <div className="inline-flex max-w-full items-center justify-center rounded-full border border-[#D4D9C4] bg-[#F8F8F0]/95 px-3.5 py-1 text-center shadow-[0_1px_2px_rgba(53,75,59,0.04)]">
+          <span className="text-[11px] sm:text-xs font-medium text-[#354B3B] leading-snug whitespace-nowrap">
             <span className="sm:hidden">100% Free · Direct Career Portals</span>
             <span className="hidden sm:inline">Verified Open Career Initiative · 100% Free Access</span>
           </span>
@@ -294,7 +294,7 @@ export function Hero() {
           aria-label="Pay 0 rupees to get a job"
           className="mt-3 sm:mt-6 flex flex-col items-center select-none w-full"
         >
-          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.75rem,7vw,3.4rem)] leading-none mb-1 sm:mb-3 hero-subhead-reveal">
+          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#354B3B] text-[clamp(1.75rem,7vw,3.4rem)] leading-none mb-1 sm:mb-3 hero-subhead-reveal">
             PAY
           </span>
 
@@ -302,23 +302,23 @@ export function Hero() {
             <span className="font-display font-bold text-[#789575] text-[clamp(4rem,13.5vw,8.5rem)] leading-[0.85] tracking-[-0.02em] mr-1.5 sm:mr-3 hero-rupee-reveal">
               ₹
             </span>
-            <span className="font-display font-bold text-[#344B38] text-[clamp(7.25rem,25vw,13.5rem)] leading-[0.84] tracking-[-0.05em] hero-monument-reveal">
+            <span className="font-display font-bold text-[#354B3B] text-[clamp(7.25rem,25vw,13.5rem)] leading-[0.84] tracking-[-0.05em] hero-monument-reveal">
               0
             </span>
           </span>
 
-          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#344B38] text-[clamp(1.65rem,6.5vw,3.4rem)] leading-none mt-1.5 sm:mt-3.5 hero-subhead-reveal">
+          <span className="font-display font-bold uppercase tracking-tight sm:tracking-[-0.03em] text-[#354B3B] text-[clamp(1.65rem,6.5vw,3.4rem)] leading-none mt-1.5 sm:mt-3.5 hero-subhead-reveal">
             TO GET A JOB
           </span>
         </div>
 
         {/* 2. BRAND MESSAGE & PRIMARY H1 */}
         <div className="mt-3.5 sm:mt-6 max-w-2xl text-center hero-message-reveal px-1 sm:px-0">
-          <h1 className="font-display text-[clamp(1.125rem,4.5vw,1.75rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#435B41] text-balance">
+          <h1 className="font-display text-[clamp(1.125rem,4.5vw,1.75rem)] font-bold uppercase tracking-[-0.015em] leading-[1.2] text-[#4B6649] text-balance">
             <span className="inline-block">I FIND OPPORTUNITIES.</span>{' '}
-            <span className="inline-block text-[#344B38]">YOU JUST APPLY.</span>
+            <span className="inline-block text-[#354B3B]">YOU JUST APPLY.</span>
           </h1>
-          <p className="mt-2 sm:mt-3 text-[13px] sm:text-[clamp(0.95rem,1.8vw,1.0625rem)] leading-[1.5] text-[#292D29] max-w-[54ch] mx-auto text-pretty">
+          <p className="mt-2 sm:mt-3 text-[13px] sm:text-[clamp(0.95rem,1.8vw,1.0625rem)] leading-[1.55] text-[#30372F] max-w-[54ch] mx-auto text-pretty">
             <span className="sm:hidden">
               {ALL_COMPANIES.length} verified company career pages. Direct links. Zero fees.
             </span>
@@ -332,7 +332,7 @@ export function Hero() {
         <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 w-full max-w-md hero-cta-reveal">
           <Link
             to="/companies"
-            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-5 sm:px-6 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
+            className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-5 sm:px-6 text-xs sm:text-sm whitespace-nowrap shrink-0"
           >
             <span>Explore Opportunities</span>
           </Link>
@@ -340,7 +340,7 @@ export function Hero() {
           <button
             type="button"
             onClick={handleScrollToHowItWorks}
-            className="btn-sage-secondary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-4 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
+            className="btn-sage-secondary inline-flex min-h-[44px] sm:min-h-[42px] items-center justify-center px-4 sm:px-5 text-xs sm:text-sm whitespace-nowrap shrink-0"
           >
             <span>How It Works</span>
           </button>
@@ -348,30 +348,30 @@ export function Hero() {
 
         {/* 4. Search Console */}
         <form onSubmit={handleSearch} className="mt-4 sm:mt-6 w-full max-w-3xl hero-cta-reveal">
-          <div className="flex flex-col sm:flex-row items-stretch gap-2 rounded-md border border-[#A9B99B] bg-[#F7F7EF] p-1.5 sm:p-2 focus-within:border-[#344B38] transition-colors">
+          <div className="of-surface flex flex-col sm:flex-row items-stretch gap-2 p-2 focus-within:border-[#354B3B] focus-within:ring-2 focus-within:ring-[#789575]/20 transition-all">
             <div className="relative flex-1 flex items-center min-w-0">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#777D72]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[#585E53]" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search companies, roles, skills, location, or natural-language requirements"
                 placeholder="Search role, skills, domain, or company (e.g. 'Remote Java developer jobs')..."
-                className={`h-11 sm:h-10 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#292D29] placeholder:text-[#777D72] focus:outline-none font-medium text-ellipsis`}
+                className={`h-11 sm:h-10 w-full bg-transparent pl-10 ${query ? 'pr-9' : 'pr-3'} text-[13px] sm:text-sm text-[#30372F] placeholder:text-[#74796F] focus:outline-none font-medium text-ellipsis`}
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search query"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1.5 text-[#777D72] hover:text-[#344B38] transition-colors cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[#74796F] hover:text-[#354B3B] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#DDE2CB] pt-2 sm:border-t-0 sm:border-l sm:pl-2.5 sm:pt-0 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-[#E4E7D4] pt-2 sm:border-t-0 sm:border-l sm:pl-2.5 sm:pt-0 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
 
                 <SelectDropdown
@@ -379,23 +379,23 @@ export function Hero() {
                   onChange={(e) => setLocation(e.target.value)}
                   aria-label="Select country or state"
                   wrapperClassName="w-full sm:w-44 md:w-48"
-                  selectClassName="bg-[#EEF1DF]/60 text-[#292D29]"
+                  selectClassName="bg-[#EEF0DF]/65 text-[#30372F]"
                 >
                   <option value="All">All Locations</option>
                   <option value="Remote">Remote Only</option>
                   {locationHierarchy.countries.length > 0 && (
-                    <optgroup label="Countries" className="bg-[#F7F7EF] text-[#585E53]">
+                    <optgroup label="Countries" className="bg-[#F8F8F0] text-[#585E53]">
                       {locationHierarchy.countries.map((country) => (
-                        <option key={country} value={`country:${country}`} className="bg-[#F7F7EF] text-[#292D29]">
+                        <option key={country} value={`country:${country}`} className="bg-[#F8F8F0] text-[#30372F]">
                           {country}
                         </option>
                       ))}
                     </optgroup>
                   )}
                   {locationHierarchy.allStates.length > 0 && (
-                    <optgroup label="States / Regions" className="bg-[#F7F7EF] text-[#585E53]">
+                    <optgroup label="States / Regions" className="bg-[#F8F8F0] text-[#585E53]">
                       {locationHierarchy.allStates.map((st) => (
-                        <option key={st} value={`state:${st}`} className="bg-[#F7F7EF] text-[#292D29]">
+                        <option key={st} value={`state:${st}`} className="bg-[#F8F8F0] text-[#30372F]">
                           {st}
                         </option>
                       ))}
@@ -406,7 +406,7 @@ export function Hero() {
 
               <button
                 type="submit"
-                className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center px-5 text-xs sm:text-sm font-medium shrink-0 whitespace-nowrap"
+                className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center px-5 text-xs sm:text-sm shrink-0 whitespace-nowrap"
               >
                 <span>Search</span>
               </button>
@@ -426,7 +426,7 @@ export function Hero() {
                   key={item.label}
                   type="button"
                   onClick={() => handleSuggestionClick(item.q)}
-                  className="inline-flex min-h-[30px] items-center justify-center whitespace-nowrap rounded-full border border-[#D4DAC2] bg-[#EEF1DF]/80 px-2.5 py-1 text-[11.5px] font-medium text-[#344B38] transition-colors hover:border-[#789575] hover:bg-[#DCE1C4] cursor-pointer shrink-0"
+                  className="of-chip min-h-[30px] justify-center whitespace-nowrap px-3 py-1 text-[11.5px] cursor-pointer shrink-0"
                 >
                   {item.label}
                 </button>

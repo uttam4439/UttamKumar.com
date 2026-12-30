@@ -11,6 +11,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CompanyBadge } from '../components/CompanyBadge';
+import { PageContainer } from '../components/ui/PageContainer';
+import { StatusBadge } from '../components/ui/StatusBadge';
 import { FEATURE_FLAGS } from '../config/features';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { ALL_CATEGORY_DEFINITIONS } from '../data/categoryPages';
@@ -121,8 +123,8 @@ export function OpportunityDetails() {
 
   if (!effectiveOpp) {
     return (
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 text-center text-[#292D29]">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#344B38]">
+      <PageContainer className="py-16 text-center text-[#30372F]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#354B3B]">
           Verified Opportunity Not Found
         </h1>
         <p className="mt-2.5 text-sm text-[#585E53]">
@@ -131,19 +133,19 @@ export function OpportunityDetails() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : '/'}
-            className="btn-sage-primary inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 py-2 font-mono text-xs font-medium"
+            className="btn-sage-primary inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-xs sm:text-sm"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'Browse Verified Jobs' : 'Return Home'}</span>
           </Link>
           <Link
             to="/companies"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-4 py-2 font-mono text-xs font-medium text-[#344B38] hover:border-[#789575]"
+            className="btn-sage-secondary inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-xs sm:text-sm"
           >
             <span>Explore Companies</span>
           </Link>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
@@ -246,13 +248,13 @@ export function OpportunityDetails() {
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Breadcrumb & Back */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Breadcrumb" className="min-w-0">
-          <ol className="flex flex-wrap items-center gap-1 font-mono text-xs text-[#585E53]">
+          <ol className="flex flex-wrap items-center gap-1 text-xs text-[#585E53]">
             <li>
-              <Link to="/" className="hover:text-[#344B38] transition-colors">
+              <Link to="/" className="hover:text-[#354B3B] transition-colors">
                 Home
               </Link>
             </li>
@@ -262,7 +264,7 @@ export function OpportunityDetails() {
                   <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
                 </li>
                 <li>
-                  <Link to="/jobs" className="hover:text-[#344B38] transition-colors">
+                  <Link to="/jobs" className="hover:text-[#354B3B] transition-colors">
                     Verified Jobs
                   </Link>
                 </li>
@@ -273,7 +275,7 @@ export function OpportunityDetails() {
                   <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
                 </li>
                 <li>
-                  <Link to="/companies" className="hover:text-[#344B38] transition-colors">
+                  <Link to="/companies" className="hover:text-[#354B3B] transition-colors">
                     Companies
                   </Link>
                 </li>
@@ -287,7 +289,7 @@ export function OpportunityDetails() {
                 <li className="min-w-0">
                   <Link
                     to={`/categories/${primaryHub.slug}`}
-                    className="hover:text-[#344B38] transition-colors truncate"
+                    className="hover:text-[#354B3B] transition-colors truncate"
                   >
                     {primaryHub.name}
                   </Link>
@@ -297,7 +299,7 @@ export function OpportunityDetails() {
             <li aria-hidden="true">
               <ChevronRight className="h-3.5 w-3.5 text-[#789575]" />
             </li>
-            <li aria-current="page" className="font-semibold text-[#344B38] truncate">
+            <li aria-current="page" className="font-semibold text-[#354B3B] truncate">
               {effectiveOpp.title}
             </li>
           </ol>
@@ -306,7 +308,7 @@ export function OpportunityDetails() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#585E53] hover:text-[#344B38] transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#585E53] hover:text-[#354B3B] transition-colors cursor-pointer shrink-0"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back</span>
@@ -317,12 +319,12 @@ export function OpportunityDetails() {
       {!isActiveEligible && (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-[#D4B475] bg-[#FDF9EC] p-4 sm:p-5 text-[#5C4315]"
+          className="mt-4 rounded-xl border border-[#D8BE84] bg-[#FBF4E1] p-4 sm:p-5 text-[#725210]"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="h-5 w-5 shrink-0 text-[#946818] mt-0.5" aria-hidden="true" />
             <div className="space-y-1.5">
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#4A3510]">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#725210]">
                 {isExpired
                   ? 'Application Deadline Passed — Listing Closed'
                   : 'This Opening Is Closed or Awaiting Re-Verification'}
@@ -333,14 +335,14 @@ export function OpportunityDetails() {
               <div className="pt-1 flex flex-wrap gap-2.5">
                 <Link
                   to={companyPath}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm bg-[#344B38] px-3.5 py-1.5 font-mono text-xs font-medium text-[#F7F7EF] hover:bg-[#27392A]"
+                  className="btn-sage-primary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>View {effectiveOpp.companyName} Career Profile</span>
                 </Link>
                 <Link
                   to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : '/categories'}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-3.5 py-1.5 font-mono text-xs font-medium text-[#344B38]"
+                  className="btn-sage-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   <span>
                     {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'Browse Active Jobs' : 'Explore Career Categories'}
@@ -353,9 +355,9 @@ export function OpportunityDetails() {
       )}
 
       {/* Main Opportunity Surface */}
-      <article className="mt-4 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 space-y-6">
+      <article className="of-surface mt-4 p-5 sm:p-8 space-y-6">
         {/* A. Compact Role Header */}
-        <header className="flex flex-col md:flex-row md:items-start justify-between gap-5 border-b border-[#DDE2CB] pb-6">
+        <header className="flex flex-col md:flex-row md:items-start justify-between gap-5 border-b border-[#E4E7D4] pb-6">
           <div className="flex items-start gap-4 min-w-0 flex-1">
             <CompanyBadge
               company={effectiveOpp.companyName}
@@ -364,8 +366,8 @@ export function OpportunityDetails() {
               priority
             />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-medium text-[#567254]">
-                <Link to={companyPath} className="hover:text-[#344B38] hover:underline">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#567254]">
+                <Link to={companyPath} className="hover:text-[#354B3B] hover:underline">
                   {effectiveOpp.companyName}
                 </Link>
                 {effectiveOpp.jobCategory && (
@@ -376,29 +378,23 @@ export function OpportunityDetails() {
                 )}
               </div>
 
-              <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#344B38] leading-tight break-words">
+              <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#354B3B] leading-tight break-words">
                 {effectiveOpp.title}
               </h1>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-[#585E53]">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 {isActiveEligible ? (
-                  <span className="inline-flex items-center gap-1.5 text-[#344B38] font-medium">
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
-                    <span>
-                      Verified Official Source
-                      {lastVerifiedFormatted ? ` · ${lastVerifiedFormatted}` : ''}
-                    </span>
-                  </span>
+                  <StatusBadge tone="open" icon={ShieldCheck}>
+                    Verified Official Source
+                    {lastVerifiedFormatted ? ` · ${lastVerifiedFormatted}` : ''}
+                  </StatusBadge>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-[#8A5A12] font-medium">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Inactive / Pending Verification</span>
-                  </span>
+                  <StatusBadge tone="warning" icon={AlertTriangle}>
+                    Inactive / Pending Verification
+                  </StatusBadge>
                 )}
                 {hasJobPostingSchema && (
-                  <span className="rounded-sm bg-[#EEF1DF] px-2 py-0.5 text-[11px] text-[#344B38]">
-                    Direct Official ATS
-                  </span>
+                  <StatusBadge tone="verified">Direct Official ATS</StatusBadge>
                 )}
               </div>
             </div>
@@ -410,7 +406,7 @@ export function OpportunityDetails() {
                 href={applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium"
+                className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2 text-xs sm:text-sm"
               >
                 <span>Apply on Official Portal</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
@@ -423,7 +419,7 @@ export function OpportunityDetails() {
                 companyName: effectiveOpp.companyName,
                 officialUrl: applyUrl,
               }}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3.5 py-2 font-mono text-xs font-medium text-[#585E53] hover:border-[#789575] hover:text-[#344B38] transition-colors"
+              className="btn-sage-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 px-3.5 py-2 text-xs text-[#585E53]"
             >
               <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Report Expired or Broken Link</span>
@@ -432,21 +428,21 @@ export function OpportunityDetails() {
         </header>
 
         {/* B. Structured Opportunity Details */}
-        <section aria-labelledby="role-details-heading" className="border-b border-[#DDE2CB] pb-6">
+        <section aria-labelledby="role-details-heading" className="border-b border-[#E4E7D4] pb-6">
           <h2 id="role-details-heading" className="sr-only">
             Structured Role Metadata
           </h2>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {factItems.map((item) => (
-              <div key={item.label} className="min-w-0">
-                <dt className="font-mono text-[11px] font-medium text-[#567254]">
+              <div key={item.label} className="rounded-lg border border-[#E2E6CF] bg-[#EEF0DF]/55 p-3.5 min-w-0">
+                <dt className="text-[11.5px] font-semibold text-[#567254]">
                   {item.label}
                 </dt>
-                <dd className="mt-1 text-xs sm:text-[13px] font-medium text-[#292D29] break-words leading-snug">
+                <dd className="mt-1 text-xs sm:text-[13px] font-medium text-[#30372F] break-words leading-snug">
                   {item.to ? (
                     <Link
                       to={item.to}
-                      className="text-[#344B38] underline underline-offset-2 hover:text-[#27392A]"
+                      className="text-[#354B3B] underline underline-offset-2 hover:text-[#27392A]"
                     >
                       {item.value}
                     </Link>
@@ -460,11 +456,11 @@ export function OpportunityDetails() {
         </section>
 
         {/* C. Visible Description matching JobPosting.description verbatim */}
-        <section aria-labelledby="opp-overview-heading" className="space-y-2.5">
-          <h2 id="opp-overview-heading" className="font-display text-lg font-bold text-[#344B38]">
+        <section aria-labelledby="opp-overview-heading" className="space-y-3">
+          <h2 id="opp-overview-heading" className="font-display text-lg font-bold text-[#354B3B]">
             Opportunity Overview
           </h2>
-          <p className="max-w-[76ch] text-sm sm:text-[15px] leading-relaxed text-[#292D29] whitespace-pre-line">
+          <p className="max-w-[70ch] text-sm sm:text-[15px] leading-relaxed text-[#30372F] whitespace-pre-line">
             {effectiveOpp.description}
           </p>
           {allSkills.length > 0 && (
@@ -472,7 +468,7 @@ export function OpportunityDetails() {
               {allSkills.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-sm border border-[#DDE2CB] bg-[#FAFBF5] px-2.5 py-1 font-mono text-[11px] font-medium text-[#344B38]"
+                  className="of-chip px-2.5 py-1 text-xs"
                 >
                   {skill}
                 </span>
@@ -481,33 +477,31 @@ export function OpportunityDetails() {
           )}
         </section>
 
-        {/* D. Phase 5: Transparent CareerGuard Verification & Official Source Evidence */}
+        {/* D. Transparent CareerGuard Verification & Official Source Evidence */}
         <section
           aria-labelledby="verification-evidence-heading"
-          className="rounded-md border border-[#C9D0B6] bg-[#EEF1DF]/75 p-4 sm:p-5 space-y-4"
+          className="of-surface-soft p-5 space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D4D9C4] pb-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
               <h2
                 id="verification-evidence-heading"
-                className="font-display text-base font-bold text-[#344B38]"
+                className="font-display text-base font-bold text-[#354B3B]"
               >
                 CareerGuard Source Verification Summary
               </h2>
             </div>
-            <span className="font-mono text-[11px] font-medium text-[#567254]">
-              CareerGuard · BETA
-            </span>
+            <StatusBadge tone="beta">CareerGuard · Beta</StatusBadge>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {verificationChecks.map((check) => (
               <div
                 key={check.label}
-                className="rounded-sm border border-[#DDE2CB] bg-[#F7F7EF] p-3 space-y-1"
+                className="rounded-lg border border-[#D4D9C4] bg-[#F8F8F0] p-3.5 space-y-1"
               >
-                <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#344B38]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B3B]">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
                   <span>{check.label}</span>
                 </div>
@@ -517,21 +511,21 @@ export function OpportunityDetails() {
           </div>
 
           {effectiveOpp.verificationSummary && (
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[#292D29]">
-              <strong className="font-semibold text-[#344B38]">Verification Audit Note: </strong>
+            <p className="text-xs sm:text-[13px] leading-relaxed text-[#30372F]">
+              <strong className="font-semibold text-[#354B3B]">Verification Audit Note: </strong>
               {effectiveOpp.verificationSummary}
             </p>
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <div className="min-w-0 text-xs text-[#585E53]">
-              <span className="font-mono font-semibold text-[#344B38]">Official Source URL: </span>
+              <span className="font-semibold text-[#354B3B]">Official Source URL: </span>
               {applyUrl ? (
                 <a
                   href={applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[#344B38] underline underline-offset-2 break-all hover:text-[#27392A]"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[#354B3B] underline underline-offset-2 break-all hover:text-[#27392A]"
                 >
                   <span>{effectiveOpp.originalSourceUrl || applyUrl}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -544,15 +538,15 @@ export function OpportunityDetails() {
             {applyUrl && (
               <Link
                 to={`/career-guard?url=${encodeURIComponent(applyUrl)}`}
-                className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-medium text-[#344B38] hover:border-[#344B38] hover:bg-[#E5E8CE] transition-colors"
+                className="btn-sage-secondary inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs"
               >
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
                 <span>Inspect URL in CareerGuard (Beta)</span>
               </Link>
             )}
           </div>
 
-          <p className="border-t border-[#DDE2CB] pt-3 font-mono text-[11px] leading-relaxed text-[#585E53]">
+          <p className="border-t border-[#D4D9C4] pt-3 text-xs leading-relaxed text-[#585E53]">
             Transparency note: Opportunity Finder is an independent discovery directory, not a recruitment agency or fee-charging intermediary. Automated verification checks domain legitimacy and endpoint reachability; always review official offer terms directly with {effectiveOpp.companyName}.
           </p>
         </section>
@@ -560,23 +554,23 @@ export function OpportunityDetails() {
         {/* E. Company Portal & Primary Category Hub Links */}
         <section
           aria-labelledby="related-hubs-heading"
-          className="border-t border-[#DDE2CB] pt-5 flex flex-wrap items-center justify-between gap-3"
+          className="border-t border-[#E4E7D4] pt-5 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="space-y-1">
-            <h2 id="related-hubs-heading" className="font-mono text-xs font-semibold text-[#567254]">
+          <div className="space-y-1.5">
+            <h2 id="related-hubs-heading" className="text-xs font-semibold text-[#567254]">
               Explore More Verified Opportunities
             </h2>
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
                 to={companyPath}
-                className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                className="of-chip px-3 py-1.5 text-xs"
               >
                 <span>All {effectiveOpp.companyName} Opportunities</span>
               </Link>
               {primaryHub && (
                 <Link
                   to={`/categories/${primaryHub.slug}`}
-                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="of-chip px-3 py-1.5 text-xs"
                 >
                   <span>{primaryHub.name}</span>
                 </Link>
@@ -584,14 +578,14 @@ export function OpportunityDetails() {
               {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? (
                 <Link
                   to="/jobs"
-                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="of-chip px-3 py-1.5 text-xs"
                 >
                   <span>Verified Jobs Directory</span>
                 </Link>
               ) : (
                 <Link
                   to="/companies"
-                  className="inline-flex items-center rounded-full border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors"
+                  className="of-chip px-3 py-1.5 text-xs"
                 >
                   <span>Browse Company Directory</span>
                 </Link>
@@ -605,32 +599,32 @@ export function OpportunityDetails() {
       {relatedOpportunities.length > 0 && (
         <section aria-labelledby="related-openings-heading" className="mt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
-            <h2 id="related-openings-heading" className="font-display text-lg font-bold text-[#344B38]">
+            <h2 id="related-openings-heading" className="font-display text-lg font-bold text-[#354B3B]">
               Related Verified Opportunities
             </h2>
             <Link
               to={FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? '/jobs' : primaryHub ? `/categories/${primaryHub.slug}` : '/companies'}
-              className="text-xs font-medium text-[#567254] underline decoration-[#A9B99B] underline-offset-4 hover:text-[#344B38]"
+              className="btn-tertiary text-xs"
             >
               {FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? 'View all verified jobs' : 'Explore similar portals'}
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {relatedOpportunities.map((rel) => (
               <Link
                 key={rel.id}
                 to={getVerifiedOpportunityPath(rel)}
-                className="group flex flex-col justify-between gap-3 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] p-4 hover:border-[#789575] transition-colors"
+                className="of-card-interactive group flex flex-col justify-between gap-3 p-4"
               >
                 <div>
-                  <p className="font-mono text-[11px] font-medium text-[#567254]">
+                  <p className="text-xs font-semibold text-[#567254]">
                     {rel.companyName}
                   </p>
-                  <h3 className="mt-1 font-display text-sm font-semibold text-[#344B38] group-hover:underline leading-snug line-clamp-2">
+                  <h3 className="mt-1 font-display text-sm font-bold text-[#354B3B] group-hover:underline underline-offset-4 leading-snug line-clamp-2">
                     {rel.title}
                   </h3>
                 </div>
-                <p className="font-mono text-[11px] text-[#585E53] truncate">
+                <p className="text-xs text-[#585E53] truncate">
                   {[rel.locationRaw || rel.country, rel.workMode].filter(Boolean).join(' · ')}
                 </p>
               </Link>
@@ -638,7 +632,7 @@ export function OpportunityDetails() {
           </div>
         </section>
       )}
-    </div>
+    </PageContainer>
   );
 }
 

@@ -15,7 +15,7 @@ export function JobCard({ job }: JobCardProps) {
 
   return (
     <article
-      className={`editorial-hover-card group relative flex h-full flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs hover:border-[#789575] ${
+      className={`of-card-interactive group relative flex h-full flex-col justify-between p-5 sm:p-6 ${
         isExpired ? 'opacity-75' : ''
       }`}
     >
@@ -25,13 +25,13 @@ export function JobCard({ job }: JobCardProps) {
           <div className="flex items-start gap-3 min-w-0">
             <CompanyBadge company={job.company} logoUrl={job.companyLogo} />
             <div className="min-w-0">
-              <span className="font-mono text-[10px] font-bold tracking-widest text-[#567254] uppercase">
+              <span className="text-xs font-semibold text-[#567254]">
                 {job.company}
               </span>
-              <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-[#344B38] transition-colors group-hover:text-[#27392A]">
+              <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-[#354B3B] transition-colors group-hover:text-[#27392A]">
                 <Link
                   to={job.detailPath || `/jobs/${encodeURIComponent(job.id)}`}
-                  className="hover:underline"
+                  className="hover:underline underline-offset-4"
                 >
                   {job.role}
                 </Link>
@@ -43,33 +43,33 @@ export function JobCard({ job }: JobCardProps) {
         </div>
 
         {/* Metadata Pills */}
-        <div className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
-          <span className="inline-flex items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-1 text-[#292D29]">
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          <span className="of-chip">
             <MapPin className="h-3 w-3 text-[#567254]" aria-hidden="true" />
             {job.location}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] px-2.5 py-1 text-[#585E53]">
-            <Briefcase className="h-3 w-3 text-[#777D72]" aria-hidden="true" />
-            {job.jobType} • {job.workMode}
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#DDE2CB] bg-[#EEF0DF] px-2.5 py-1 text-[#585E53]">
+            <Briefcase className="h-3 w-3 text-[#74796F]" aria-hidden="true" />
+            {job.jobType} · {job.workMode}
           </span>
-          <span className="inline-flex items-center rounded-sm border border-[#C9D0B6] bg-[#E5E8CE] px-2.5 py-1 font-bold text-[#344B38]">
+          <span className="inline-flex items-center rounded-full border border-[#D4D9C4] bg-[#E5E8CE] px-2.5 py-1 font-semibold text-[#354B3B]">
             {job.experience}
           </span>
         </div>
 
         {/* Skills Pills */}
         {job.skills.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap gap-1.5 font-mono">
+          <div className="mt-3.5 flex flex-wrap gap-1.5">
             {job.skills.slice(0, 4).map((skill) => (
               <span
                 key={skill}
-                className="rounded-sm border border-[#DDE2CB] bg-[#F7F7EF] px-2 py-0.5 text-[10px] text-[#344B38]"
+                className="rounded-full border border-[#E4E7D4] bg-[#F8F8F0] px-2.5 py-0.5 text-[11px] font-medium text-[#354B3B]"
               >
                 {skill}
               </span>
             ))}
             {job.skills.length > 4 && (
-              <span className="rounded-sm px-1.5 py-0.5 text-[10px] text-[#585E53]">
+              <span className="px-1.5 py-0.5 text-[11px] text-[#585E53]">
                 +{job.skills.length - 4} more
               </span>
             )}
@@ -78,10 +78,10 @@ export function JobCard({ job }: JobCardProps) {
       </div>
 
       {/* Card Footer */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE2CB] pt-4">
-        <div className="flex flex-col font-mono text-[10px] text-[#585E53]">
-          <span className="flex items-center gap-1 font-semibold text-[#344B38]">
-            <CheckCheck className="h-3 w-3 text-[#567254]" aria-hidden="true" />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E7D4] pt-4">
+        <div className="flex flex-col text-[11px] text-[#585E53]">
+          <span className="flex items-center gap-1 font-semibold text-[#354B3B]">
+            <CheckCheck className="h-3.5 w-3.5 text-[#567254]" aria-hidden="true" />
             Official Source Verified
           </span>
           <span>Posted on {formatDisplayDate(job.postedDate)}</span>
@@ -89,7 +89,7 @@ export function JobCard({ job }: JobCardProps) {
 
         <Link
           to={job.detailPath || `/jobs/${encodeURIComponent(job.id)}`}
-          className="btn-sage-primary inline-flex items-center px-3.5 py-1.5 text-xs font-medium"
+          className="btn-sage-primary inline-flex items-center px-3.5 py-1.5 text-xs"
         >
           View Details
         </Link>

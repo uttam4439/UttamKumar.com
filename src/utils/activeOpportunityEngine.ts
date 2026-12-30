@@ -18,6 +18,7 @@ export const DEFAULT_ACTIVE_FILTERS: ActiveOpportunityFilters = {
   opportunityType: 'All',
   location: 'All',
   compensationStatus: 'All',
+  deadline: 'All',
 };
 
 /**
@@ -304,6 +305,113 @@ export function validateActiveOpportunitySubmission(
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+/**
+ * Returns remaining calendar days until closing in Asia/Kolkata IST (0 = closes today).
+ */
+export function getRemainingIstDays(
+  applicationEnd: string,
+  referenceDate: Date = new Date(),
+): number | null {
+  const endDate = normalizeCalendarDate(applicationEnd);
+  if (!endDate) return null;
+  const todayIst = getIstDateString(referenceDate);
+  return Math.round(
+    (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${todayIst}T00:00:00Z`)) /
+      (24 * 60 * 60 * 1000),
+  );
+}
+
+/**
+ * Formats a YYYY-MM-DD date with 2-digit day for editorial deadline badges/labels
+ * (e.g., "04 Jan 2027" for short cards or "04 January 2027" for full labels).
+ */
+export function formatEditorialDate(
+  raw: string | null | undefined,
+  variant: 'short' | 'long' = 'short',
+  fallback = 'Not specified in announcement',
+): string {
+  const iso = normalizeCalendarDate(raw);
+  if (!iso) return fallback;
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: variant === 'short' ? 'short' : 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/**
+ * Derives clean human-readable publisher & platform labels from curated source fields
+ * without inventing information absent from the record.
+ */
+export function inferSourcePresentation(
+  sourceName: string,
+  sourceUrl: string,
+  companyName: string,
+): {
+  publisher: string;
+  platform: string;
+  compactCardLabel: string;
+} {
+  const cleanSource = sourceName.trim();
+  const lowerSource = cleanSource.toLowerCase();
+  let hostname = '';
+  try {
+    hostname = new URL(sourceUrl).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    hostname = '';
+  }
+
+  let platform = 'Official Website';
+  if (lowerSource.includes('linkedin') || hostname.includes('linkedin.com') || hostname === 'lnkd.in') {
+    platform = 'LinkedIn';
+  } else if (lowerSource.includes('instagram') || hostname.includes('instagram.com')) {
+    platform = 'Instagram';
+  } else if (lowerSource.includes('telegram') || hostname === 't.me') {
+    platform = 'Telegram';
+  } else if (lowerSource.includes('government') || lowerSource.includes('gazette') || hostname.endsWith('.gov.in') || hostname.endsWith('.nic.in')) {
+    platform = 'Government Portal';
+  }
+
+  // Extract concise publisher name (fallback gracefully to organization or sourceName)
+  const shortOrg = companyName.trim().split(/\s+/).slice(0, 2).join(' ');
+  const stripped = cleanSource
+    .replace(/\b(?:linkedin|instagram|telegram)\b/gi, '')
+    .replace(/\b(?:announcement|post|notification|portal)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const publisher = stripped || cleanSource || companyName.trim();
+  const compactPublisher = stripped || shortOrg;
+  const compactCardLabel =
+    platform !== 'Official Website' && compactPublisher
+      ? `${compactPublisher} · ${platform}`
+      : cleanSource;
+
+  return {
+    publisher,
+    platform,
+    compactCardLabel,
+  };
+}
+
+/**
+ * Splits structured eligibility copy into clean bullet list items for scannability,
+ * while preserving URLs intact.
+ */
+export function parseEligibilityItems(eligibility: string): string[] {
+  const clean = eligibility.trim();
+  if (!clean) return [];
+
+  const splitByLinesOrBullets = clean
+    .split(/\r?\n+|(?:\s*[•▪]\s+)|(?:\s+;\s+)/)
+    .map((part) => part.replace(/^[-*]\s+/, '').trim())
+    .filter(Boolean);
+
+  return splitByLinesOrBullets.length > 0 ? splitByLinesOrBullets : [clean];
+}
+
 export function extractActiveLocations(items: readonly ActiveOpportunity[]): string[] {
   const unique = new Map<string, string>();
   for (const item of items) {
@@ -347,6 +455,13 @@ export function filterActiveOpportunities(
       !item.location.toLowerCase().includes(filters.location.toLowerCase())
     ) {
       return false;
+    }
+
+    if (filters.deadline && filters.deadline !== 'All') {
+      const daysLeft = getRemainingIstDays(item.applicationEnd, referenceDate);
+      if (daysLeft === null || daysLeft < 0) return false;
+      if (filters.deadline === 'Within 7 days' && daysLeft > 7) return false;
+      if (filters.deadline === 'Within 30 days' && daysLeft > 30) return false;
     }
 
     if (q) {

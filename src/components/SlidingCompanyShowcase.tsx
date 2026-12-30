@@ -93,14 +93,14 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
 
   return (
     <div
-      className="mt-12 sm:mt-14 w-full max-w-5xl min-w-0 border-t border-[#C9D0B6] pt-8 hero-cta-reveal text-left"
+      className="mt-12 sm:mt-14 w-full max-w-5xl min-w-0 border-t border-[#D4D9C4] pt-8 hero-cta-reveal text-left"
       role="region"
       aria-label="Underrated Market Giants sliding showcase"
     >
       {/* Showcase Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 mb-4">
         <div className="min-w-0">
-          <h2 className="text-xs sm:text-sm font-semibold text-[#344B38] leading-snug text-balance">
+          <h2 className="text-xs sm:text-sm font-semibold text-[#354B3B] leading-snug text-balance">
             <span>Underrated Market Giants</span>{' '}
             <span className="font-normal text-[#585E53]">· Millions of daily users</span>
           </h2>
@@ -108,7 +108,7 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
 
         <Link
           to="/companies"
-          className="inline-flex min-h-[32px] items-center text-xs sm:text-sm font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38] whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="btn-tertiary inline-flex min-h-[32px] items-center text-xs sm:text-sm whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           View all employers
         </Link>
@@ -158,12 +158,12 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
                   to={getCompanyPath(company)}
                   aria-hidden={isClone ? 'true' : undefined}
                   tabIndex={isClone ? -1 : undefined}
-                  className="group w-[232px] min-[375px]:w-[250px] sm:w-[272px] shrink-0 flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-3.5 transition-colors hover:border-[#789575]"
+                  className="of-card-interactive group w-[232px] min-[375px]:w-[250px] sm:w-[272px] shrink-0 flex flex-col justify-between p-3.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" priority />
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-xs font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors truncate">
+                      <h3 className="font-display text-xs font-bold text-[#354B3B] group-hover:text-[#27392A] transition-colors truncate">
                         {company.name}
                       </h3>
                       <span className="text-[11px] font-medium text-[#567254] block truncate mt-0.5">
@@ -171,7 +171,7 @@ export function SlidingCompanyShowcase({ companies }: SlidingCompanyShowcaseProp
                       </span>
                     </div>
                   </div>
-                  <span className="mt-2.5 text-[11px] text-[#585E53] block truncate border-t border-[#DDE2CB] pt-2">
+                  <span className="mt-2.5 text-[11px] text-[#585E53] block truncate border-t border-[#E4E7D4] pt-2">
                     {company.tagline}
                   </span>
                 </Link>

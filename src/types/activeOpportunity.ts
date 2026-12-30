@@ -38,6 +38,10 @@ export interface ActiveOpportunity {
   sourceName: string;
   sourceUrl: string;
   applicationUrl: string;
+  detailsUrl?: string | null;
+  eligibilityUrl?: string | null;
+  organizationUrl?: string | null;
+  documentUrls?: string[] | null;
   description: string;
   eligibility: string;
   status: ActiveOpportunityStatus;
@@ -55,11 +59,14 @@ export type ActiveOpportunitySortOption =
   | 'recently_approved'
   | 'organization_az';
 
+export type ActiveDeadlineFilter = 'All' | 'Within 7 days' | 'Within 30 days';
+
 export interface ActiveOpportunityFilters {
   query: string;
   opportunityType: ActiveOpportunityTypeFilter;
   location: string;
   compensationStatus: ActiveCompensationFilter;
+  deadline?: ActiveDeadlineFilter;
 }
 
 export interface ActiveOpportunitySubmissionInput {

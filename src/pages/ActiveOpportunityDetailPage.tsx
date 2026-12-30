@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, Clock3 } from 'lucide-react';
 import { ActiveOpportunityDetail } from '../components/ActiveOpportunityDetail';
+import { EmptyState } from '../components/ui/FeedbackStates';
+import { PageContainer } from '../components/ui/PageContainer';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { fetchActiveOpportunityBySlug } from '../services/activeOpportunitiesService';
 import type { ActiveOpportunity } from '../types/activeOpportunity';
@@ -60,9 +63,9 @@ export function ActiveOpportunityDetailPage() {
   usePageSeo(seoSpec);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-9 text-[#292D29]">
-      {/* Compact Breadcrumb & Back Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <PageContainer className="pt-6 pb-16 text-[#30372F]">
+      {/* Breadcrumb & Back Action */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => {
@@ -72,28 +75,29 @@ export function ActiveOpportunityDetailPage() {
               navigate('/active-opportunities');
             }
           }}
-          className="inline-flex min-h-[38px] items-center rounded-md border border-[#C9D0B6] bg-[#F7F7EF] px-3.5 py-1.5 text-xs font-medium text-[#344B38] hover:border-[#789575] transition-colors cursor-pointer"
+          className="btn-sage-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3.5 py-2 text-xs"
         >
-          Back to Active Opportunities
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
+          <span>Back to Active Opportunities</span>
         </button>
 
         <nav aria-label="Breadcrumb" className="hidden sm:block min-w-0">
           <ol className="flex items-center gap-2 text-xs text-[#585E53]">
             <li>
-              <Link to="/" className="hover:text-[#344B38]">
+              <Link to="/" className="hover:text-[#354B3B] transition-colors">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/active-opportunities" className="hover:text-[#344B38]">
+              <Link to="/active-opportunities" className="hover:text-[#354B3B] transition-colors">
                 Active Opportunities
               </Link>
             </li>
             {opportunity && (
               <>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page" className="font-medium text-[#344B38] truncate max-w-[220px]">
+                <li aria-current="page" className="font-semibold text-[#354B3B] truncate max-w-[260px]">
                   {opportunity.companyName}
                 </li>
               </>
@@ -103,50 +107,51 @@ export function ActiveOpportunityDetailPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-4" aria-busy="true">
-          <div className="h-52 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] animate-pulse" />
-          <div className="h-44 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-busy="true" aria-label="Loading opportunity details">
+          <div className="lg:col-span-12 h-40 rounded-xl border border-[#D4D9C4] bg-[#F8F8F0] animate-pulse motion-reduce:animate-none" />
+          <div className="lg:col-span-8 h-72 rounded-xl border border-[#D4D9C4] bg-[#F8F8F0] animate-pulse motion-reduce:animate-none" />
+          <div className="lg:col-span-4 h-72 rounded-xl border border-[#D4D9C4] bg-[#F8F8F0] animate-pulse motion-reduce:animate-none" />
         </div>
       ) : error ? (
-        <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] px-6 py-12 text-center space-y-3">
-          <h1 className="font-display text-xl font-bold text-[#344B38]">
-            Unable to load opportunity details
-          </h1>
-          <p className="text-xs sm:text-sm text-[#585E53]">{error}</p>
-          <Link
-            to="/active-opportunities"
-            className="btn-sage-primary inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs font-medium"
-          >
-            Browse Active Opportunities
-          </Link>
-        </div>
-      ) : opportunity ? (
-        <ActiveOpportunityDetail opportunity={opportunity} headingLevel="h1" />
-      ) : (
-        <div className="rounded-md border border-dashed border-[#A9B99B] bg-[#F7F7EF] px-6 py-14 text-center">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#344B38]">
-            Opportunity Expired or Unavailable
-          </h1>
-          <p className="mt-2 mx-auto max-w-md text-xs sm:text-sm text-[#585E53] leading-relaxed">
-            This announcement is either past its closing date (Asia/Kolkata IST), pending manual approval, or removed.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <EmptyState
+          icon={AlertCircle}
+          title="Unable to load opportunity details"
+          description={error}
+          actions={
             <Link
               to="/active-opportunities"
-              className="btn-sage-primary inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs font-medium"
+              className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 text-sm"
             >
               Browse Active Opportunities
             </Link>
-            <Link
-              to="/companies"
-              className="btn-sage-secondary inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs font-medium"
-            >
-              Company Directory
-            </Link>
-          </div>
-        </div>
+          }
+        />
+      ) : opportunity ? (
+        <ActiveOpportunityDetail opportunity={opportunity} headingLevel="h1" />
+      ) : (
+        <EmptyState
+          icon={Clock3}
+          title="Applications closed or unavailable"
+          description="This opportunity is either past its closing date in Asia/Kolkata IST, pending manual verification, or unavailable."
+          actions={
+            <>
+              <Link
+                to="/active-opportunities"
+                className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 text-sm"
+              >
+                Browse Active Opportunities
+              </Link>
+              <Link
+                to="/companies"
+                className="btn-sage-secondary inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 text-sm"
+              >
+                Company Directory
+              </Link>
+            </>
+          }
+        />
       )}
-    </div>
+    </PageContainer>
   );
 }
 

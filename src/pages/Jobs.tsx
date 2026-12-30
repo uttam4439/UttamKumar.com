@@ -5,6 +5,7 @@ import { FilterPanel } from '../components/FilterPanel';
 import { JobList } from '../components/JobList';
 import { SearchBar } from '../components/SearchBar';
 import { SelectDropdown } from '../components/SelectDropdown';
+import { PageContainer } from '../components/ui/PageContainer';
 import { VERIFIED_JOBS, VERIFIED_OPPORTUNITIES } from '../data/verifiedOpportunitiesRepository';
 import type { JobFilterState, JobSortOption } from '../types/job';
 import {
@@ -166,18 +167,18 @@ export function Jobs() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Header */}
-      <div className="border-b border-[#C9D0B6] pb-6">
-        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
+      <div className="border-b border-[#D4D9C4] pb-6">
+        <span className="editorial-tag block">
           Verified Official Openings
         </span>
-        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-bold tracking-tight text-[#344B38] leading-[1.12] text-balance">
+        <h1 className="mt-2 font-display text-[clamp(1.5rem,4.5vw,2.75rem)] font-bold tracking-tight text-[#354B3B] leading-[1.12] text-balance">
           Explore Verified Opportunities
         </h1>
-        <p className="mt-2 text-[13.5px] sm:text-sm text-[#585E53] max-w-[66ch] leading-relaxed text-pretty">
-          Browse <strong className="text-[#344B38]">{VERIFIED_JOBS.length} verified active roles</strong> sourced from official corporate ATS feeds and employer career portals — or explore our{' '}
-          <Link to="/companies" className="font-semibold text-[#344B38] underline hover:text-[#567254]">
+        <p className="mt-2 text-sm text-[#585E53] max-w-[66ch] leading-relaxed text-pretty">
+          Browse <strong className="text-[#354B3B]">{VERIFIED_JOBS.length} verified active roles</strong> sourced from official corporate ATS feeds and employer career portals — or explore our{' '}
+          <Link to="/companies" className="font-semibold text-[#354B3B] underline hover:text-[#567254]">
             743 Verified Company Portals
           </Link>
           . Zero middlemen and zero application fees.
@@ -189,22 +190,22 @@ export function Jobs() {
             <Link
               key={hub.to}
               to={hub.to}
-              className="inline-flex items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-1 font-mono text-[11px] font-medium text-[#344B38] hover:border-[#789575] hover:bg-[#E5E8CE] transition-colors"
+              className="of-chip px-3 py-1 text-xs"
             >
               {hub.label}
             </Link>
           ))}
         </nav>
 
-        {/* Quick Filter Bar without emojis */}
+        {/* Quick Filter Bar */}
         <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => quickPillFilter('jobType', 'Internship')}
-            className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs font-bold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filters.jobType === 'Internship'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#C9D0B6] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                ? 'bg-[#354B3B] text-[#F8F8F0]'
+                : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
             }`}
           >
             Internships
@@ -212,10 +213,10 @@ export function Jobs() {
           <button
             type="button"
             onClick={() => quickPillFilter('experience', 'Fresher')}
-            className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs font-bold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filters.experience === 'Fresher'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#C9D0B6] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                ? 'bg-[#354B3B] text-[#F8F8F0]'
+                : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
             }`}
           >
             Fresher &amp; Entry Level
@@ -223,10 +224,10 @@ export function Jobs() {
           <button
             type="button"
             onClick={() => quickPillFilter('workMode', 'Remote')}
-            className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs font-bold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filters.workMode === 'Remote'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#C9D0B6] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                ? 'bg-[#354B3B] text-[#F8F8F0]'
+                : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
             }`}
           >
             Remote Only
@@ -234,10 +235,10 @@ export function Jobs() {
           <button
             type="button"
             onClick={() => quickPillFilter('category', 'Software Development')}
-            className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs font-bold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filters.category === 'Software Development'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#C9D0B6] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                ? 'bg-[#354B3B] text-[#F8F8F0]'
+                : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
             }`}
           >
             Software Engineering
@@ -245,10 +246,10 @@ export function Jobs() {
           <button
             type="button"
             onClick={() => quickPillFilter('category', 'UI/UX Design')}
-            className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs font-bold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filters.category === 'UI/UX Design'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#C9D0B6] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                ? 'bg-[#354B3B] text-[#F8F8F0]'
+                : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
             }`}
           >
             UI/UX Design
@@ -303,23 +304,21 @@ export function Jobs() {
           </div>
 
           <div className="grid grid-cols-2 lg:flex items-center gap-2.5 shrink-0">
-            {/* Mobile Filter Drawer Button */}
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex h-11 sm:h-10 min-h-[44px] sm:min-h-[40px] w-full lg:w-auto items-center justify-center gap-2 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#344B38] lg:hidden shrink-0"
+              className="btn-sage-secondary inline-flex h-11 sm:h-10 min-h-[44px] sm:min-h-[40px] w-full lg:w-auto items-center justify-center gap-2 px-4 text-xs lg:hidden shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
               <span>Filters</span>
               {activeFilterChips.length > 0 && (
-                <span className="rounded-sm bg-[#344B38] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F7F7EF]">
+                <span className="rounded-full bg-[#354B3B] px-1.5 py-0.5 text-[10px] font-semibold text-[#F8F8F0]">
                   {activeFilterChips.length}
                 </span>
               )}
             </button>
 
-            {/* Sort Dropdown */}
             <SelectDropdown
               id="sort-jobs-select"
               leftIcon={ArrowUpDown}
@@ -329,7 +328,7 @@ export function Jobs() {
               }
               aria-label="Sort opportunities"
               wrapperClassName="w-full lg:w-[195px] min-w-0"
-              selectClassName="bg-[#F7F7EF] font-bold text-[11px] sm:text-xs !pr-10"
+              selectClassName="bg-[#FCFBF7] font-semibold text-xs !pr-10"
             >
               <option value="latest">Newest First</option>
               <option value="company">Company (A–Z)</option>
@@ -340,7 +339,6 @@ export function Jobs() {
 
       {/* Main Grid Layout */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Sidebar Filter Panel */}
         <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:col-span-3 lg:block h-fit`}>
           <FilterPanel
             filters={filters}
@@ -351,16 +349,14 @@ export function Jobs() {
           />
         </div>
 
-        {/* Job Listings Column */}
         <div className="lg:col-span-9 min-w-0">
-          {/* Active Chips & Result Counter */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-xs text-[#585E53]">
-              SHOWING{' '}
-              <span className="font-bold text-[#344B38]">
+            <p className="text-xs text-[#585E53]">
+              Showing{' '}
+              <span className="font-semibold text-[#354B3B]">
                 {filteredAndSortedJobs.length}
               </span>{' '}
-              {filteredAndSortedJobs.length === 1 ? 'OPPORTUNITY' : 'OPPORTUNITIES'}
+              {filteredAndSortedJobs.length === 1 ? 'opportunity' : 'opportunities'}
             </p>
 
             {activeFilterChips.length > 0 && (
@@ -370,19 +366,19 @@ export function Jobs() {
                     key={chip.key}
                     type="button"
                     onClick={() => handleRemoveChip(chip.key)}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] px-2.5 py-1 font-mono text-xs text-[#585E53] hover:border-[#789575] hover:text-[#344B38] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D9C4] bg-[#F8F8F0] px-2.5 py-1 text-xs text-[#585E53] hover:border-[#789575] hover:text-[#354B3B] transition-colors cursor-pointer"
                   >
                     <span>
-                      {chip.label}: <strong className="text-[#344B38]">{chip.value}</strong>
+                      {chip.label}: <strong className="text-[#354B3B]">{chip.value}</strong>
                     </span>
-                    <X className="h-3 w-3 shrink-0 text-[#777D72]" aria-hidden="true" />
+                    <X className="h-3 w-3 shrink-0 text-[#74796F]" aria-hidden="true" />
                   </button>
                 ))}
 
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="font-mono text-xs font-bold text-[#344B38] underline hover:text-[#567254] cursor-pointer"
+                  className="btn-tertiary text-xs"
                 >
                   Clear all
                 </button>
@@ -393,18 +389,18 @@ export function Jobs() {
           <JobList jobs={filteredAndSortedJobs.slice(0, visibleCount)} onResetFilters={handleClearFilters} />
 
           {filteredAndSortedJobs.length > visibleCount && (
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#C9D0B6] pt-6">
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#D4D9C4] pt-6">
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + JOBS_PAGE_BATCH_SIZE)}
-                className="btn-sage-primary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
+                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm"
               >
                 Load {Math.min(JOBS_PAGE_BATCH_SIZE, filteredAndSortedJobs.length - visibleCount)} More
               </button>
               <button
                 type="button"
                 onClick={() => setVisibleCount(filteredAndSortedJobs.length)}
-                className="btn-sage-secondary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
+                className="btn-sage-secondary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm"
               >
                 Show All ({filteredAndSortedJobs.length})
               </button>
@@ -412,6 +408,6 @@ export function Jobs() {
           )}
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }

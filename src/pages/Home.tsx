@@ -22,18 +22,18 @@ export function Home() {
   usePageSeo(homeSeo);
 
   return (
-    <div className="flex flex-col bg-[#E5E8CE] text-[#292D29]">
+    <div className="flex flex-col bg-[#E5E8CE] text-[#30372F]">
       {/* 1. Main Hero: "0 ₹ TO GET A JOB" / "I FIND OPPORTUNITIES. YOU JUST APPLY." */}
       <Hero />
 
       {/* Directory Status / Verification Strip */}
-      <div className="border-b border-[#C9D0B6] bg-[#EEF1DF]/60">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-4 sm:px-6 lg:px-8 py-3 text-xs text-[#585E53]">
+      <div className="border-b border-[#D4D9C4] bg-[#EEF0DF]/70">
+        <div className="of-container flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 py-3 text-xs text-[#585E53]">
           <p className="min-w-0 leading-relaxed">
-            <strong className="font-semibold text-[#344B38]">Verified Career Directory:</strong>{' '}
+            <strong className="font-semibold text-[#354B3B]">Verified Career Directory:</strong>{' '}
             {ALL_COMPANIES.length} verified employer portals indexed across tech, product, IT &amp; finance
           </p>
-          <span className="text-[#4B6649] font-medium shrink-0">
+          <span className="text-[#4B6649] font-semibold shrink-0">
             Direct official application links
           </span>
         </div>

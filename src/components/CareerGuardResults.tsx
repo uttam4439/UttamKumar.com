@@ -310,7 +310,7 @@ function buildWhatWeCheckedRows(report: CareerGuardAssessmentReport): Structured
 function ResultTonePill({ label, tone }: { label: string; tone: CheckBadgeTone }) {
   if (tone === 'positive') {
     return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#9EC4A2] bg-[#E3EFE4] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#2F6B3F] leading-snug">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#9EC4A2] bg-[#E3EFE4] px-2.5 py-0.5 text-[11px] font-semibold text-[#265C35] leading-snug">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="break-words">{label}</span>
       </span>
@@ -318,7 +318,7 @@ function ResultTonePill({ label, tone }: { label: string; tone: CheckBadgeTone }
   }
   if (tone === 'critical') {
     return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#99342C] leading-snug">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2A29C] bg-[#FCEAE8] px-2.5 py-0.5 text-[11px] font-semibold text-[#99342C] leading-snug">
         <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="break-words">{label}</span>
       </span>
@@ -326,14 +326,14 @@ function ResultTonePill({ label, tone }: { label: string; tone: CheckBadgeTone }
   }
   if (tone === 'warning') {
     return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#D6B265] bg-[#FBF5E6] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#8A5A14] leading-snug">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#D8BE84] bg-[#FBF4E1] px-2.5 py-0.5 text-[11px] font-semibold text-[#725210] leading-snug">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="break-words">{label}</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#585E53] leading-snug">
+    <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#D4D9C4] bg-[#EEF0DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#585E53] leading-snug">
       <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span className="break-words">{label}</span>
     </span>
@@ -414,17 +414,17 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       case 'VERIFIED LEGITIMATE':
         return {
           statusTitle: 'VERIFIED LEGITIMATE',
-          accentBar: 'border-l-[#2F6B3F]',
-          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F]',
-          text: 'text-[#2F6B3F]',
+          accentBar: 'border-l-[#265C35]',
+          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#265C35]',
+          text: 'text-[#265C35]',
           Icon: ShieldCheck,
         };
       case 'LIKELY LEGITIMATE':
         return {
           statusTitle: 'LIKELY LEGITIMATE',
           accentBar: 'border-l-[#567254]',
-          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#344B38]',
-          text: 'text-[#344B38]',
+          badge: 'border-[#9EC4A2] bg-[#E3EFE4] text-[#354B3B]',
+          text: 'text-[#354B3B]',
           Icon: ShieldCheck,
         };
       case 'SUSPICIOUS / POTENTIALLY UNSAFE':
@@ -439,9 +439,9 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       default:
         return {
           statusTitle: 'NEEDS MANUAL VERIFICATION',
-          accentBar: 'border-l-[#8A5A14]',
-          badge: 'border-[#D6B265] bg-[#FBF5E6] text-[#8A5A14]',
-          text: 'text-[#8A5A14]',
+          accentBar: 'border-l-[#946818]',
+          badge: 'border-[#D8BE84] bg-[#FBF4E1] text-[#725210]',
+          text: 'text-[#725210]',
           Icon: HelpCircle,
         };
     }
@@ -488,42 +488,42 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       {/* A. MAIN VERDICT & TRANSPARENT EXPLANATION */}
       <section
         aria-live="polite"
-        className={`rounded-md border border-[#C9D0B6] border-l-4 ${verdict.accentBar} bg-[#F7F7EF] p-5 sm:p-7 shadow-xs`}
+        className={`of-surface border-l-4 ${verdict.accentBar} p-5 sm:p-7`}
       >
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] ${verdict.text}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4D9C4] bg-[#EEF0DF] ${verdict.text}`}
             >
               <VerdictIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#344B38]">
+                <span className="inline-flex items-center rounded-full border border-[#A9B99B] bg-[#EEF0DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#354B3B]">
                   CareerGuard Beta
                 </span>
-                <span className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 font-mono text-[11px] font-bold ${verdict.badge}`}>
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${verdict.badge}`}>
                   Confidence: {report.verificationConfidence}
                 </span>
-                <span className="inline-flex items-center rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-2.5 py-0.5 font-mono text-[11px] text-[#344B38]">
-                  +{report.evidenceBreakdown.positiveScore} positive • -{report.evidenceBreakdown.negativeScore} risk • {report.evidenceBreakdown.missingEvidenceCount} uncompleted
+                <span className="inline-flex items-center rounded-full border border-[#D4D9C4] bg-[#EEF0DF] px-2.5 py-0.5 text-[11px] font-medium text-[#354B3B]">
+                  +{report.evidenceBreakdown.positiveScore} positive · -{report.evidenceBreakdown.negativeScore} risk · {report.evidenceBreakdown.missingEvidenceCount} uncompleted
                 </span>
               </div>
 
-              <h1 className={`mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight ${verdict.text}`}>
+              <h1 className={`mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight ${verdict.text}`}>
                 {verdict.statusTitle}
               </h1>
 
-              <p className="mt-2 text-xs sm:text-sm text-[#292D29] leading-relaxed max-w-[68ch]">
+              <p className="mt-2 text-xs sm:text-sm text-[#30372F] leading-relaxed max-w-[68ch]">
                 {report.verdictExplanation}
               </p>
 
               {report.accessibilityRestricted && report.accessibilityNotice && (
-                <div className="mt-3 rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#344B38]">
+                <div className="of-surface-soft mt-3 px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#354B3B]">
                   <Info className="h-4 w-4 shrink-0 text-[#567254] mt-0.5" aria-hidden="true" />
                   <div>
-                    <span className="font-mono text-[11px] font-bold block">
+                    <span className="text-xs font-semibold block">
                       {formatAccessibilityLabel(report)}
                     </span>
                     <p className="mt-0.5 leading-relaxed">{report.accessibilityNotice}</p>
@@ -532,7 +532,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               )}
 
               {report.persistenceError && (
-                <p role="alert" className="mt-3 rounded-sm border border-[#D6B265] bg-[#FBF5E6] px-3 py-2 font-mono text-[11px] text-[#8A5A14]">
+                <p role="alert" className="mt-3 rounded-lg border border-[#D8BE84] bg-[#FBF4E1] px-3 py-2 text-xs text-[#725210]">
                   Live backend notice: {report.persistenceError}
                 </p>
               )}
@@ -547,7 +547,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           <button
             type="button"
             onClick={onStartNew}
-            className="btn-sage-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold cursor-pointer whitespace-nowrap self-start"
+            className="btn-sage-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm whitespace-nowrap self-start"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Start New Assessment</span>
@@ -555,38 +555,38 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
         </div>
 
         {/* Evidence Context Metadata Grid */}
-        <dl className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#DDE2CB] pt-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
+        <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-[#E4E7D4] pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="of-surface-soft px-3.5 py-3">
+            <dt className="text-[11px] font-medium text-[#585E53]">
               Company Identity
             </dt>
-            <dd className="mt-0.5 font-display text-sm font-bold text-[#344B38] break-words">
+            <dd className="mt-0.5 font-display text-sm font-bold text-[#354B3B] break-words">
               {report.companyName}
             </dd>
           </div>
-          <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
+          <div className="of-surface-soft px-3.5 py-3">
+            <dt className="text-[11px] font-medium text-[#585E53]">
               Job Role / Requisition ID
             </dt>
-            <dd className="mt-0.5 font-mono text-xs font-semibold text-[#344B38] break-words">
+            <dd className="mt-0.5 text-xs font-semibold text-[#354B3B] break-words">
               {report.verifiedJobTitle || report.userSubmittedJobTitle || 'Not detected on page'}
-              {report.verifiedJobId ? ` • ID: ${report.verifiedJobId}` : ''}
+              {report.verifiedJobId ? ` · ID: ${report.verifiedJobId}` : ''}
             </dd>
           </div>
-          <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
+          <div className="of-surface-soft px-3.5 py-3">
+            <dt className="text-[11px] font-medium text-[#585E53]">
               Verified Root Domain
             </dt>
-            <dd className="mt-0.5 font-mono text-xs font-bold text-[#344B38] break-all">
+            <dd className="mt-0.5 font-mono text-xs font-bold text-[#354B3B] break-all">
               {report.registrableDomain || report.normalizedHostname || 'Unavailable'}
               {report.atsProvider ? ` (${report.atsProvider})` : ''}
             </dd>
           </div>
-          <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 px-3.5 py-2.5">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-[#585E53]">
+          <div className="of-surface-soft px-3.5 py-3">
+            <dt className="text-[11px] font-medium text-[#585E53]">
               Verification Date
             </dt>
-            <dd className="mt-0.5 font-mono text-xs font-semibold text-[#344B38]">
+            <dd className="mt-0.5 text-xs font-semibold text-[#354B3B]">
               {formatDisplayDate(report.assessedAt)}
             </dd>
           </div>
@@ -595,21 +595,21 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
       {/* B. POSITIVE, WARNING & UNCOMPLETED EVIDENCE BREAKDOWN + MULTI-LAYER CHECKS */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
-            <h2 className="font-display text-base font-bold text-[#344B38]">
+        <section className="of-surface lg:col-span-6 p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2 border-b border-[#E4E7D4] pb-3">
+            <h2 className="font-display text-base font-bold text-[#354B3B]">
               Multi-Layer Security Checks
             </h2>
-            <span className="font-mono text-[11px] text-[#585E53]">
+            <span className="text-xs font-medium text-[#585E53]">
               Status: {report.scanStatus}
             </span>
           </div>
 
-          <ul className="mt-3 divide-y divide-[#DDE2CB]">
+          <ul className="mt-3 divide-y divide-[#E4E7D4]">
             {checkedRows.map((row) => (
               <li key={row.id} className="py-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs font-bold text-[#344B38]">
+                  <span className="text-xs font-semibold text-[#354B3B]">
                     {row.check}
                   </span>
                   <ResultTonePill label={row.resultLabel} tone={row.tone} />
@@ -622,12 +622,12 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           </ul>
         </section>
 
-        <section className="lg:col-span-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
-            <h2 className="font-display text-base font-bold text-[#344B38]">
+        <section className="of-surface lg:col-span-6 p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 border-b border-[#E4E7D4] pb-3">
+            <h2 className="font-display text-base font-bold text-[#354B3B]">
               Evidence Score Breakdown
             </h2>
-            <span className="font-mono text-[11px] font-semibold text-[#567254]">
+            <span className="text-xs font-semibold text-[#567254]">
               Net: {report.evidenceBreakdown.netScore}/100 ({report.verificationConfidence})
             </span>
           </div>
@@ -638,12 +638,12 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
           {report.evidenceSummary.crossChecks.length > 0 && (
             <div className="space-y-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#344B38]">
+              <h3 className="text-xs font-semibold text-[#354B3B]">
                 Context Cross-Checks
               </h3>
-              <ul className="space-y-1.5 text-xs text-[#292D29]">
+              <ul className="space-y-1.5 text-xs text-[#30372F]">
                 {report.evidenceSummary.crossChecks.map((note, idx) => (
-                  <li key={idx} className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] px-3 py-2 leading-relaxed">
+                  <li key={idx} className="of-surface-soft px-3 py-2 leading-relaxed">
                     {note}
                   </li>
                 ))}
@@ -653,34 +653,34 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
           {warningEvidence.length > 0 && (
             <div className="space-y-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#99342C]">
+              <h3 className="text-xs font-semibold text-[#99342C]">
                 Warnings &amp; Risk Evidence ({warningEvidence.length})
               </h3>
               <ul className="space-y-2">
                 {warningEvidence.map((item) => (
                   <li
                     key={item.id}
-                    className={`rounded-sm border p-3 flex items-start gap-2.5 ${
+                    className={`rounded-lg border p-3 flex items-start gap-2.5 ${
                       item.criticalDisqualifier
                         ? 'border-[#E2A29C] bg-[#FCEAE8]'
-                        : 'border-[#D6B265] bg-[#FBF5E6]'
+                        : 'border-[#D8BE84] bg-[#FBF4E1]'
                     }`}
                   >
                     {item.criticalDisqualifier ? (
                       <XCircle className="h-4 w-4 shrink-0 text-[#99342C] mt-0.5" aria-hidden="true" />
                     ) : (
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#8A5A14] mt-0.5" aria-hidden="true" />
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#946818] mt-0.5" aria-hidden="true" />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className={`font-mono text-xs font-bold ${item.criticalDisqualifier ? 'text-[#99342C]' : 'text-[#8A5A14]'}`}>
+                        <p className={`text-xs font-bold ${item.criticalDisqualifier ? 'text-[#99342C]' : 'text-[#725210]'}`}>
                           {item.title}
                         </p>
-                        <span className="font-mono text-[10px] font-bold text-[#585E53] shrink-0">
+                        <span className="text-[11px] font-semibold text-[#585E53] shrink-0">
                           {item.weight} pts
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#292D29] leading-relaxed">{item.detail}</p>
+                      <p className="mt-0.5 text-xs text-[#30372F] leading-relaxed">{item.detail}</p>
                     </div>
                   </li>
                 ))}
@@ -690,24 +690,24 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
           {positiveEvidence.length > 0 && (
             <div className="space-y-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2F6B3F]">
+              <h3 className="text-xs font-semibold text-[#265C35]">
                 Positive Verification Evidence ({positiveEvidence.length})
               </h3>
               <ul className="space-y-2">
                 {positiveEvidence.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-sm border border-[#9EC4A2] bg-[#E3EFE4] p-3 flex items-start gap-2.5"
+                    className="rounded-lg border border-[#9EC4A2] bg-[#E3EFE4] p-3 flex items-start gap-2.5"
                   >
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F6B3F] mt-0.5" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#265C35] mt-0.5" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-mono text-xs font-bold text-[#2F6B3F]">{item.title}</p>
-                        <span className="font-mono text-[10px] font-bold text-[#2F6B3F] shrink-0">
+                        <p className="text-xs font-bold text-[#265C35]">{item.title}</p>
+                        <span className="text-[11px] font-semibold text-[#265C35] shrink-0">
                           +{item.weight} pts
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#292D29] leading-relaxed">{item.detail}</p>
+                      <p className="mt-0.5 text-xs text-[#30372F] leading-relaxed">{item.detail}</p>
                     </div>
                   </li>
                 ))}
@@ -717,18 +717,18 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
           {missingEvidence.length > 0 && (
             <div className="space-y-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#585E53]">
+              <h3 className="text-xs font-semibold text-[#585E53]">
                 Checks That Could Not Be Completed ({missingEvidence.length} · 0-pt neutral)
               </h3>
               <ul className="space-y-2">
                 {missingEvidence.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] p-3 flex items-start gap-2.5"
+                    className="of-surface-soft p-3 flex items-start gap-2.5"
                   >
                     <Info className="h-4 w-4 shrink-0 text-[#585E53] mt-0.5" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-xs font-bold text-[#344B38]">{item.title}</p>
+                      <p className="text-xs font-semibold text-[#354B3B]">{item.title}</p>
                       <p className="mt-0.5 text-xs text-[#585E53] leading-relaxed">{item.detail}</p>
                     </div>
                   </li>
@@ -740,34 +740,34 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       </div>
 
       {/* C. URL PATHS, REDIRECT CHAIN & OFFICIAL DIRECTORY COMPARISON */}
-      <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 space-y-4 shadow-xs">
-        <div className="flex items-center gap-2 border-b border-[#DDE2CB] pb-3">
+      <section className="of-surface p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E4E7D4] pb-3">
           <Link2 className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
-          <h2 className="font-display text-base font-bold text-[#344B38]">
+          <h2 className="font-display text-base font-bold text-[#354B3B]">
             Submitted URL, Final Destination &amp; Directory Comparison
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/80 p-4 flex flex-col justify-between gap-3">
+          <div className="of-surface-soft p-4 flex flex-col justify-between gap-3">
             <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53]">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#585E53]">
                   Submitted URL
                 </span>
                 {report.normalizedHostname && (
-                  <span className="font-mono text-[10px] text-[#585E53]">
-                    Host: <strong className="text-[#344B38]">{report.normalizedHostname}</strong>
+                  <span className="text-[11px] text-[#585E53]">
+                    Host: <strong className="font-mono text-[#354B3B]">{report.normalizedHostname}</strong>
                   </span>
                 )}
               </div>
-              <p className="font-mono text-xs text-[#292D29] break-all select-all">
+              <p className="font-mono text-xs text-[#30372F] break-all select-all">
                 {report.submittedUrl || 'None'}
               </p>
 
               {report.redirectChain.length > 0 && (
-                <div className="border-t border-[#DDE2CB] pt-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53] block">
+                <div className="border-t border-[#D4D9C4] pt-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#585E53] block">
                     Redirect Chain ({report.redirectChain.length} hop{report.redirectChain.length === 1 ? '' : 's'})
                   </span>
                   <ul className="mt-1 space-y-1 font-mono text-[11px] text-[#585E53]">
@@ -781,11 +781,11 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               )}
 
               {(report.finalDestinationUrl || report.finalApplicationUrl) && (
-                <div className="border-t border-[#DDE2CB] pt-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53] block">
+                <div className="border-t border-[#D4D9C4] pt-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#585E53] block">
                     Final Destination URL
                   </span>
-                  <p className="mt-0.5 font-mono text-xs text-[#344B38] break-all select-all">
+                  <p className="mt-0.5 font-mono text-xs text-[#354B3B] break-all select-all">
                     {report.finalApplicationUrl || report.finalDestinationUrl}
                   </p>
                 </div>
@@ -798,7 +798,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   href={report.finalApplicationUrl || report.submittedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1.5 font-mono text-xs font-semibold text-[#344B38] hover:border-[#344B38] transition-colors"
+                  className="btn-sage-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   <span>
                     {report.classification === 'VERIFIED LEGITIMATE' ||
@@ -813,7 +813,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   <button
                     type="button"
                     onClick={() => setManualOpenConfirmed((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#99342C] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#99342C] hover:underline cursor-pointer"
                   >
                     <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>
@@ -827,7 +827,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                       href={report.submittedUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#E2A29C] bg-[#FCEAE8] px-3 py-1.5 font-mono text-xs font-bold text-[#99342C]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2A29C] bg-[#FCEAE8] px-3.5 py-1.5 text-xs font-bold text-[#99342C]"
                     >
                       <span>Proceed at your own risk</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -835,27 +835,27 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                   )}
                 </div>
               ) : (
-                <span className="font-mono text-[11px] text-[#99342C]">
+                <span className="text-xs font-medium text-[#99342C]">
                   Invalid or unsafe URL syntax—cannot open externally.
                 </span>
               )}
             </div>
           </div>
 
-          <div className="rounded-sm border border-[#A9B99B] bg-[#E5E8CE] p-4 flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-[#A9B99B] bg-[#E5E8CE] p-4 flex flex-col justify-between gap-3">
             {report.directoryMatch.companyId ? (
               <>
                 <div className="space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#344B38]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B3B]">
                     <Building2 className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
                     <span>Official Directory Entry: {report.directoryMatch.companyName}</span>
                   </div>
                   {report.directoryMatch.careersUrl && (
-                    <p className="font-mono text-xs font-semibold text-[#2F6B3F] break-all select-all">
+                    <p className="font-mono text-xs font-semibold text-[#265C35] break-all select-all">
                       {report.directoryMatch.careersUrl}
                     </p>
                   )}
-                  <p className="text-xs text-[#292D29] leading-relaxed">
+                  <p className="text-xs text-[#30372F] leading-relaxed">
                     {report.directoryMatch.note}
                   </p>
                 </div>
@@ -867,7 +867,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                         ? getCompanyPath(matched)
                         : `/companies/${report.directoryMatch.companyId}`;
                     })()}
-                    className="btn-sage-secondary inline-flex min-h-[36px] items-center px-3 py-1.5 text-xs font-medium"
+                    className="btn-sage-secondary inline-flex min-h-[38px] items-center px-3.5 py-1.5 text-xs"
                   >
                     View Official Profile
                   </Link>
@@ -876,7 +876,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
                       href={report.directoryMatch.careersUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-sage-primary inline-flex min-h-[36px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
+                      className="btn-sage-primary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 text-xs"
                     >
                       <span>Open Official Career Page</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
@@ -886,15 +886,15 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               </>
             ) : (
               <div className="space-y-1.5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53] block">
+                <span className="text-xs font-semibold text-[#585E53] block">
                   Official Directory Comparison
                 </span>
-                <p className="text-xs text-[#292D29] leading-relaxed">
+                <p className="text-xs text-[#30372F] leading-relaxed">
                   {report.directoryMatch.note}
                 </p>
                 <Link
                   to="/companies"
-                  className="mt-1 inline-flex items-center text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38]"
+                  className="btn-tertiary mt-1 inline-flex items-center text-xs"
                 >
                   Browse 743 verified companies
                 </Link>
@@ -905,16 +905,16 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       </section>
 
       {/* D. FREE INFRASTRUCTURE SOURCES & RECOMMENDED NEXT STEPS */}
-      <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE2CB] pb-3">
-          <h2 className="font-display text-base font-bold text-[#344B38]">
+      <section className="of-surface p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7D4] pb-3">
+          <h2 className="font-display text-base font-bold text-[#354B3B]">
             Evidence Sources Used (Zero-Cost Infrastructure)
           </h2>
-          <span className="font-mono text-[11px] text-[#585E53]">
+          <span className="text-xs text-[#585E53]">
             Resilient native checks &amp; optional free security APIs
           </span>
         </div>
-        <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {report.evidenceSources.map((src) => {
             const tone: CheckBadgeTone =
               src.status === 'passed'
@@ -935,30 +935,30 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             return (
               <li
                 key={src.id}
-                className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/80 p-3 flex flex-col justify-between gap-1.5"
+                className="of-surface-soft p-3.5 flex flex-col justify-between gap-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-[#344B38]">{src.name}</span>
+                  <span className="text-xs font-bold text-[#354B3B]">{src.name}</span>
                   <ResultTonePill label={statusText} tone={tone} />
                 </div>
-                <p className="text-[11px] text-[#585E53] leading-relaxed">{src.detail}</p>
+                <p className="text-xs text-[#585E53] leading-relaxed">{src.detail}</p>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 shadow-xs">
-        <h2 className="font-display text-base font-bold text-[#344B38] border-b border-[#DDE2CB] pb-3">
+      <section className="of-surface p-5 sm:p-6">
+        <h2 className="font-display text-base font-bold text-[#354B3B] border-b border-[#E4E7D4] pb-3">
           Recommended Next Steps
         </h2>
-        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs sm:text-sm text-[#292D29]">
+        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs sm:text-sm text-[#30372F]">
           {report.recommendations.map((step, i) => (
             <li
               key={i}
-              className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-3.5 flex items-start gap-2.5 leading-relaxed"
+              className="of-surface-soft p-3.5 flex items-start gap-2.5 leading-relaxed"
             >
-              <span className="font-mono text-xs font-bold text-[#567254] shrink-0 mt-0.5">
+              <span className="font-display text-xs font-bold text-[#567254] shrink-0 mt-0.5">
                 0{i + 1}.
               </span>
               <span>{step}</span>
@@ -968,12 +968,12 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       </section>
 
       {/* E. ACTIONS & COMMUNITY REPORT */}
-      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs">
+      <div className="of-surface flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             type="button"
             onClick={onStartNew}
-            className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold cursor-pointer"
+            className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Start New Assessment</span>
@@ -982,14 +982,14 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           <button
             type="button"
             onClick={() => setReportOpen((prev) => !prev)}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] transition-colors cursor-pointer"
+            className="btn-sage-secondary inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
           >
-            <Flag className="h-3.5 w-3.5 shrink-0 text-[#8A5A14]" aria-hidden="true" />
+            <Flag className="h-3.5 w-3.5 shrink-0 text-[#946818]" aria-hidden="true" />
             <span>Report Suspicious Opportunity</span>
           </button>
         </div>
 
-        <p className="font-mono text-[11px] text-[#585E53]">
+        <p className="text-xs text-[#585E53]">
           CareerGuard (Beta) reports evidence-based risk assessments, not guaranteed fraud detection.
         </p>
       </div>
@@ -997,11 +997,11 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
       {reportOpen && (
         <form
           onSubmit={handleReportSubmit}
-          className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 space-y-4 shadow-xs"
+          className="of-surface p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-[#8A5A14] shrink-0" aria-hidden="true" />
-            <h3 className="font-display text-base font-bold text-[#344B38]">
+            <AlertCircle className="h-4 w-4 text-[#946818] shrink-0" aria-hidden="true" />
+            <h3 className="font-display text-base font-bold text-[#354B3B]">
               Report Suspicious Opportunity
             </h3>
           </div>
@@ -1011,14 +1011,14 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="cg-report-category" className="block font-mono text-xs font-bold text-[#344B38] mb-1.5">
+              <label htmlFor="cg-report-category" className="block text-xs font-semibold text-[#354B3B] mb-1.5">
                 Report Category
               </label>
               <SelectDropdown
                 id="cg-report-category"
                 value={reportCategory}
                 onChange={(e) => setReportCategory(e.target.value as ReportCategory)}
-                selectClassName="h-11 bg-[#EEF1DF]/60"
+                selectClassName="h-11 bg-[#FCFBF7]"
               >
                 <option value="phishing_impersonation">Domain Impersonation / Fake Website</option>
                 <option value="upfront_payment_demand">Upfront Payment / Deposit Demand</option>
@@ -1030,7 +1030,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
           </div>
 
           <div>
-            <label htmlFor="cg-report-desc" className="block font-mono text-xs font-bold text-[#344B38] mb-1.5">
+            <label htmlFor="cg-report-desc" className="block text-xs font-semibold text-[#354B3B] mb-1.5">
               Summary of Warning Signs
             </label>
             <textarea
@@ -1041,7 +1041,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
               value={reportNote}
               onChange={(e) => setReportNote(e.target.value)}
               placeholder="e.g., Recruiter emailed from a lookalike domain asking for ₹2,000 onboarding security fee..."
-              className="w-full rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 p-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
+              className="of-input w-full p-3 text-xs placeholder:text-[#74796F]"
             />
           </div>
 
@@ -1049,7 +1049,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             <button
               type="submit"
               disabled={reportSubmitting}
-              className="btn-sage-primary inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 py-2 font-mono text-xs font-bold disabled:opacity-60 cursor-pointer"
+              className="btn-sage-primary inline-flex min-h-[40px] items-center gap-2 px-4 py-2 text-xs sm:text-sm disabled:opacity-60"
             >
               {reportSubmitting ? 'Saving Report...' : 'Submit Community Report'}
             </button>
@@ -1057,7 +1057,7 @@ export function CareerGuardResults({ report, onStartNew }: CareerGuardResultsPro
             {reportFeedback && (
               <span
                 role="status"
-                className={`font-mono text-xs ${reportFeedback.ok ? 'text-[#2F6B3F]' : 'text-[#99342C]'}`}
+                className={`text-xs font-medium ${reportFeedback.ok ? 'text-[#265C35]' : 'text-[#99342C]'}`}
               >
                 {reportFeedback.text}
               </span>

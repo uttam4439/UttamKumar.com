@@ -15,6 +15,7 @@ import {
 import { CompanyBadge } from '../components/CompanyBadge';
 import { JobList } from '../components/JobList';
 import { JobStatusBadge } from '../components/JobStatusBadge';
+import { PageContainer } from '../components/ui/PageContainer';
 import { ALL_JOBS } from '../data/jobsRepository';
 import {
   findJobById,
@@ -46,24 +47,26 @@ export function JobDetails() {
 
   if (!job) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 text-[#292D29]">
-        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
-          Listing Status • Not Found
-        </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#344B38]">
-          Opportunity Not Found
-        </h1>
-        <p className="mt-2 text-xs text-[#585E53] sm:text-sm">
-          The requested opportunity ID could not be located in our verified directory.
-        </p>
-        <Link
-          to="/jobs"
-          className="btn-sage-primary mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 font-mono text-xs font-bold"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Back to Opportunities</span>
-        </Link>
-      </div>
+      <PageContainer className="py-20 text-center text-[#30372F]">
+        <div className="mx-auto max-w-2xl">
+          <span className="editorial-tag block">
+            Listing Status · Not Found
+          </span>
+          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#354B3B]">
+            Opportunity Not Found
+          </h1>
+          <p className="mt-2 text-xs text-[#585E53] sm:text-sm">
+            The requested opportunity ID could not be located in our verified directory.
+          </p>
+          <Link
+            to="/jobs"
+            className="btn-sage-primary mt-6 inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Back to Opportunities</span>
+          </Link>
+        </div>
+      </PageContainer>
     );
   }
 
@@ -78,26 +81,26 @@ export function JobDetails() {
   ).slice(0, 2);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Back button */}
       <Link
         to="/jobs"
-        className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#585E53] transition-colors hover:text-[#344B38]"
+        className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#585E53] transition-colors hover:text-[#354B3B]"
       >
         <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
         <span>Back to Opportunities</span>
       </Link>
 
-      <article className="mt-6 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 md:p-9 shadow-sm">
+      <article className="of-surface mt-6 p-5 sm:p-7 md:p-9">
         {/* Header Section */}
-        <div className="flex flex-col gap-6 border-b border-[#DDE2CB] pb-8 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-6 border-b border-[#E4E7D4] pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
             <CompanyBadge company={job.company} logoUrl={job.companyLogo} size="lg" />
             <div className="min-w-0">
-              <span className="editorial-tag text-[#567254] block truncate normal-case tracking-normal font-semibold">
+              <span className="editorial-tag block truncate">
                 {job.company}
               </span>
-              <h1 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#344B38] break-words">
+              <h1 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#354B3B] break-words">
                 {job.role}
               </h1>
               <div className="mt-3">
@@ -264,11 +267,11 @@ export function JobDetails() {
             <h2 className="editorial-tag text-[#567254] mb-3 normal-case tracking-normal font-semibold">
               Required Skills
             </h2>
-            <div className="flex flex-wrap gap-2 font-mono text-xs">
+            <div className="flex flex-wrap gap-2 text-xs">
               {job.skills.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1 font-bold text-[#344B38]"
+                  className="of-chip px-3 py-1 font-semibold"
                 >
                   {skill}
                 </span>
@@ -278,21 +281,21 @@ export function JobDetails() {
         )}
 
         {/* Official Application Portal Verification Box */}
-        <section className="mt-10 rounded-sm border border-[#A9B99B] bg-[#E5E8CE] p-5 sm:p-6">
+        <section className="of-surface-soft border-[#A9B99B] mt-10 p-5 sm:p-6">
           <div className="flex items-start gap-3.5">
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-[#344B38] shrink-0" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 text-[#354B3B] shrink-0" />
             <div className="flex-1 min-w-0">
-              <h3 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">
+              <h3 className="text-xs font-semibold text-[#354B3B]">
                 Direct Official Application Guarantee
               </h3>
-              <p className="mt-1 text-xs text-[#292D29] leading-relaxed">
+              <p className="mt-1 text-xs text-[#30372F] leading-relaxed">
                 Opportunity Finder does not collect resumes, forms, or fees. When you click apply,
                 you are sent directly to the employer official applicant tracking portal.
               </p>
 
               {hasValidApplyUrl && (
                 <p className="mt-2 truncate font-mono text-[11px] text-[#585E53]">
-                  Destination: <span className="text-[#344B38] font-medium">{job.applicationUrl}</span>
+                  Destination: <span className="text-[#354B3B] font-medium">{job.applicationUrl}</span>
                 </p>
               )}
 
@@ -302,7 +305,7 @@ export function JobDetails() {
                     href={job.applicationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sage-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium"
+                    className="btn-sage-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm"
                   >
                     <span>Apply on Company Website</span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
@@ -317,13 +320,13 @@ export function JobDetails() {
       {/* Related Opportunities */}
       {relatedJobs.length > 0 && (
         <section className="mt-12 sm:mt-14">
-          <div className="flex items-center justify-between border-b border-[#C9D0B6] pb-4">
-            <h2 className="text-xs font-semibold text-[#344B38]">
+          <div className="flex items-center justify-between border-b border-[#D4D9C4] pb-4">
+            <h2 className="text-xs font-semibold text-[#354B3B]">
               More Opportunities in {job.category}
             </h2>
             <Link
               to={`/jobs?category=${encodeURIComponent(job.category)}`}
-              className="text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38]"
+              className="btn-tertiary text-xs"
             >
               View category
             </Link>
@@ -333,6 +336,6 @@ export function JobDetails() {
           </div>
         </section>
       )}
-    </div>
+    </PageContainer>
   );
 }

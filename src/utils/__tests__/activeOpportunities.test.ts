@@ -5,10 +5,13 @@ import {
   filterActiveOpportunities,
   formatActiveCompensation,
   formatCalendarDate,
+  formatEditorialDate,
   getEffectiveOpportunityStatus,
   getIstDateString,
+  inferSourcePresentation,
   isActiveOpportunityLive,
   isClosingSoonIst,
+  parseEligibilityItems,
   sortActiveOpportunities,
   validateActiveOpportunitySubmission,
 } from '../activeOpportunityEngine';
@@ -172,6 +175,32 @@ describe('Active Opportunities Lifecycle, Timezone Expiration & Validation Engin
         now,
       ).map((o) => o.id),
     ).toEqual([uidai.id]);
+
+    // Application deadline filter windows in Asia/Kolkata IST
+    expect(
+      filterActiveOpportunities(
+        all,
+        { ...DEFAULT_ACTIVE_FILTERS, deadline: 'Within 7 days' },
+        now,
+      ).map((o) => o.id),
+    ).toEqual([uidai.id]);
+    expect(
+      filterActiveOpportunities(
+        all,
+        { ...DEFAULT_ACTIVE_FILTERS, deadline: 'Within 30 days' },
+        now,
+      ).map((o) => o.id),
+    ).toEqual(['ft-1', uidai.id]);
+
+    expect(formatEditorialDate('2027-01-04', 'short')).toBe('04 Jan 2027');
+    expect(formatEditorialDate('2027-01-04', 'long')).toBe('04 January 2027');
+    expect(
+      inferSourcePresentation('UIDAI LinkedIn Announcement', 'https://lnkd.in/p/g-_Ax2Ep', 'UIDAI Technology Centre'),
+    ).toMatchObject({ platform: 'LinkedIn', compactCardLabel: 'UIDAI · LinkedIn' });
+    expect(parseEligibilityItems('Final-year B.Tech students\n• Minimum 7.0 CGPA')).toEqual([
+      'Final-year B.Tech students',
+      'Minimum 7.0 CGPA',
+    ]);
   });
 
   it('rejects invalid URLs, invalid date orders, and incomplete Disclosed compensation', () => {

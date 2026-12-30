@@ -136,6 +136,25 @@ export function mapActiveOpportunityDbRow(
     sourceName,
     sourceUrl,
     applicationUrl,
+    detailsUrl:
+      typeof row.details_url === 'string' && isValidHttpUrl(row.details_url.trim())
+        ? row.details_url.trim()
+        : null,
+    eligibilityUrl:
+      typeof row.eligibility_url === 'string' && isValidHttpUrl(row.eligibility_url.trim())
+        ? row.eligibility_url.trim()
+        : null,
+    organizationUrl:
+      typeof row.organization_url === 'string' && isValidHttpUrl(row.organization_url.trim())
+        ? row.organization_url.trim()
+        : linkedCompany?.careersUrl && isValidHttpUrl(linkedCompany.careersUrl)
+          ? linkedCompany.careersUrl
+          : null,
+    documentUrls: Array.isArray(row.document_urls)
+      ? row.document_urls
+          .map((item) => String(item || '').trim())
+          .filter((item) => isValidHttpUrl(item))
+      : null,
     description,
     eligibility,
     status: normalizeLifecycleStatus(row.status),

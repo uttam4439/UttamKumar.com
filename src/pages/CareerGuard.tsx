@@ -33,6 +33,8 @@ import type { CareerGuardAnswers, CareerGuardAssessmentReport } from '../types/c
 import { validateExternalUrlSyntax } from '../utils/careerGuardUrl';
 import { isValidHttpUrl } from '../utils/jobValidation';
 import { CareerGuardResults } from '../components/CareerGuardResults';
+import { PageContainer } from '../components/ui/PageContainer';
+import { StatusBadge } from '../components/ui/StatusBadge';
 
 type ViewStage = 'intro' | 'questionnaire' | 'results';
 
@@ -283,37 +285,35 @@ export function CareerGuard() {
   const activeWarning = currentQuestion?.getWarning?.(answers) ?? null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 text-[#292D29]">
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Compact Header during active Questionnaire / Results */}
       {stage !== 'intro' && (
-        <div className="mx-auto max-w-5xl border-b border-[#C9D0B6] pb-3.5 sm:pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="border-b border-[#D4D9C4] pb-3.5 sm:pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
-            <span className="font-mono text-xs font-bold text-[#344B38] truncate">
-              CareerGuard · Guided Job Scam &amp; Link Check
+            <span className="text-xs font-semibold text-[#354B3B]">
+              CareerGuard · Scam &amp; Link Check
             </span>
-            <span className="shrink-0 rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
-              Beta
-            </span>
+            <StatusBadge tone="beta">Beta</StatusBadge>
           </div>
 
-          <span className="font-mono text-[11px] text-[#585E53] shrink-0">
-            Free to use. No account required.
+          <span className="text-xs text-[#585E53] shrink-0">
+            Free to use · No account required
           </span>
         </div>
       )}
 
-      {/* 1. INTRODUCTION SCREEN — Direct, Big & Centered */}
+      {/* 1. INTRODUCTION SCREEN — Direct, Centered Editorial Hero */}
       {stage === 'intro' && (
-        <div className="pt-2 sm:pt-4 space-y-10 sm:space-y-14">
+        <div className="pt-2 sm:pt-4 space-y-12 sm:space-y-14">
           {/* Centered Hero Intro */}
           <div className="mx-auto max-w-4xl text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-2 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-3 py-1 shadow-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4D9C4] bg-[#F8F8F0] px-3.5 py-1 shadow-[0_1px_2px_rgba(53,75,59,0.04)]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-semibold text-[#567254]">
+              <span className="text-xs font-semibold text-[#567254]">
                 CareerGuard
               </span>
-              <span className="rounded-xs border border-[#A9B99B] bg-[#EEF1DF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#344B38] leading-none">
+              <span className="rounded-full border border-[#A9B99B] bg-[#EEF0DF] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#354B3B] leading-none">
                 Beta
               </span>
             </div>
@@ -322,11 +322,11 @@ export function CareerGuard() {
               Guided Job Scam &amp; Link Check
             </p>
 
-            <h1 className="mt-2 sm:mt-3 font-display text-[clamp(2.35rem,8vw,5.25rem)] font-bold tracking-[-0.03em] text-[#344B38] leading-[1.03] text-balance">
+            <h1 className="mt-2 sm:mt-3 font-display text-[clamp(2.35rem,8vw,5rem)] font-bold tracking-[-0.03em] text-[#354B3B] leading-[1.03] text-balance">
               Check Before You Trust.
             </h1>
 
-            <p className="mx-auto mt-4 sm:mt-5 max-w-[54ch] text-sm sm:text-base md:text-[17px] leading-[1.6] text-[#292D29] text-pretty">
+            <p className="mx-auto mt-4 sm:mt-5 max-w-[54ch] text-sm sm:text-base md:text-[17px] leading-[1.6] text-[#30372F] text-pretty">
               Not every job offer is genuine. Evaluate recruitment messages, identify suspicious payment requests and verify application links before sharing your information.
             </p>
 
@@ -334,16 +334,16 @@ export function CareerGuard() {
               <button
                 type="button"
                 onClick={handleStartFresh}
-                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-7 py-2.5 text-sm font-medium"
+                className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-7 py-2.5 text-sm"
               >
                 Start Security Check
               </button>
 
               <span className="text-xs text-[#585E53]">
-                Free to use. No account required.
+                Free to use · No account required
               </span>
               {preloadedUrl && (
-                <p className="max-w-full truncate rounded-sm border border-[#C9D0B6] bg-[#EEF1DF] px-3 py-1 font-mono text-[11px] text-[#344B38]">
+                <p className="max-w-full truncate rounded-lg border border-[#D4D9C4] bg-[#EEF0DF] px-3.5 py-1.5 font-mono text-[11px] text-[#354B3B]">
                   Link pre-loaded for inspection: {preloadedUrl}
                 </p>
               )}
@@ -352,76 +352,76 @@ export function CareerGuard() {
 
           {/* Balanced 3-Stage Assessment Journey */}
           <div className="mx-auto max-w-5xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[#C9D0B6] pb-2.5">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#344B38]">
+            <div className="mb-4 flex items-center justify-between border-b border-[#D4D9C4] pb-2.5">
+              <span className="text-xs font-semibold text-[#354B3B]">
                 How the Security Check Works
               </span>
-              <span className="font-mono text-[11px] text-[#585E53]">Quick Check · Beta</span>
+              <span className="text-xs text-[#585E53]">Quick Check · Beta</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-3">
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#A9B99B] bg-[#E5E8CE] font-mono text-xs font-bold text-[#344B38]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="of-surface p-5 flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4D9C4] bg-[#EEF0DF] font-display text-xs font-bold text-[#354B3B]">
                   01
                 </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#344B38]">
-                    <Mail className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#354B3B]">
+                    <Mail className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
                     <span>Recruiter &amp; Context</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#585E53] leading-relaxed">
+                  <p className="mt-1.5 text-xs sm:text-[13px] text-[#585E53] leading-relaxed">
                     Review where the offer arrived, sender email domains, and interview steps.
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#A9B99B] bg-[#E5E8CE] font-mono text-xs font-bold text-[#344B38]">
+              <div className="of-surface p-5 flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4D9C4] bg-[#EEF0DF] font-display text-xs font-bold text-[#354B3B]">
                   02
                 </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#344B38]">
-                    <Wallet className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#354B3B]">
+                    <Wallet className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
                     <span>Fees &amp; Document Screening</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#585E53] leading-relaxed">
+                  <p className="mt-1.5 text-xs sm:text-[13px] text-[#585E53] leading-relaxed">
                     Flag registration deposits, personal UPI requests, and premature ID/OTP demands.
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#A9B99B] bg-[#E5E8CE] font-mono text-xs font-bold text-[#344B38]">
+              <div className="of-surface p-5 flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4D9C4] bg-[#EEF0DF] font-display text-xs font-bold text-[#354B3B]">
                   03
                 </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#344B38]">
-                    <Link2 className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#354B3B]">
+                    <Link2 className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
                     <span>Domain &amp; URL Inspection</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#585E53] leading-relaxed">
-                    Compare against Opportunity Finder&rsquo;s 743 verified company portals and detect lookalikes.
+                  <p className="mt-1.5 text-xs sm:text-[13px] text-[#585E53] leading-relaxed">
+                    Compare against Opportunity Finder&rsquo;s verified company portals and detect lookalikes.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Privacy Standard & Honest Disclaimer */}
-            <div className="mt-4 sm:mt-5 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2">
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 flex items-start gap-3 shadow-xs">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="of-surface-soft p-4 sm:p-5 flex items-start gap-3">
                 <Lock className="h-4 w-4 text-[#567254] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-xs text-[#585E53] leading-relaxed">
-                  <strong className="font-mono text-[#344B38] block mb-1">
+                <div className="text-xs sm:text-[13px] text-[#585E53] leading-relaxed">
+                  <strong className="font-semibold text-[#354B3B] block mb-1">
                     Privacy Notice
                   </strong>
                   Your assessment should not require passwords, OTPs, bank details or unnecessary personal information.
                 </div>
               </div>
 
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 flex items-start gap-3 shadow-xs">
+              <div className="of-surface-soft p-4 sm:p-5 flex items-start gap-3">
                 <Info className="h-4 w-4 text-[#2F5F6D] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-xs text-[#585E53] leading-relaxed">
-                  <strong className="font-mono text-[#344B38] block mb-1">
+                <div className="text-xs sm:text-[13px] text-[#585E53] leading-relaxed">
+                  <strong className="font-semibold text-[#354B3B] block mb-1">
                     Risk Assessment Disclaimer (Beta)
                   </strong>
                   CareerGuard is currently in Beta and provides transparent risk assessments based on your inputs and available technical signals, not guaranteed fraud detection.
@@ -434,33 +434,33 @@ export function CareerGuard() {
 
       {/* 2. GUIDED QUESTIONNAIRE & URL VERIFICATION STAGE */}
       {stage === 'questionnaire' && (
-        <div className="mx-auto max-w-5xl mt-6 sm:mt-8 space-y-5 sm:space-y-6">
+        <div className="mt-6 sm:mt-8 space-y-5 sm:space-y-6">
           {/* Balanced 4-Stage Assessment Progress Indicator */}
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-3.5 sm:p-4 shadow-xs">
+          <div className="of-surface p-4 sm:p-5">
             {/* Desktop 4-Stage Stepper */}
-            <div className="hidden lg:grid lg:grid-cols-4 gap-1.5 mb-3">
+            <div className="hidden lg:grid lg:grid-cols-4 gap-2 mb-3.5">
               {CAREER_GUARD_STAGES.map((st) => {
                 const isCompleted = st.stepNumber < activeStageNumber;
                 const isCurrent = st.stepNumber === activeStageNumber;
                 return (
                   <div
                     key={st.stepNumber}
-                    className={`flex min-h-[36px] items-center gap-1.5 rounded-sm border px-2.5 py-1.5 font-mono text-[10.5px] xl:text-[11px] leading-tight transition-colors ${
+                    className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 text-xs leading-tight transition-colors ${
                       isCurrent
-                        ? 'border-[#344B38] bg-[#344B38] text-[#F7F7EF] font-bold'
+                        ? 'border-[#354B3B] bg-[#354B3B] text-[#F8F8F0] font-semibold'
                         : isCompleted
-                        ? 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F] font-semibold'
-                        : 'border-[#DDE2CB] bg-[#EEF1DF]/70 text-[#585E53]'
+                        ? 'border-[#9EC4A2] bg-[#E3EFE4] text-[#265C35] font-semibold'
+                        : 'border-[#E4E7D4] bg-[#EEF0DF]/70 text-[#585E53]'
                     }`}
                   >
                     <span className="shrink-0">
                       {isCompleted ? (
-                        <Check className="h-3.5 w-3.5 text-[#2F6B3F]" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#265C35]" aria-hidden="true" />
                       ) : (
                         <span>0{st.stepNumber}</span>
                       )}
                     </span>
-                    <span className="min-w-0">{st.title}</span>
+                    <span className="min-w-0 truncate">{st.title}</span>
                   </div>
                 );
               })}
@@ -468,10 +468,10 @@ export function CareerGuard() {
 
             {/* Responsive Stage & Step Counter */}
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center justify-between gap-2 font-mono text-[11px] sm:text-xs">
-                <span className="font-bold text-[#567254]">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#567254]">
                   Stage {activeStageNumber} of {CAREER_GUARD_STAGES.length}
-                  <span className="hidden lg:inline text-[#344B38]">
+                  <span className="hidden lg:inline text-[#354B3B]">
                     : {CAREER_GUARD_STAGES[activeStageNumber - 1]?.title}
                   </span>
                 </span>
@@ -480,12 +480,11 @@ export function CareerGuard() {
                 </span>
               </div>
 
-              {/* Mobile / Tablet dedicated full stage heading (no squished inline wrap) */}
-              <p className="lg:hidden font-display text-sm sm:text-[15px] font-bold text-[#344B38] leading-snug">
+              <p className="lg:hidden font-display text-sm sm:text-[15px] font-bold text-[#354B3B] leading-snug">
                 {CAREER_GUARD_STAGES[activeStageNumber - 1]?.title}
               </p>
 
-              <span className="hidden sm:inline font-mono text-xs text-[#585E53] shrink-0">
+              <span className="hidden sm:inline text-xs font-medium text-[#585E53] shrink-0">
                 Step {currentPromptNumber} of {totalPrompts}
               </span>
             </div>
@@ -498,12 +497,12 @@ export function CareerGuard() {
                 return (
                   <div
                     key={st.stepNumber}
-                    className={`flex h-6 items-center justify-center rounded-xs border font-mono text-[10px] font-bold ${
+                    className={`flex h-6 items-center justify-center rounded-md border text-[11px] font-semibold ${
                       isCurrent
-                        ? 'border-[#344B38] bg-[#344B38] text-[#F7F7EF]'
+                        ? 'border-[#354B3B] bg-[#354B3B] text-[#F8F8F0]'
                         : isCompleted
-                        ? 'border-[#9EC4A2] bg-[#E3EFE4] text-[#2F6B3F]'
-                        : 'border-[#DDE2CB] bg-[#EEF1DF]/80 text-[#777D72]'
+                        ? 'border-[#9EC4A2] bg-[#E3EFE4] text-[#265C35]'
+                        : 'border-[#E4E7D4] bg-[#EEF0DF]/80 text-[#74796F]'
                     }`}
                   >
                     0{st.stepNumber}
@@ -518,10 +517,10 @@ export function CareerGuard() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Assessment progress"
-              className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE1C4]"
+              className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE1C4]"
             >
               <div
-                className="h-full bg-[#344B38] transition-all duration-200 motion-reduce:transition-none"
+                className="h-full bg-[#354B3B] transition-all duration-200 motion-reduce:transition-none"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -533,20 +532,17 @@ export function CareerGuard() {
               {!isUrlStep && currentQuestion ? (
                 <div
                   key={currentQuestion.id}
-                  className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 shadow-xs transition-opacity duration-150 motion-reduce:transition-none"
+                  className="of-surface p-5 sm:p-7 transition-opacity duration-150 motion-reduce:transition-none"
                 >
-                  {/* 1. Small section identifier */}
-                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#567254]">
-                    <SectionIcon name={currentQuestion.sectionIcon} className="h-3.5 w-3.5 shrink-0" />
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#567254]">
+                    <SectionIcon name={currentQuestion.sectionIcon} className="h-4 w-4 shrink-0" />
                     <span>{currentQuestion.sectionLabel}</span>
                   </div>
 
-                  {/* 2. Main question heading */}
-                  <h1 className="mt-2.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#344B38] leading-snug">
+                  <h1 className="mt-2.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#354B3B] leading-snug">
                     {currentQuestion.prompt}
                   </h1>
 
-                  {/* 3. Short explanation */}
                   {currentQuestion.helperText && (
                     <p className="mt-2 text-xs sm:text-sm text-[#585E53] leading-relaxed max-w-[60ch]">
                       {currentQuestion.helperText}
@@ -554,13 +550,13 @@ export function CareerGuard() {
                   )}
 
                   {currentQuestion.privacyWarning && (
-                    <div className="mt-4 flex items-start gap-2.5 rounded-sm border border-[#D6B265] bg-[#FBF5E6] p-3.5 text-xs text-[#5B441C]">
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#8A5A14] mt-0.5" aria-hidden="true" />
+                    <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#D8BE84] bg-[#FBF4E1] p-3.5 text-xs text-[#725210]">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#946818] mt-0.5" aria-hidden="true" />
                       <span>{currentQuestion.privacyWarning}</span>
                     </div>
                   )}
 
-                  {/* 4. Balanced Question Option Grids */}
+                  {/* Option Grids */}
                   {currentQuestion.inputType === 'single' && currentQuestion.options && (
                     <div
                       role="radiogroup"
@@ -579,19 +575,19 @@ export function CareerGuard() {
                             role="radio"
                             aria-checked={selected}
                             onClick={() => handleSelectSingle(currentQuestion.field, opt)}
-                            className={`flex min-h-[52px] h-full w-full items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left text-xs sm:text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#344B38] cursor-pointer ${
+                            className={`flex min-h-[52px] h-full w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-xs sm:text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#354B3B] cursor-pointer ${
                               spanFull ? 'sm:col-span-2' : ''
                             } ${
                               selected
-                                ? 'border-[#344B38] bg-[#E5E8CE] text-[#344B38] font-semibold'
-                                : 'border-[#C9D0B6] bg-[#EEF1DF]/60 text-[#292D29] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                                ? 'border-[#354B3B] bg-[#E5E8CE] text-[#354B3B] font-semibold'
+                                : 'border-[#D4D9C4] bg-[#FCFBF7] text-[#30372F] hover:border-[#789575] hover:bg-[#EEF0DF]/65'
                             }`}
                           >
                             <span className="leading-snug break-words min-w-0">{opt}</span>
                             <span
                               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                                 selected
-                                  ? 'border-[#344B38] bg-[#344B38] text-[#F7F7EF]'
+                                  ? 'border-[#354B3B] bg-[#354B3B] text-[#F8F8F0]'
                                   : 'border-[#A9B99B]'
                               }`}
                             >
@@ -621,19 +617,19 @@ export function CareerGuard() {
                             role="checkbox"
                             aria-checked={selected}
                             onClick={() => handleToggleMulti(opt)}
-                            className={`flex min-h-[52px] h-full w-full items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left text-xs sm:text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#344B38] cursor-pointer ${
+                            className={`flex min-h-[52px] h-full w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-xs sm:text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#354B3B] cursor-pointer ${
                               spanFull ? 'sm:col-span-2' : ''
                             } ${
                               selected
-                                ? 'border-[#344B38] bg-[#E5E8CE] text-[#344B38] font-semibold'
-                                : 'border-[#C9D0B6] bg-[#EEF1DF]/60 text-[#292D29] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                                ? 'border-[#354B3B] bg-[#E5E8CE] text-[#354B3B] font-semibold'
+                                : 'border-[#D4D9C4] bg-[#FCFBF7] text-[#30372F] hover:border-[#789575] hover:bg-[#EEF0DF]/65'
                             }`}
                           >
                             <span className="leading-snug break-words min-w-0">{opt}</span>
                             <span
-                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border ${
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                 selected
-                                  ? 'border-[#344B38] bg-[#344B38] text-[#F7F7EF]'
+                                  ? 'border-[#354B3B] bg-[#354B3B] text-[#F8F8F0]'
                                   : 'border-[#A9B99B]'
                               }`}
                             >
@@ -659,7 +655,7 @@ export function CareerGuard() {
                           setAnswers((prev) => ({ ...prev, [currentQuestion.field]: e.target.value }))
                         }
                         placeholder={currentQuestion.placeholder}
-                        className="h-11 w-full rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
+                        className="of-input h-11 w-full px-3.5 text-sm placeholder:text-[#74796F]"
                       />
                     </div>
                   )}
@@ -678,7 +674,7 @@ export function CareerGuard() {
                           setAnswers((prev) => ({ ...prev, additionalDetails: e.target.value }))
                         }
                         placeholder={currentQuestion.placeholder}
-                        className="w-full rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 p-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
+                        className="of-input w-full p-3.5 text-sm placeholder:text-[#74796F]"
                       />
                     </div>
                   )}
@@ -687,11 +683,11 @@ export function CareerGuard() {
                   {activeWarning && (
                     <div
                       role="status"
-                      className={`mt-5 flex items-start gap-3 rounded-sm border p-3.5 text-xs leading-relaxed ${
+                      className={`mt-5 flex items-start gap-3 rounded-xl border p-4 text-xs sm:text-[13px] leading-relaxed ${
                         activeWarning.severity === 'critical'
                           ? 'border-[#E2A29C] bg-[#FCEAE8] text-[#99342C]'
                           : activeWarning.severity === 'warning'
-                          ? 'border-[#D6B265] bg-[#FBF5E6] text-[#8A5A14]'
+                          ? 'border-[#D8BE84] bg-[#FBF4E1] text-[#725210]'
                           : 'border-[#9EC3CE] bg-[#E6F1F4] text-[#2F5F6D]'
                       }`}
                     >
@@ -702,13 +698,13 @@ export function CareerGuard() {
                           className={`h-4 w-4 shrink-0 mt-0.5 ${
                             activeWarning.severity === 'critical'
                               ? 'text-[#99342C]'
-                              : 'text-[#8A5A14]'
+                              : 'text-[#946818]'
                           }`}
                           aria-hidden="true"
                         />
                       )}
                       <div className="space-y-0.5">
-                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider">
+                        <span className="block text-[11px] font-bold uppercase tracking-wide">
                           {activeWarning.severity === 'critical'
                             ? 'Critical Risk Indicator'
                             : activeWarning.severity === 'warning'
@@ -720,13 +716,13 @@ export function CareerGuard() {
                     </div>
                   )}
 
-                  {/* 5. Back & Continue Navigation */}
-                  <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[#DDE2CB] pt-5">
+                  {/* Back & Continue Navigation */}
+                  <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[#E4E7D4] pt-5">
                     <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                       <button
                         type="button"
                         onClick={handleBack}
-                        className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-4 py-2 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] cursor-pointer"
+                        className="btn-sage-secondary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
                       >
                         <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Back</span>
@@ -735,7 +731,7 @@ export function CareerGuard() {
                       <button
                         type="button"
                         onClick={handleSkip}
-                        className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-sm border border-[#DDE2CB] sm:border-transparent px-3 py-2 font-mono text-xs text-[#585E53] hover:text-[#344B38] cursor-pointer"
+                        className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 items-center justify-center gap-1.5 rounded-lg border border-[#E4E7D4] sm:border-transparent px-3 py-2 text-xs sm:text-sm font-medium text-[#585E53] hover:text-[#354B3B] cursor-pointer"
                       >
                         <SkipForward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Skip</span>
@@ -745,7 +741,7 @@ export function CareerGuard() {
                     <button
                       type="button"
                       onClick={handleContinue}
-                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
+                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm"
                     >
                       Continue
                     </button>
@@ -756,14 +752,14 @@ export function CareerGuard() {
                 <form
                   onSubmit={handleVerifySubmit}
                   noValidate
-                  className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 shadow-xs"
+                  className="of-surface p-5 sm:p-7"
                 >
-                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#567254]">
-                    <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Final Step • URL Verification</span>
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#567254]">
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Final Step · URL Verification</span>
                   </div>
 
-                  <h1 className="mt-2.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#344B38]">
+                  <h1 className="mt-2.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#354B3B]">
                     Let&rsquo;s Verify the Source.
                   </h1>
 
@@ -773,7 +769,7 @@ export function CareerGuard() {
 
                   <div className="mt-6 space-y-5 min-w-0">
                     <div className="min-w-0">
-                      <label htmlFor="cg-opportunity-url" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                      <label htmlFor="cg-opportunity-url" className="block text-xs font-semibold text-[#354B3B] mb-1.5">
                         Job or Internship URL <span className="text-[#567254]">*</span>
                       </label>
                       <input
@@ -786,12 +782,12 @@ export function CareerGuard() {
                           if (urlError) setUrlError(null);
                         }}
                         placeholder="https://company.com/careers/role"
-                        className={`h-11 w-full min-w-0 rounded-sm border ${
-                          urlError ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-                        } bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
+                        className={`of-input h-11 w-full min-w-0 px-3.5 text-sm placeholder:text-[#74796F] ${
+                          urlError ? '!border-[#99342C]' : ''
+                        }`}
                       />
                       {urlError && (
-                        <p role="alert" className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#99342C]">
+                        <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-[#99342C]">
                           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{urlError}</span>
                         </p>
@@ -800,7 +796,7 @@ export function CareerGuard() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                       <div className="min-w-0">
-                        <label htmlFor="cg-job-title-input" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                        <label htmlFor="cg-job-title-input" className="block text-xs font-semibold text-[#354B3B] mb-1.5">
                           Expected Job Title <span className="text-[#585E53] font-normal">(Optional)</span>
                         </label>
                         <input
@@ -812,12 +808,12 @@ export function CareerGuard() {
                             setAnswers((prev) => ({ ...prev, jobTitle: e.target.value }))
                           }
                           placeholder="e.g. Software Engineer"
-                          className="h-11 w-full min-w-0 rounded-sm border border-[#C9D0B6] bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none"
+                          className="of-input h-11 w-full min-w-0 px-3.5 text-sm placeholder:text-[#74796F]"
                         />
                       </div>
 
                       <div className="min-w-0">
-                        <label htmlFor="cg-official-url" className="block font-mono text-xs font-bold text-[#344B38] uppercase mb-1.5">
+                        <label htmlFor="cg-official-url" className="block text-xs font-semibold text-[#354B3B] mb-1.5">
                           Official Company URL <span className="text-[#585E53] font-normal">(Optional)</span>
                         </label>
                         <input
@@ -829,12 +825,12 @@ export function CareerGuard() {
                             if (officialUrlError) setOfficialUrlError(null);
                           }}
                           placeholder="https://company.com"
-                          className={`h-11 w-full min-w-0 rounded-sm border ${
-                            officialUrlError ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-                          } bg-[#EEF1DF]/60 px-3.5 font-mono text-xs sm:text-sm text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
+                          className={`of-input h-11 w-full min-w-0 px-3.5 text-sm placeholder:text-[#74796F] ${
+                            officialUrlError ? '!border-[#99342C]' : ''
+                          }`}
                         />
                         {officialUrlError && (
-                          <p role="alert" className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#99342C]">
+                          <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-[#99342C]">
                             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{officialUrlError}</span>
                           </p>
@@ -845,16 +841,16 @@ export function CareerGuard() {
                     {isVerifying && (
                       <div
                         aria-live="polite"
-                        className="rounded-sm border border-[#9EC4A2] bg-[#EEF1DF] p-4 space-y-2.5"
+                        className="of-surface-soft border-[#9EC4A2] p-4 space-y-2.5"
                       >
-                        <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold text-[#344B38]">
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#354B3B]">
                           <span className="inline-flex items-center gap-2">
                             <Loader2 className="h-3.5 w-3.5 animate-spin text-[#567254] shrink-0" aria-hidden="true" />
                             <span>Running Background Verification...</span>
                           </span>
                           <span className="text-[11px] text-[#585E53]">Step {verifyStageIdx + 1} of 6</span>
                         </div>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                           {[
                             'Checking submitted URL',
                             'Verifying company identity',
@@ -865,12 +861,12 @@ export function CareerGuard() {
                           ].map((label, idx) => (
                             <li
                               key={label}
-                              className={`flex items-center gap-2 rounded-xs px-2 py-1 ${
+                              className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 ${
                                 idx === verifyStageIdx
-                                  ? 'bg-[#344B38] text-[#F7F7EF] font-semibold'
+                                  ? 'bg-[#354B3B] text-[#F8F8F0] font-semibold'
                                   : idx < verifyStageIdx
-                                  ? 'text-[#2F6B3F]'
-                                  : 'text-[#777D72]'
+                                  ? 'text-[#265C35]'
+                                  : 'text-[#74796F]'
                               }`}
                             >
                               <span className="shrink-0">{idx < verifyStageIdx ? '•' : `0${idx + 1}`}</span>
@@ -878,22 +874,22 @@ export function CareerGuard() {
                             </li>
                           ))}
                         </ul>
-                        <p className="font-mono text-[10px] text-[#585E53]">
+                        <p className="text-[11px] text-[#585E53]">
                           Only confirmed checks will be marked verified in your final report.
                         </p>
                       </div>
                     )}
 
-                    {/* Optional Expandable Additional Context Textarea */}
-                    <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF]/55 p-3.5">
+                    {/* Optional Expandable Context */}
+                    <div className="of-surface-soft p-3.5">
                       <button
                         type="button"
                         onClick={() => setNotesOpen((prev) => !prev)}
                         aria-expanded={notesOpen || Boolean(answers.additionalDetails)}
-                        className="flex w-full items-center justify-between gap-2 text-left font-mono text-xs font-semibold text-[#344B38] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 text-left text-xs font-semibold text-[#354B3B] cursor-pointer"
                       >
                         <span>Additional Context or Message Notes (Optional)</span>
-                        <span className="text-[11px] text-[#567254]">
+                        <span className="text-xs text-[#567254]">
                           {notesOpen || Boolean(answers.additionalDetails) ? 'Hide' : '+ Add notes'}
                         </span>
                       </button>
@@ -903,7 +899,7 @@ export function CareerGuard() {
                           <label htmlFor="cg-details-input" className="sr-only">
                             Additional context or unusual details
                           </label>
-                          <p className="text-[11px] text-[#8A5A14] font-mono">
+                          <p className="text-[11px] text-[#725210] font-medium">
                             Remove phone numbers, emails, IDs, or personal details before writing.
                           </p>
                           <textarea
@@ -915,13 +911,13 @@ export function CareerGuard() {
                               setAnswers((prev) => ({ ...prev, additionalDetails: e.target.value }))
                             }
                             placeholder="Optional notes (e.g., asked for ₹1,200 registration fee after WhatsApp message)..."
-                            className="w-full rounded-sm border border-[#C9D0B6] bg-[#F7F7EF] p-3 font-mono text-xs text-[#292D29] placeholder-[#777D72] focus:border-[#344B38] focus:outline-none"
+                            className="of-input w-full bg-[#F8F8F0] p-3 text-xs placeholder:text-[#74796F]"
                           />
                         </div>
                       )}
                     </div>
 
-                    <div className="rounded-sm border border-[#DDE2CB] bg-[#EEF1DF] p-3.5 flex items-start gap-2.5 text-xs text-[#585E53] leading-relaxed">
+                    <div className="of-surface-soft p-3.5 flex items-start gap-2.5 text-xs text-[#585E53] leading-relaxed">
                       <Lock className="h-4 w-4 text-[#567254] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
                         Links are checked for impersonation and domain match without executing website scripts or auto-opening links.
@@ -929,12 +925,12 @@ export function CareerGuard() {
                     </div>
                   </div>
 
-                  <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[#DDE2CB] pt-5">
+                  <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[#E4E7D4] pt-5">
                     <button
                       type="button"
                       onClick={handleBack}
                       disabled={isVerifying}
-                      className="inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-4 py-2 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38] disabled:opacity-50 cursor-pointer"
+                      className="btn-sage-secondary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm disabled:opacity-50"
                     >
                       <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Back</span>
@@ -943,7 +939,7 @@ export function CareerGuard() {
                     <button
                       type="submit"
                       disabled={isVerifying}
-                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-sm px-6 py-2.5 font-mono text-xs font-bold disabled:opacity-70 cursor-pointer"
+                      className="btn-sage-primary inline-flex min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 text-xs sm:text-sm disabled:opacity-70"
                     >
                       {isVerifying ? (
                         <>
@@ -964,10 +960,10 @@ export function CareerGuard() {
 
             {/* Calm Supporting Sidebar (4 cols) */}
             <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 shadow-xs">
+              <div className="of-surface p-4 sm:p-5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#567254] shrink-0" aria-hidden="true" />
-                  <h2 className="editorial-tag text-[#344B38] normal-case tracking-normal font-semibold">
+                  <h2 className="text-xs font-semibold text-[#354B3B]">
                     Safety Guidelines
                   </h2>
                 </div>
@@ -978,19 +974,19 @@ export function CareerGuard() {
                 </ul>
               </div>
 
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 sm:p-5 space-y-2.5 shadow-xs">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#585E53] block">
+              <div className="of-surface p-4 sm:p-5 space-y-2.5">
+                <span className="text-xs font-semibold text-[#585E53] block">
                   Assessment Snapshot
                 </span>
                 {answers.companyName || answers.opportunityType ? (
                   <>
                     {answers.companyName && (
-                      <p className="font-display text-sm font-bold text-[#344B38] truncate">
+                      <p className="font-display text-sm font-bold text-[#354B3B] truncate">
                         {answers.companyName}
                       </p>
                     )}
                     {answers.opportunityType && (
-                      <p className="font-mono text-xs font-semibold text-[#567254]">
+                      <p className="text-xs font-semibold text-[#567254]">
                         {answers.opportunityType}
                       </p>
                     )}
@@ -1001,7 +997,7 @@ export function CareerGuard() {
                   </p>
                 )}
 
-                <div className="border-t border-[#DDE2CB] pt-2.5 flex items-center justify-between gap-2 font-mono text-[11px]">
+                <div className="border-t border-[#E4E7D4] pt-2.5 flex items-center justify-between gap-2 text-xs">
                   <span className="text-[#585E53]">
                     {currentPromptNumber > 1
                       ? `Stage ${activeStageNumber} of ${CAREER_GUARD_STAGES.length} · Beta`
@@ -1010,7 +1006,7 @@ export function CareerGuard() {
                   <button
                     type="button"
                     onClick={handleStartFresh}
-                    className="inline-flex items-center gap-1.5 text-[#585E53] hover:text-[#344B38] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[#585E53] hover:text-[#354B3B] cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>Reset Check</span>
@@ -1024,11 +1020,11 @@ export function CareerGuard() {
 
       {/* 3. RESULTS REPORT */}
       {stage === 'results' && report && (
-        <div className="mx-auto max-w-5xl mt-6 sm:mt-8">
+        <div className="mt-6 sm:mt-8">
           <CareerGuardResults report={report} onStartNew={handleStartFresh} />
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
 

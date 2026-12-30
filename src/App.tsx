@@ -22,10 +22,10 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 function RouteLoadingFallback() {
   return (
     <div
-      className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl items-center justify-center px-4 py-16 font-mono text-xs text-[#585E53]"
+      className="of-container flex min-h-[calc(100dvh-3.5rem)] items-center justify-center py-16 text-sm font-medium text-[#585E53]"
       aria-live="polite"
     >
-      Loading directory view...
+      Loading view...
     </div>
   );
 }
@@ -55,11 +55,11 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#292D29]">
+    <div className="flex min-h-screen flex-col bg-[#E5E8CE] text-[#30372F]">
       <ScrollToTopOnPathnameChange />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#344B38] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-[#F7F7EF] shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#354B3B] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#F8F8F0] shadow-lg"
       >
         Skip to main content
       </a>

@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CompanyBadge } from './CompanyBadge';
+import { StatusBadge } from './ui/StatusBadge';
 import { getCompanyPath } from '../utils/companySlug';
 import { isValidHttpUrl } from '../utils/jobValidation';
 import type { UnifiedCompanyDiscoveryItem } from '../utils/jobMatchingEngine';
@@ -42,12 +43,12 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
 
   return (
     <article
-      className="flex min-w-0 flex-col rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-3.5 transition-all hover:border-[#789575] hover:shadow-[0_2px_10px_rgba(52,75,56,0.06)] sm:p-4"
+      className="of-card-interactive flex min-w-0 flex-col p-4 sm:p-5"
       data-company-id={company.id}
     >
       {/* Company Header */}
       <div className="flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-start gap-2.5">
+        <div className="flex min-w-0 items-start gap-3">
           <Link
             to={companyProfileUrl}
             aria-label={`View ${company.name} profile`}
@@ -56,42 +57,42 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
             <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
           </Link>
           <div className="min-w-0">
-            <h3 className="font-display text-[15px] font-semibold leading-snug text-[#344B38]">
+            <h3 className="font-display text-[15px] font-bold leading-snug text-[#354B3B]">
               <Link
                 to={companyProfileUrl}
-                className="break-words hover:underline focus-visible:underline"
+                className="break-words hover:underline underline-offset-4 focus-visible:underline"
               >
                 {company.name}
               </Link>
             </h3>
-            <p className="truncate text-xs text-[#585E53]">
+            <p className="truncate text-xs font-medium text-[#567254]">
               {company.industry}
             </p>
           </div>
         </div>
 
-        <span
-          className="shrink-0 rounded-full border border-[#D4DAC2] bg-[#EEF1DF] px-2.5 py-0.5 text-[11px] font-medium text-[#344B38]"
-          title="Relevance score based on company domain, skills, and location attributes"
+        <StatusBadge
+          tone="verified"
+          className="text-[11px]"
         >
           {companyRelevanceScore}% match
-        </span>
+        </StatusBadge>
       </div>
 
       {/* Company Specialty & Match Note */}
-      <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#292D29]">
+      <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-[#30372F]">
         {company.famousFor || company.description}
       </p>
       {companyMatchReason && !companyMatchReason.endsWith('official career portal') && (
-        <p className="mt-1 truncate text-[11px] font-medium text-[#567254]">
+        <p className="mt-1 truncate text-[11px] font-semibold text-[#567254]">
           {companyMatchReason}
         </p>
       )}
 
       {/* Location & Work Mode Metadata */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#585E53]">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#585E53]">
         <span className="inline-flex min-w-0 items-center gap-1">
-          <MapPin className="h-3 w-3 shrink-0 text-[#567254]" aria-hidden="true" />
+          <MapPin className="h-3 w-3 shrink-0 text-[#789575]" aria-hidden="true" />
           <span className="truncate">{primaryLocations}</span>
         </span>
         {workModesSummary && (
@@ -103,9 +104,9 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
 
       {/* Verified Matching Opportunities OR Honest Career Page Status */}
       {hasMatchingOpportunities ? (
-        <div className="mt-3 rounded-md border border-[#C9D0B6] bg-[#EEF1DF]/70 p-2.5">
+        <div className="mt-3.5 rounded-lg border border-[#D4D9C4] bg-[#EEF0DF]/70 p-3">
           <div className="flex items-center justify-between gap-2 pb-2">
-            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#344B38]">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#354B3B]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
               <span>{vacancyStatusLabel}</span>
             </span>
@@ -127,11 +128,11 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
               return (
                 <li
                   key={opp.id}
-                  className="rounded-md border border-[#DDE2CB] bg-[#F7F7EF] p-2.5"
+                  className="rounded-lg border border-[#DDE2CB] bg-[#F8F8F0] p-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <h4 className="break-words text-[12.5px] font-semibold leading-snug text-[#292D29]">
+                      <h4 className="break-words text-[12.5px] font-semibold leading-snug text-[#30372F]">
                         {opp.title}
                       </h4>
                       <p className="mt-0.5 text-[11px] text-[#585E53]">
@@ -144,13 +145,13 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
                           .join(' · ')}
                       </p>
                       {opp.compensationRaw && (
-                        <p className="mt-0.5 text-[11px] font-medium text-[#344B38]">
+                        <p className="mt-0.5 text-[11px] font-semibold text-[#354B3B]">
                           {opp.compensationRaw}
                         </p>
                       )}
                     </div>
 
-                    <span className="shrink-0 rounded-full bg-[#E5E8CE] px-2 py-0.5 text-[10.5px] font-medium text-[#344B38]">
+                    <span className="shrink-0 rounded-full bg-[#E5E8CE] px-2 py-0.5 text-[10.5px] font-semibold text-[#354B3B]">
                       {scored.relevanceScore}% match
                     </span>
                   </div>
@@ -159,7 +160,7 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
                     {scored.whyMatches}
                   </p>
 
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEFD9] pt-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E7D4] pt-2">
                     <span className="text-[11px] text-[#585E53]">
                       {scored.verificationNotice}
                     </span>
@@ -169,7 +170,7 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
                         href={applyHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-sage-primary inline-flex min-h-[30px] items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium"
+                        className="btn-sage-primary inline-flex min-h-[30px] items-center gap-1.5 px-2.5 py-1 text-[11.5px]"
                       >
                         <span>Apply</span>
                         <ExternalLink className="h-3 w-3 shrink-0 opacity-85" aria-hidden="true" />
@@ -185,7 +186,7 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] px-2.5 py-1.5 text-xs font-medium text-[#344B38] transition-colors hover:bg-[#E5E8CE] cursor-pointer"
+              className="btn-sage-secondary mt-2 flex w-full items-center justify-center gap-1 px-2.5 py-1.5 text-xs"
             >
               {expanded ? (
                 <>
@@ -202,7 +203,7 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
           )}
         </div>
       ) : (
-        <div className="mt-3 rounded-md border border-[#DDE2CB] bg-[#EEF1DF]/55 px-2.5 py-2">
+        <div className="mt-3.5 rounded-lg border border-[#E2E6CF] bg-[#EEF0DF]/60 px-3 py-2">
           <p className="text-[11.5px] leading-snug text-[#585E53]">
             {vacancyStatusLabel}
           </p>
@@ -210,10 +211,10 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
       )}
 
       {/* Card Footer Actions */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E6E9D7]">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3.5 border-t border-[#E4E7D4]">
         <Link
           to={companyProfileUrl}
-          className="text-xs font-medium text-[#585E53] underline-offset-4 transition-colors hover:text-[#344B38] hover:underline"
+          className="text-xs font-medium text-[#585E53] underline-offset-4 transition-colors hover:text-[#354B3B] hover:underline"
         >
           Company profile
         </Link>
@@ -224,10 +225,10 @@ export function UnifiedCompanyResultCard({ item }: UnifiedCompanyResultCardProps
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open ${company.name} official career page (opens in new tab)`}
-            className="inline-flex min-h-[32px] items-center gap-1.5 text-xs font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 transition-colors hover:text-[#27392A] hover:decoration-[#344B38]"
+            className="btn-tertiary inline-flex min-h-[32px] items-center gap-1.5 text-xs"
           >
             <span>Careers</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
           </a>
         )}
       </div>

@@ -21,6 +21,8 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { ElementType } from 'react';
+import { PageContainer } from '../components/ui/PageContainer';
+import { SectionHeader } from '../components/ui/SectionHeader';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getPublishedCategoryPages } from '../data/categoryPages';
 import { CAREER_CATEGORIES, type CanonicalCareerCategory } from '../types/company';
@@ -180,28 +182,24 @@ export function Categories() {
   usePageSeo(categoriesSeo);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Editorial Header */}
-      <div className="border-b border-[#C9D0B6] pb-8">
-        <span className="editorial-tag text-[#567254] normal-case tracking-normal font-semibold">
-          Curated Employer Hubs &amp; Career Disciplines
-        </span>
-        <h1 className="mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#344B38]">
-          Career Categories
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-[#585E53] max-w-2xl">
-          Browse verified company career portals organized by specialized engineering, design, startup, finance, internship, and remote-friendly sectors.
-        </p>
-      </div>
+      <SectionHeader
+        eyebrow="Curated Employer Hubs & Career Disciplines"
+        eyebrowIcon={Layers}
+        title="Career Categories"
+        headingLevel="h1"
+        description="Browse verified company career portals organized by specialized engineering, design, startup, finance, internship, and remote-friendly sectors."
+      />
 
       {/* Dedicated Curated Category Hubs (Crawlable SEO Pages) */}
-      <section className="mt-8 border-b border-[#C9D0B6] pb-10">
+      <section className="mt-8 border-b border-[#D4D9C4] pb-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
-          <h2 className="font-display text-lg sm:text-xl font-bold text-[#344B38]">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-[#354B3B]">
             Featured Discovery Hubs ({publishedHubs.length})
           </h2>
-          <span className="font-mono text-xs text-[#585E53]">
-            Direct verified portals • Zero intermediaries
+          <span className="text-xs font-medium text-[#585E53]">
+            Direct verified portals · Zero intermediaries
           </span>
         </div>
 
@@ -210,20 +208,17 @@ export function Categories() {
             <Link
               key={hub.slug}
               to={`/categories/${hub.slug}`}
-              className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-4 hover:border-[#789575]"
+              className="of-card-interactive group flex flex-col justify-between p-4 sm:p-5"
             >
               <div>
-                <span className="font-mono text-[10px] font-bold text-[#567254] block">
-                  {hub.companyCount} Verified Portals
-                </span>
-                <h3 className="mt-1.5 font-display text-base font-bold text-[#344B38] group-hover:text-[#27392A] transition-colors">
+                <h3 className="font-display text-base font-bold text-[#354B3B] group-hover:underline underline-offset-4 transition-colors">
                   {hub.name}
                 </h3>
-                <p className="mt-1 text-xs text-[#585E53] line-clamp-2 leading-relaxed">
+                <p className="mt-1.5 text-xs text-[#585E53] line-clamp-2 leading-relaxed">
                   {hub.tagline}
                 </p>
               </div>
-              <span className="mt-3 text-xs font-medium text-[#567254] block">
+              <span className="mt-4 inline-flex w-fit items-center rounded-full border border-[#D4D9C4] bg-[#EEF0DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#354B3B]">
                 {hub.companyCount} verified portals
               </span>
             </Link>
@@ -233,7 +228,7 @@ export function Categories() {
 
       {/* All 20 Functional Career Disciplines */}
       <section className="mt-8 sm:mt-10">
-        <h2 className="font-display text-lg sm:text-xl font-bold text-[#344B38] mb-5">
+        <h2 className="font-display text-lg sm:text-xl font-bold text-[#354B3B] mb-5">
           All Functional Disciplines ({CAREER_CATEGORIES.length})
         </h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -250,27 +245,27 @@ export function Categories() {
               <Link
                 key={category}
                 to={targetTo}
-                className="editorial-hover-card group flex flex-col justify-between rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-6 hover:border-[#789575]"
+                className="of-card-interactive group flex flex-col justify-between p-5 sm:p-6"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#E5E8CE] border border-[#A9B99B] text-[#344B38]">
-                      <Icon className="h-5 w-5 shrink-0 text-[#567254]" aria-hidden="true" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF0DF] border border-[#D4D9C4] text-[#354B3B]">
+                      <Icon className="h-5 w-5 shrink-0 text-[#567254]" strokeWidth={1.8} aria-hidden="true" />
                     </span>
-                    <span className="text-xs font-semibold text-[#567254]">
+                    <span className="rounded-full border border-[#D4D9C4] bg-[#EEF0DF] px-2.5 py-0.5 text-xs font-semibold text-[#354B3B]">
                       {count} {count === 1 ? 'Company' : 'Companies'}
                     </span>
                   </div>
 
-                  <span className="text-[11px] text-[#777D72] block mt-4">
+                  <span className="text-[11px] font-medium text-[#74796F] block mt-4">
                     {meta.motto}
                   </span>
 
-                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#344B38] group-hover:underline transition-colors">
+                  <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-[#354B3B] group-hover:underline underline-offset-4 transition-colors">
                     {category}
                   </h3>
 
-                  <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#585E53]">
+                  <p className="mt-2 text-xs sm:text-[13.5px] leading-relaxed text-[#585E53]">
                     {meta.description}
                   </p>
 
@@ -278,7 +273,7 @@ export function Categories() {
                     {meta.highlights.map((h) => (
                       <span
                         key={h}
-                        className="rounded-full border border-[#DDE2CB] bg-[#EEF1DF] px-2.5 py-0.5 text-[11px] text-[#344B38]"
+                        className="of-chip px-2.5 py-0.5 text-[11px]"
                       >
                         {h}
                       </span>
@@ -286,7 +281,7 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div className="mt-5 border-t border-[#E6E9D7] pt-3 text-xs font-medium text-[#344B38] group-hover:underline">
+                <div className="mt-5 border-t border-[#E4E7D4] pt-3 text-xs font-semibold text-[#354B3B] group-hover:underline underline-offset-4">
                   View directory
                 </div>
               </Link>
@@ -294,6 +289,6 @@ export function Categories() {
           })}
         </div>
       </section>
-    </div>
+    </PageContainer>
   );
 }

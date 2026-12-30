@@ -48,9 +48,9 @@ export const SelectDropdown = React.forwardRef<HTMLSelectElement, SelectDropdown
             backgroundImage: 'none',
             ...style,
           }}
-          className={`min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full min-w-0 truncate appearance-none rounded-md border border-[#C9D0B6] bg-[#F7F7EF] ${
+          className={`min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 w-full min-w-0 truncate appearance-none rounded-lg border border-[#D4D9C4] bg-[#FCFBF7] ${
             LeftIcon ? 'pl-9' : 'pl-3.5'
-          } pr-10 text-xs font-medium leading-normal py-2 text-[#292D29] transition-colors hover:border-[#A9B99B] focus:border-[#344B38] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
+          } pr-10 text-xs font-medium leading-normal py-2 text-[#30372F] transition-colors hover:border-[#A9B99B] focus:border-[#354B3B] focus:ring-2 focus:ring-[#789575]/20 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selectClassName} ${className}`}
           {...props}
         >
           {children}

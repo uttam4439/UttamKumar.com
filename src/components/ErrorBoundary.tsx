@@ -41,12 +41,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <div className="min-h-screen bg-[#E5E8CE] text-[#292D29] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-6 sm:p-8 shadow-xs text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-sm bg-[#344B38] font-mono text-xs font-bold text-[#F7F7EF]">
+      <div className="min-h-screen bg-[#E5E8CE] text-[#30372F] flex items-center justify-center px-4 py-12">
+        <div className="of-surface w-full max-w-md p-6 sm:p-8 text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-[#354B3B] font-display text-sm font-bold text-[#F8F8F0]">
             OF
           </div>
-          <h1 className="mt-4 font-display text-xl font-bold text-[#344B38]">
+          <h1 className="mt-4 font-display text-xl font-bold text-[#354B3B]">
             We hit a temporary loading issue
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#585E53]">
@@ -56,13 +56,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={this.handleReload}
-              className="btn-sage-primary w-full sm:w-auto inline-flex min-h-[42px] items-center justify-center rounded-sm px-5 py-2 font-mono text-xs font-bold"
+              className="btn-sage-primary w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center px-5 py-2 text-xs sm:text-sm font-semibold"
             >
               Reload Page
             </button>
             <a
               href="/"
-              className="w-full sm:w-auto inline-flex min-h-[42px] items-center justify-center rounded-sm border border-[#A9B99B] bg-[#EEF1DF] px-5 py-2 font-mono text-xs font-bold text-[#344B38] hover:border-[#344B38]"
+              className="btn-sage-secondary w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center px-5 py-2 text-xs sm:text-sm font-semibold"
             >
               Back to Home
             </a>

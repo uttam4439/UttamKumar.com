@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
+import { EmptyState } from '../components/ui/FeedbackStates';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export function NotFound() {
   useEffect(() => {
@@ -18,35 +20,32 @@ export function NotFound() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6 text-[#292D29]">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-sm border border-[#A9B99B] bg-[#F7F7EF] text-[#567254] shadow-xs">
-        <Compass className="h-7 w-7" aria-hidden="true" />
+    <PageContainer className="py-16 sm:py-24 text-[#30372F]">
+      <div className="mx-auto max-w-xl">
+        <EmptyState
+          icon={Compass}
+          title="Page Not Found"
+          description="The route, company, or category you requested does not exist or has been relocated within our directory."
+          actions={
+            <>
+              <Link
+                to="/"
+                className="btn-sage-secondary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-5 py-2.5 text-sm"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0 text-[#567254]" aria-hidden="true" />
+                <span>Return Home</span>
+              </Link>
+              <Link
+                to="/companies"
+                className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 text-sm"
+              >
+                Browse Companies
+              </Link>
+            </>
+          }
+        />
       </div>
-      <p className="mt-5 font-mono text-xs font-semibold text-[#567254]">
-        404 Error • Page Not Found
-      </p>
-      <h1 className="mt-2 font-display text-3xl font-bold text-[#344B38] sm:text-4xl">
-        Page Not Found
-      </h1>
-      <p className="mt-3 text-xs sm:text-sm text-[#585E53] leading-relaxed max-w-md mx-auto">
-        The route, company, or category you requested does not exist or has been relocated within our directory.
-      </p>
-      <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
-        <Link
-          to="/"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[#A9B99B] bg-[#F7F7EF] px-5 py-2.5 font-mono text-xs font-bold text-[#344B38] transition-colors hover:border-[#344B38] hover:bg-[#EEF1DF]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Return Home</span>
-        </Link>
-        <Link
-          to="/companies"
-          className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
-        >
-          Browse Companies
-        </Link>
-      </div>
-    </div>
+    </PageContainer>
   );
 }
 export default NotFound;

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Check, CheckCircle2, ExternalLink, Github, Loader2, Mail, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, ExternalLink, Github, Loader2, Mail, RotateCcw, Send, ShieldCheck } from 'lucide-react';
 import { SelectDropdown } from '../components/SelectDropdown';
+import { PageContainer } from '../components/ui/PageContainer';
+import { SectionHeader } from '../components/ui/SectionHeader';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { usePageSeo } from '../hooks/usePageSeo';
 import seoRoutes from '../data/seoRoutes.json';
@@ -23,7 +25,7 @@ import {
 import { isValidHttpUrl } from '../utils/jobValidation';
 import { buildStaticPageSeoData } from '../utils/seoMetadata';
 
-type SubmissionType = 'submit' | 'report' | 'feedback';
+type SubmissionType = 'active_opportunity' | 'submit' | 'report' | 'feedback';
 
 interface ContactLocationState {
   type?: SubmissionType;
@@ -58,7 +60,7 @@ interface ActiveFormState {
 const INITIAL_FORM: ActiveFormState = {
   fullName: '',
   email: '',
-  type: 'submit',
+  type: 'active_opportunity',
   companyName: '',
   title: '',
   opportunityType: 'Internship',
@@ -112,7 +114,10 @@ export function Contact() {
     setFormData((prev) => ({
       ...prev,
       type:
-        typeParam === 'submit' || typeParam === 'report' || typeParam === 'feedback'
+        typeParam === 'active_opportunity' ||
+        typeParam === 'submit' ||
+        typeParam === 'report' ||
+        typeParam === 'feedback'
           ? typeParam
           : prev.type,
       companyName: companyParam ?? prev.companyName,
@@ -135,7 +140,7 @@ export function Contact() {
     if (isSubmitting) return;
     setServerError(null);
 
-    if (formData.type === 'submit') {
+    if (formData.type === 'active_opportunity') {
       const inputPayload = {
         companyId: matchedDirectoryCompany?.id ?? null,
         companyName: formData.companyName,
@@ -191,7 +196,7 @@ export function Contact() {
       return;
     }
 
-    // Report broken link or general feedback
+    // Career page submission, broken link report, or general feedback
     const legacyErrors: Partial<Record<keyof ActiveFormState, string>> = {};
     if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       legacyErrors.email = 'Please provide a valid email address.';
@@ -200,9 +205,9 @@ export function Contact() {
       legacyErrors.companyName =
         formData.type === 'feedback' ? 'Subject / Topic is required.' : 'Company name is required.';
     }
-    if (formData.type === 'report') {
+    if (formData.type === 'submit' || formData.type === 'report') {
       if (!formData.officialUrl.trim() || !isValidHttpUrl(formData.officialUrl.trim())) {
-        legacyErrors.officialUrl = 'Please provide a valid http(s) URL.';
+        legacyErrors.officialUrl = 'Please provide a valid http(s) URL (e.g., https://company.com/careers).';
       }
     }
     if (!formData.message.trim()) {
@@ -245,71 +250,75 @@ export function Contact() {
   };
 
   const inputClass = (hasError?: boolean) =>
-    `h-11 w-full rounded-md border ${
-      hasError ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-    } bg-[#FAFBF5] px-3 text-sm text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`;
+    `of-input h-11 w-full px-3.5 text-sm placeholder:text-[#74796F] ${
+      hasError ? '!border-[#99342C]' : ''
+    }`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-[#292D29]">
-      {/* Header */}
-      <div className="border-b border-[#C9D0B6] pb-6">
-        <span className="text-xs font-semibold text-[#567254]">
-          Curated Review Queue
-        </span>
-        <h1 className="mt-1.5 font-display text-[clamp(1.5rem,4vw,2.35rem)] font-bold tracking-tight text-[#344B38] leading-tight">
-          Submit an Opportunity or Report
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-[#585E53] max-w-[60ch] leading-relaxed">
-          Submissions enter our Google Spreadsheet review queue in <strong className="font-medium text-[#292D29]">Pending</strong> status. Opportunities become publicly visible in Active Opportunities only after manual source and link verification.
-        </p>
-      </div>
+    <PageContainer className="py-8 sm:py-10 text-[#30372F]">
+      <SectionHeader
+        eyebrow="Curated Review Queue"
+        eyebrowIcon={Send}
+        title="Submit an Opportunity or Report"
+        headingLevel="h1"
+        description="Submissions enter our Google Spreadsheet review queue in Pending status. Opportunities become publicly visible in Active Opportunities only after manual source and link verification."
+      />
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Main Form / Confirmation */}
         <div className="lg:col-span-8 min-w-0">
           {isSubmitted ? (
-            <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-6 sm:p-8">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#344B38] text-[#F7F7EF]">
+            <div className="of-surface p-6 sm:p-8">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#354B3B] text-[#F8F8F0]">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <p className="mt-5 text-xs font-semibold text-[#567254]">
                 Queued for Manual Review
               </p>
-              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#344B38]">
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#354B3B]">
                 Submission Received (Pending Verification)
               </h2>
               <p className="mt-2.5 text-xs sm:text-sm text-[#585E53] leading-relaxed">
-                {formData.type === 'submit'
-                  ? 'Your opportunity details were sent to the Google Spreadsheet review queue. It will not publish automatically until source links, dates, and official URLs are manually verified.'
-                  : 'Your report has been recorded for manual review.'}
+                {formData.type === 'active_opportunity'
+                  ? 'Your active opportunity details were sent to the Google Spreadsheet review queue. It will not publish automatically until source links, dates, and official URLs are manually verified.'
+                  : formData.type === 'submit'
+                    ? 'Your company career portal submission has been sent to our spreadsheet queue for manual verification before adding to the Company Directory.'
+                    : formData.type === 'report'
+                      ? 'Your correction report has been recorded for manual review.'
+                      : 'Thank you for your feedback. Our team will review your message.'}
               </p>
 
-              <div className="mt-5 rounded-md border border-[#DDE2CB] bg-[#EEF1DF] p-4 text-xs text-[#585E53] space-y-1.5">
+              <div className="of-surface-soft mt-5 p-4 text-xs text-[#585E53] space-y-1.5">
                 {submissionResult?.submissionId && (
                   <p>
-                    <strong className="text-[#344B38]">Submission ID:</strong>{' '}
-                    <span className="font-semibold text-[#2F6B3F]">{submissionResult.submissionId}</span>
+                    <strong className="text-[#354B3B]">Submission ID:</strong>{' '}
+                    <span className="font-semibold text-[#265C35]">{submissionResult.submissionId}</span>
                   </p>
                 )}
                 <p>
-                  <strong className="text-[#344B38]">Queue Status:</strong> Pending manual approval
+                  <strong className="text-[#354B3B]">Queue Status:</strong> Pending manual approval
                 </p>
                 {submissionResult?.persisted === 'google_sheets' && (
-                  <p className="flex items-center gap-1.5 font-medium text-[#2F6B3F]">
+                  <p className="flex items-center gap-1.5 font-medium text-[#265C35]">
                     <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Stored in Google Spreadsheet Pending Queue</span>
                   </p>
                 )}
-                {formData.type === 'submit' ? (
+                {formData.type === 'active_opportunity' ? (
                   <>
-                    <p><strong className="text-[#344B38]">Organization:</strong> {formData.companyName}</p>
-                    <p><strong className="text-[#344B38]">Title:</strong> {formData.title}</p>
-                    <p><strong className="text-[#344B38]">Closing Date:</strong> {formatCalendarDate(formData.applicationEnd)} (Asia/Kolkata)</p>
-                    <p className="truncate"><strong className="text-[#344B38]">Source URL:</strong> {formData.sourceUrl}</p>
-                    <p className="truncate"><strong className="text-[#344B38]">Application URL:</strong> {formData.applicationUrl}</p>
+                    <p><strong className="text-[#354B3B]">Organization:</strong> {formData.companyName}</p>
+                    <p><strong className="text-[#354B3B]">Title:</strong> {formData.title}</p>
+                    <p><strong className="text-[#354B3B]">Closing Date:</strong> {formatCalendarDate(formData.applicationEnd)} (Asia/Kolkata)</p>
+                    <p className="truncate"><strong className="text-[#354B3B]">Source URL:</strong> {formData.sourceUrl}</p>
+                    <p className="truncate"><strong className="text-[#354B3B]">Application URL:</strong> {formData.applicationUrl}</p>
                   </>
                 ) : (
-                  <p><strong className="text-[#344B38]">Subject:</strong> {formData.companyName}</p>
+                  <>
+                    <p><strong className="text-[#354B3B]">Subject:</strong> {formData.companyName}</p>
+                    {formData.officialUrl && (
+                      <p className="truncate"><strong className="text-[#354B3B]">URL:</strong> {formData.officialUrl}</p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -317,16 +326,18 @@ export function Contact() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="btn-sage-secondary inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-xs font-medium"
+                  className="btn-sage-secondary inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-xs sm:text-sm"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Submit Another</span>
                 </button>
                 <Link
-                  to="/active-opportunities"
-                  className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-xs font-medium"
+                  to={formData.type === 'active_opportunity' ? '/active-opportunities' : '/companies'}
+                  className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-xs sm:text-sm"
                 >
-                  View Active Opportunities
+                  {formData.type === 'active_opportunity'
+                    ? 'View Active Opportunities'
+                    : 'Explore Company Directory'}
                 </Link>
               </div>
             </div>
@@ -334,21 +345,23 @@ export function Contact() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 sm:p-7 space-y-5"
+              className="of-surface p-5 sm:p-7 space-y-5"
             >
-              <div className="border-b border-[#DDE2CB] pb-4">
-                <h2 className="font-display text-lg font-bold text-[#344B38]">
-                  {formData.type === 'submit'
-                    ? 'Active Opportunity Submission'
-                    : formData.type === 'report'
-                      ? 'Report Expired or Broken Link'
-                      : 'General Feedback'}
+              <div className="border-b border-[#E4E7D4] pb-4">
+                <h2 className="font-display text-lg font-bold text-[#354B3B]">
+                  {formData.type === 'active_opportunity'
+                    ? 'Submit Active Opportunity'
+                    : formData.type === 'submit'
+                      ? 'Submit Career Page / Opportunity'
+                      : formData.type === 'report'
+                        ? 'Report Expired Listing / Broken Link'
+                        : 'General Feedback / Question'}
                 </h2>
               </div>
 
               {/* Submission Type Selector */}
               <div>
-                <label htmlFor="submissionType" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                <label htmlFor="submissionType" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                   Submission Type *
                 </label>
                 <SelectDropdown
@@ -359,18 +372,26 @@ export function Contact() {
                     setServerError(null);
                     setFormData({ ...formData, type: e.target.value as SubmissionType });
                   }}
-                  selectClassName="h-11 bg-[#FAFBF5] text-sm !pr-10"
+                  selectClassName="h-11 bg-[#FCFBF7] text-sm !pr-10"
                 >
-                  <option value="submit">Submit Active Opportunity (Pending Review Queue)</option>
-                  <option value="report">Report Expired Opportunity / Broken Link</option>
+                  <option value="active_opportunity">Submit Active Opportunity (Pending Review Queue)</option>
+                  <option value="submit">Submit Career Page / Opportunity</option>
+                  <option value="report">Report Expired Listing / Broken Link</option>
                   <option value="feedback">General Feedback / Question</option>
                 </SelectDropdown>
+                <p className="mt-1.5 text-[11px] text-[#585E53]">
+                  {formData.type === 'active_opportunity'
+                    ? 'For time-bound internships, jobs, or drives with a closing date and source announcement.'
+                    : formData.type === 'submit'
+                      ? 'For permanent official company career portals to add to the Company Directory.'
+                      : 'Help us keep directory and active opportunity links accurate.'}
+                </p>
               </div>
 
               {/* Submitter Identity */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                  <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                     Your Name <span className="font-normal text-[#585E53]">(Optional)</span>
                   </label>
                   <input
@@ -384,7 +405,7 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                  <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                     Contact Email *
                   </label>
                   <input
@@ -407,12 +428,12 @@ export function Contact() {
                 </div>
               </div>
 
-              {formData.type === 'submit' ? (
+              {formData.type === 'active_opportunity' ? (
                 <>
                   {/* Organization + Linked Directory Match */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="companyName" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="companyName" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Organization / Company Name *
                       </label>
                       <input
@@ -427,7 +448,7 @@ export function Contact() {
                         className={inputClass(Boolean(errors.companyName))}
                       />
                       {matchedDirectoryCompany && (
-                        <p className="mt-1 text-[11px] font-medium text-[#2F6B3F]">
+                        <p className="mt-1 text-[11px] font-medium text-[#265C35]">
                           Linked to Company Directory: {matchedDirectoryCompany.name} ({matchedDirectoryCompany.id})
                         </p>
                       )}
@@ -437,7 +458,7 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label htmlFor="opportunityType" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="opportunityType" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Opportunity Type *
                       </label>
                       <SelectDropdown
@@ -450,7 +471,7 @@ export function Contact() {
                           });
                           clearFieldError('opportunityType');
                         }}
-                        selectClassName="h-11 bg-[#FAFBF5] text-sm !pr-10"
+                        selectClassName="h-11 bg-[#FCFBF7] text-sm !pr-10"
                       >
                         {ACTIVE_OPPORTUNITY_TYPES.map((opt) => (
                           <option key={opt} value={opt}>
@@ -464,7 +485,7 @@ export function Contact() {
                   {/* Title & Location */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="opportunityTitle" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="opportunityTitle" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Opportunity Title *
                       </label>
                       <input
@@ -482,7 +503,7 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label htmlFor="location" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="location" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Location *
                       </label>
                       <input
@@ -503,7 +524,7 @@ export function Contact() {
                   {/* Dates */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="applicationStart" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="applicationStart" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Application Opening Date <span className="font-normal text-[#585E53]">(Optional)</span>
                       </label>
                       <input
@@ -525,7 +546,7 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label htmlFor="applicationEnd" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="applicationEnd" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Application Closing Date (IST) *
                       </label>
                       <input
@@ -548,9 +569,9 @@ export function Contact() {
                   </div>
 
                   {/* Compensation Disclosure */}
-                  <div className="rounded-md border border-[#DDE2CB] bg-[#EEF1DF]/60 p-4 space-y-3">
+                  <div className="of-surface-soft p-4 space-y-3">
                     <div>
-                      <label htmlFor="compensationStatus" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="compensationStatus" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Compensation Disclosure *
                       </label>
                       <SelectDropdown
@@ -567,7 +588,7 @@ export function Contact() {
                           clearFieldError('salaryMin');
                           clearFieldError('salaryMax');
                         }}
-                        selectClassName="h-10 bg-[#FAFBF5] text-sm !pr-10"
+                        selectClassName="h-10 bg-[#FCFBF7] text-sm !pr-10"
                       >
                         <option value="Not disclosed">Not disclosed (do not invent amounts)</option>
                         <option value="Disclosed">Disclosed (specify range &amp; period)</option>
@@ -577,7 +598,7 @@ export function Contact() {
                     {formData.compensationStatus === 'Disclosed' && (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label htmlFor="salaryMin" className="mb-1 block text-xs font-medium text-[#344B38]">
+                          <label htmlFor="salaryMin" className="mb-1 block text-xs font-medium text-[#354B3B]">
                             Minimum ({formData.compensationCurrency})
                           </label>
                           <input
@@ -598,7 +619,7 @@ export function Contact() {
                         </div>
 
                         <div>
-                          <label htmlFor="salaryMax" className="mb-1 block text-xs font-medium text-[#344B38]">
+                          <label htmlFor="salaryMax" className="mb-1 block text-xs font-medium text-[#354B3B]">
                             Maximum ({formData.compensationCurrency})
                           </label>
                           <input
@@ -619,7 +640,7 @@ export function Contact() {
                         </div>
 
                         <div>
-                          <label htmlFor="compensationPeriod" className="mb-1 block text-xs font-medium text-[#344B38]">
+                          <label htmlFor="compensationPeriod" className="mb-1 block text-xs font-medium text-[#354B3B]">
                             Payment Period *
                           </label>
                           <SelectDropdown
@@ -631,7 +652,7 @@ export function Contact() {
                                 compensationPeriod: e.target.value as CompensationPeriod,
                               })
                             }
-                            selectClassName="h-11 bg-[#FAFBF5] text-sm !pr-10"
+                            selectClassName="h-11 bg-[#FCFBF7] text-sm !pr-10"
                           >
                             <option value="monthly">Per Month</option>
                             <option value="yearly">Per Year</option>
@@ -646,7 +667,7 @@ export function Contact() {
                   {/* Separate Source vs Application URLs */}
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="sourceName" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="sourceName" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Original Source Publisher *
                       </label>
                       <input
@@ -666,7 +687,7 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label htmlFor="sourceUrl" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="sourceUrl" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Original Announcement URL (Compulsory) *
                       </label>
                       <input
@@ -684,7 +705,7 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label htmlFor="applicationUrl" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                      <label htmlFor="applicationUrl" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                         Official Application URL (Separate Destination) *
                       </label>
                       <input
@@ -709,7 +730,7 @@ export function Contact() {
 
                   {/* Eligibility & Description */}
                   <div>
-                    <label htmlFor="eligibility" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                    <label htmlFor="eligibility" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                       Eligibility Criteria *
                     </label>
                     <input
@@ -729,7 +750,7 @@ export function Contact() {
                   </div>
 
                   <div>
-                    <label htmlFor="description" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
+                    <label htmlFor="description" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
                       Opportunity Description *
                     </label>
                     <textarea
@@ -741,9 +762,9 @@ export function Contact() {
                         setFormData({ ...formData, description: e.target.value });
                         clearFieldError('description');
                       }}
-                      className={`w-full rounded-md border ${
-                        errors.description ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-                      } bg-[#FAFBF5] p-3 text-sm text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
+                      className={`of-input w-full p-3.5 text-sm placeholder:text-[#74796F] ${
+                        errors.description ? '!border-[#99342C]' : ''
+                      }`}
                     />
                     {errors.description && (
                       <p className="mt-1 text-xs text-[#99342C]">{errors.description}</p>
@@ -752,10 +773,10 @@ export function Contact() {
                 </>
               ) : (
                 <>
-                  {/* Report / Feedback Fields */}
+                  {/* Career Page / Report / Feedback Fields */}
                   <div>
-                    <label htmlFor="companyName" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
-                      {formData.type === 'feedback' ? 'Subject / Topic *' : 'Organization / Company Name *'}
+                    <label htmlFor="companyName" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
+                      {formData.type === 'feedback' ? 'Subject / Topic *' : 'Company / Organization Name *'}
                     </label>
                     <input
                       id="companyName"
@@ -763,7 +784,7 @@ export function Contact() {
                       placeholder={
                         formData.type === 'feedback'
                           ? 'e.g. Suggestion for search filters'
-                          : 'e.g. Infosys, UIDAI Technology Centre'
+                          : 'e.g. Infosys, Razorpay, UIDAI Technology Centre'
                       }
                       value={formData.companyName}
                       onChange={(e) => {
@@ -777,10 +798,12 @@ export function Contact() {
                     )}
                   </div>
 
-                  {formData.type === 'report' && (
+                  {(formData.type === 'submit' || formData.type === 'report') && (
                     <div>
-                      <label htmlFor="officialUrl" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
-                        Affected Career or Opportunity URL *
+                      <label htmlFor="officialUrl" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
+                        {formData.type === 'submit'
+                          ? 'Official Career Portal / Vacancy URL *'
+                          : 'Affected Career or Opportunity URL *'}
                       </label>
                       <input
                         id="officialUrl"
@@ -800,21 +823,29 @@ export function Contact() {
                   )}
 
                   <div>
-                    <label htmlFor="message" className="mb-1.5 block text-xs font-semibold text-[#344B38]">
-                      {formData.type === 'report' ? 'Description of Issue / Expiry *' : 'Your Message *'}
+                    <label htmlFor="message" className="mb-1.5 block text-xs font-semibold text-[#354B3B]">
+                      {formData.type === 'submit'
+                        ? 'Specialty, Famous For, or Category Details *'
+                        : formData.type === 'report'
+                          ? 'Description of Issue / Expiry *'
+                          : 'Your Message *'}
                     </label>
                     <textarea
                       id="message"
                       rows={4}
-                      placeholder="Provide details to assist our review..."
+                      placeholder={
+                        formData.type === 'submit'
+                          ? 'e.g. Product company hiring software engineers across Bengaluru and remote...'
+                          : 'Provide details to assist our review...'
+                      }
                       value={formData.message}
                       onChange={(e) => {
                         setFormData({ ...formData, message: e.target.value });
                         clearFieldError('message');
                       }}
-                      className={`w-full rounded-md border ${
-                        errors.message ? 'border-[#99342C]' : 'border-[#C9D0B6]'
-                      } bg-[#FAFBF5] p-3 text-sm text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:bg-[#F7F7EF] focus:outline-none`}
+                      className={`of-input w-full p-3.5 text-sm placeholder:text-[#74796F] ${
+                        errors.message ? '!border-[#99342C]' : ''
+                      }`}
                     />
                     {errors.message && <p className="mt-1 text-xs text-[#99342C]">{errors.message}</p>}
                   </div>
@@ -822,17 +853,17 @@ export function Contact() {
               )}
 
               {serverError && (
-                <div className="rounded-md border border-[#E2A29C] bg-[#FCEAE8] p-3.5 text-xs text-[#99342C] flex items-start gap-2">
+                <div className="rounded-xl border border-[#E2A29C] bg-[#FCEAE8] p-3.5 text-xs text-[#99342C] flex items-start gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="leading-relaxed">{serverError}</p>
                 </div>
               )}
 
-              <div className="border-t border-[#DDE2CB] pt-4">
+              <div className="border-t border-[#E4E7D4] pt-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-sage-primary flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+                  className="btn-sage-primary flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
@@ -841,9 +872,11 @@ export function Contact() {
                     </>
                   ) : (
                     <span>
-                      {formData.type === 'submit'
-                        ? 'Queue Opportunity for Review'
-                        : 'Submit for Review'}
+                      {formData.type === 'active_opportunity'
+                        ? 'Queue Active Opportunity for Review'
+                        : formData.type === 'submit'
+                          ? 'Submit Career Page for Verification'
+                          : 'Submit for Review'}
                     </span>
                   )}
                 </button>
@@ -856,16 +889,16 @@ export function Contact() {
         </div>
 
         {/* Sidebar */}
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+        <aside className="lg:col-span-4 space-y-5">
+          <div className="of-surface p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#567254]" aria-hidden="true" />
-              <h3 className="text-xs font-semibold text-[#344B38]">Review &amp; Publishing Standard</h3>
+              <h3 className="text-xs font-semibold text-[#354B3B]">Review &amp; Publishing Standard</h3>
             </div>
             <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               Every opportunity goes through manual source review in Google Sheets before publication. Undisclosed stipends and unknown start dates remain explicitly marked rather than estimated.
             </p>
-            <ul className="mt-3 space-y-1.5 text-xs text-[#344B38]">
+            <ul className="mt-3 space-y-1.5 text-xs text-[#354B3B]">
               <li className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 text-[#567254] shrink-0" aria-hidden="true" />
                 <span>Separate announcement &amp; apply URLs</span>
@@ -881,10 +914,10 @@ export function Contact() {
             </ul>
           </div>
 
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+          <div className="of-surface p-5">
             <div className="flex items-center gap-2">
               <Github className="h-4 w-4 text-[#567254]" aria-hidden="true" />
-              <h3 className="text-xs font-semibold text-[#344B38]">Open Source Repository</h3>
+              <h3 className="text-xs font-semibold text-[#354B3B]">Open Source Repository</h3>
             </div>
             <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               Report broken company links or open a pull request directly in our GitHub repository.
@@ -893,30 +926,30 @@ export function Contact() {
               href="https://github.com/uttam4439/UttamKumar.com/issues"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#344B38] underline underline-offset-4"
+              className="btn-tertiary mt-3 inline-flex items-center gap-1.5 text-xs"
             >
               <span>Visit GitHub Repository</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5">
+          <div className="of-surface p-5">
             <div className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-[#567254]" aria-hidden="true" />
-              <h3 className="text-xs font-semibold text-[#344B38]">Direct Contact</h3>
+              <h3 className="text-xs font-semibold text-[#354B3B]">Direct Contact</h3>
             </div>
             <p className="mt-2 text-xs text-[#585E53] leading-relaxed">
               For platform inquiries or verification updates:
             </p>
-            <div className="mt-2 text-xs font-medium text-[#344B38]">
-              <a href="mailto:rajuttam4439@gmail.com" className="underline underline-offset-4">
+            <div className="mt-2 text-xs font-semibold text-[#354B3B]">
+              <a href="mailto:rajuttam4439@gmail.com" className="btn-tertiary">
                 rajuttam4439@gmail.com
               </a>
             </div>
           </div>
         </aside>
       </div>
-    </div>
+    </PageContainer>
   );
 }
 

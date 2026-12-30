@@ -160,30 +160,150 @@
     linear-gradient(to bottom, rgba(52, 75, 56, 0.055) 1px, transparent 1px);
 }
 
+@layer base {
+  :root {
+    --of-bg-page: #E5E8CE;
+    --of-bg-surface: #F8F8F0;
+    --of-bg-surface-elevated: #FCFBF7;
+    --of-bg-soft-sage: #EEF0DF;
+    --of-brand-forest: #354B3B;
+    --of-brand-forest-hover: #27392A;
+    --of-brand-sage: #789575;
+    --of-brand-sage-muted: #567254;
+    --of-text-primary: #30372F;
+    --of-text-secondary: #585E53;
+    --of-text-muted: #74796F;
+    --of-border-subtle: #D4D9C4;
+    --of-border-strong: #A9B99B;
+    --of-divider-soft: #DDE2CB;
+
+    /* Map legacy custom properties onto unified design tokens */
+    --pale-sage-ivory: #E5E8CE;
+    --muted-forest-sage: #789575;
+    --deep-forest: #354B3B;
+    --deep-forest-hover: #27392A;
+    --sage-cta: #354B3B;
+    --sage-cta-hover: #27392A;
+    --warm-white: #F8F8F0;
+    --ivory-soft: #EEF0DF;
+    --ivory-subtle: #E5E8CE;
+    --sage-border: #D4D9C4;
+    --sage-border-strong: #A9B99B;
+    --charcoal: #30372F;
+    --radius-control: 0.5rem;
+    --radius-surface: 0.75rem;
+  }
+}
+
 @layer components {
-  .editorial-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .of-container {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 1320px;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
-  @media (min-width: 640px) {
-    .editorial-tag {
-      letter-spacing: 0.11em;
+  @media (min-width: 430px) {
+    .of-container {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
     }
+  }
+
+  @media (min-width: 768px) {
+    .of-container {
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .of-container {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  .of-surface {
+    border-radius: var(--radius-surface);
+    border: 1px solid var(--of-border-subtle);
+    background-color: var(--of-bg-surface);
+    box-shadow: 0 1px 2px rgba(53, 75, 59, 0.04);
+  }
+
+  .of-surface-soft {
+    border-radius: var(--radius-surface);
+    border: 1px solid var(--of-border-subtle);
+    background-color: var(--of-bg-soft-sage);
+  }
+
+  .of-card-interactive {
+    border-radius: var(--radius-surface);
+    border: 1px solid var(--of-border-subtle);
+    background-color: var(--of-bg-surface);
+    box-shadow: 0 1px 2px rgba(53, 75, 59, 0.04);
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .of-card-interactive:hover {
+    border-color: var(--of-brand-sage);
+    background-color: var(--of-bg-surface-elevated);
+    box-shadow: 0 8px 20px -6px rgba(53, 75, 59, 0.1);
+  }
+
+  .of-input {
+    border-radius: var(--radius-control);
+    border: 1px solid var(--of-border-subtle);
+    background-color: var(--of-bg-surface-elevated);
+    color: var(--of-text-primary);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .of-input:focus {
+    outline: none;
+    border-color: var(--of-brand-forest);
+    background-color: var(--of-bg-surface);
+    box-shadow: 0 0 0 3px rgba(120, 149, 117, 0.22);
+  }
+
+  .of-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1px solid var(--of-border-subtle);
+    background-color: var(--of-bg-soft-sage);
+    padding: 0.25rem 0.6875rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--of-brand-forest);
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .of-chip:hover {
+    border-color: var(--of-brand-sage);
+    background-color: #E2E6CF;
+  }
+
+  .editorial-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--of-brand-sage-muted);
   }
 }
 
 /* Restrained Editorial Hover Transition */
 .editorial-hover-card {
-  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .editorial-hover-card:hover {
-  border-color: var(--muted-forest-sage);
-  box-shadow: 0 4px 12px -4px rgba(52, 75, 56, 0.08);
+  border-color: var(--of-brand-sage);
+  background-color: var(--of-bg-surface-elevated);
+  box-shadow: 0 8px 20px -6px rgba(53, 75, 59, 0.09);
 }
 
 /* Hero 3D Suspended Hanging Card with Specular Sheen & Twinkle */
@@ -213,14 +333,14 @@
 .hero-hanging-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, #FCFCF7 0%, #F7F7EF 58%, #EEF1DF 100%);
+  background: linear-gradient(155deg, #FCFBF7 0%, #F8F8F0 58%, #EEF0DF 100%);
   border: 1px solid #A9B99B;
   border-bottom-width: 3px;
   border-bottom-color: #8CA17E;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 18px 34px -12px rgba(52, 75, 56, 0.22),
-    0 6px 14px -4px rgba(52, 75, 56, 0.12);
+    0 18px 34px -12px rgba(53, 75, 59, 0.22),
+    0 6px 14px -4px rgba(53, 75, 59, 0.12);
   transform-origin: top center;
   animation: heroHangingSway var(--hang-duration, 6.5s) ease-in-out var(--hang-delay, 0s) infinite;
   transition:
@@ -249,11 +369,11 @@
   animation-play-state: paused;
   transform: translateY(-6px) scale(1.025) rotate(0deg);
   border-color: #567254;
-  border-bottom-color: #344B38;
+  border-bottom-color: #354B3B;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 24px 42px -12px rgba(52, 75, 56, 0.28),
-    0 10px 18px -6px rgba(52, 75, 56, 0.16);
+    0 24px 42px -12px rgba(53, 75, 59, 0.28),
+    0 10px 18px -6px rgba(53, 75, 59, 0.16);
 }
 
 /* Subtle Hero Entrance Animations — keep initial paint visible to prevent FOUC blank gaps */
@@ -303,62 +423,97 @@
 .company-3d-card {
   position: relative;
   border-radius: var(--radius-surface);
-  background-color: var(--warm-white);
-  border: 1px solid var(--sage-border);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  background-color: var(--of-bg-surface);
+  border: 1px solid var(--of-border-subtle);
+  box-shadow: 0 1px 2px rgba(53, 75, 59, 0.04);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .company-3d-card:hover {
-  border-color: var(--muted-forest-sage);
-  background-color: #FCFBF7;
+  border-color: var(--of-brand-sage);
+  background-color: var(--of-bg-surface-elevated);
+  box-shadow: 0 8px 20px -6px rgba(53, 75, 59, 0.09);
 }
 
-/* Primary Forest Sage Button */
+/* Unified Button Hierarchy */
 .btn-3d-tactile,
-.btn-sage-primary {
+.btn-sage-primary,
+.btn-primary {
   position: relative;
   z-index: 10;
   cursor: pointer;
   border-radius: var(--radius-control);
-  background-color: var(--sage-cta);
-  color: var(--warm-white);
-  border: 1px solid var(--sage-cta);
-  font-weight: 500;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  background-color: var(--of-brand-forest);
+  color: var(--of-bg-surface);
+  border: 1px solid var(--of-brand-forest);
+  font-weight: 600;
+  transition: background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
 }
 
 .btn-3d-tactile:hover,
-.btn-sage-primary:hover {
-  background-color: var(--deep-forest);
-  border-color: var(--deep-forest);
+.btn-sage-primary:hover,
+.btn-primary:hover {
+  background-color: var(--of-brand-forest-hover);
+  border-color: var(--of-brand-forest-hover);
+  box-shadow: 0 4px 10px -3px rgba(53, 75, 59, 0.25);
 }
 
 .btn-3d-tactile:active,
-.btn-sage-primary:active {
-  background-color: var(--deep-forest-hover);
-  border-color: var(--deep-forest-hover);
+.btn-sage-primary:active,
+.btn-primary:active {
+  background-color: #1F2E22;
+  border-color: #1F2E22;
 }
 
-/* Secondary Understated Button */
-.btn-sage-secondary {
+.btn-sage-secondary,
+.btn-secondary {
   position: relative;
   z-index: 10;
   cursor: pointer;
   border-radius: var(--radius-control);
-  background-color: var(--warm-white);
-  color: var(--deep-forest);
-  border: 1px solid var(--sage-border-strong);
-  font-weight: 500;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  background-color: var(--of-bg-surface);
+  color: var(--of-brand-forest);
+  border: 1px solid var(--of-border-strong);
+  font-weight: 600;
+  transition: background-color 170ms ease, border-color 170ms ease;
 }
 
-.btn-sage-secondary:hover {
-  background-color: var(--ivory-soft);
-  border-color: var(--deep-forest);
+.btn-sage-secondary:hover,
+.btn-secondary:hover {
+  background-color: var(--of-bg-soft-sage);
+  border-color: var(--of-brand-forest);
 }
 
-.btn-sage-secondary:active {
-  background-color: var(--ivory-subtle);
+.btn-sage-secondary:active,
+.btn-secondary:active {
+  background-color: var(--of-bg-page);
+}
+
+.btn-tertiary {
+  position: relative;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+  color: var(--of-brand-forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--of-border-strong);
+  text-underline-offset: 4px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.btn-tertiary:hover {
+  color: var(--of-brand-forest-hover);
+  text-decoration-color: var(--of-brand-forest);
+}
+
+.btn-3d-tactile:focus-visible,
+.btn-sage-primary:focus-visible,
+.btn-primary:focus-visible,
+.btn-sage-secondary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-tertiary:focus-visible {
+  outline: 2px solid var(--of-brand-forest);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -374,11 +529,22 @@
     transform: none !important;
   }
 
+  .editorial-hover-card,
   .editorial-hover-card:hover,
   .hero-hanging-card:hover,
+  .company-3d-card,
   .company-3d-card:hover,
-  .btn-3d-tactile:hover,
-  .btn-sage-primary:hover {
+  .of-card-interactive,
+  .of-card-interactive:hover,
+  .of-input,
+  .of-chip,
+  .btn-3d-tactile,
+  .btn-sage-primary,
+  .btn-primary,
+  .btn-sage-secondary,
+  .btn-secondary,
+  .btn-tertiary {
+    transition: none !important;
     transform: none !important;
   }
 }

@@ -16,6 +16,8 @@ import { CompanyCard } from '../components/CompanyCard';
 import { CompanyBadge } from '../components/CompanyBadge';
 import { SelectDropdown } from '../components/SelectDropdown';
 import { UnifiedCompanyResultCard } from '../components/UnifiedCompanyResultCard';
+import { PageContainer } from '../components/ui/PageContainer';
+import { StatusBadge } from '../components/ui/StatusBadge';
 import { ALL_COMPANIES } from '../data/companiesRepository';
 import { getCompanyPath } from '../utils/companySlug';
 import { buildCompaniesDirectorySeoData } from '../utils/seoMetadata';
@@ -443,27 +445,25 @@ export function Companies() {
   const contextualMeta = filters.category !== 'All' ? CATEGORY_EDITORIAL_HEADINGS[filters.category] : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 pb-10 sm:pt-5 sm:pb-12 text-[#292D29]">
+    <PageContainer className="pt-5 pb-12 text-[#30372F]">
 
       {/* Compact Company-First Header & Navigation Controls */}
-      <div className="border-b border-[#C9D0B6] pb-3.5">
+      <div className="border-b border-[#D4D9C4] pb-4">
         {contextualMeta ? (
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <div className="min-w-0">
-              <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#344B38] leading-tight break-words">
+              <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#354B3B] leading-tight break-words">
                 {contextualMeta.tagline}
               </h1>
               <p className="mt-0.5 text-xs sm:text-[13px] text-[#585E53] line-clamp-1">
                 {contextualMeta.description}
               </p>
             </div>
-            <span className="shrink-0 text-xs font-medium text-[#567254]">
-              {filters.category}
-            </span>
+            <StatusBadge tone="verified">{filters.category}</StatusBadge>
           </div>
         ) : (
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#344B38] leading-tight">
+            <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#354B3B] leading-tight">
               Company Directory
             </h1>
             <p className="text-xs sm:text-[13px] text-[#585E53]">
@@ -473,42 +473,48 @@ export function Companies() {
         )}
 
         {/* Compact Scrollable Category Filters */}
-        <div
-          className="mt-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none"
-          aria-label="Company categories"
-        >
-          <button
-            type="button"
-            onClick={() => selectCategory('All')}
-            className={`inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs font-medium transition-colors ${
-              filters.category === 'All'
-                ? 'bg-[#344B38] text-[#F7F7EF]'
-                : 'border border-[#D4DAC2] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
-            }`}
+        <div className="relative mt-3">
+          <div
+            className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1.5 overflow-x-auto pb-1 pr-10 sm:pr-10 scrollbar-none"
+            aria-label="Company categories"
           >
-            All Categories
-          </button>
-          {CAREER_CATEGORIES.map((cat) => (
             <button
-              key={cat}
               type="button"
-              onClick={() => selectCategory(cat)}
+              onClick={() => selectCategory('All')}
               className={`inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs font-medium transition-colors ${
-                filters.category === cat
-                  ? 'bg-[#344B38] text-[#F7F7EF]'
-                  : 'border border-[#D4DAC2] bg-[#F7F7EF] text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF]'
+                filters.category === 'All'
+                  ? 'bg-[#354B3B] text-[#F8F8F0]'
+                  : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
               }`}
             >
-              {cat}
+              All Categories
             </button>
-          ))}
+            {CAREER_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => selectCategory(cat)}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs font-medium transition-colors ${
+                  filters.category === cat
+                    ? 'bg-[#354B3B] text-[#F8F8F0]'
+                    : 'border border-[#D4D9C4] bg-[#F8F8F0] text-[#354B3B] hover:border-[#789575] hover:bg-[#EEF0DF]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -right-4 sm:right-0 w-10 bg-gradient-to-l from-[#E5E8CE] via-[#E5E8CE]/85 to-transparent"
+          />
         </div>
 
         {/* Unified Compact Search, Quick Filters & Collapsible Advanced Tray */}
-        <div className="mt-2.5 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-2 sm:p-2.5 space-y-2">
+        <div className="of-surface mt-3 p-2.5 sm:p-3 space-y-2.5">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-            {/* Single Unified Search Bar (Companies + Roles + Skills + Locations) */}
-            <form onSubmit={(e) => handleSearchSubmit(e)} className="flex flex-1 min-w-0 gap-1.5">
+            {/* Single Unified Search Bar */}
+            <form onSubmit={(e) => handleSearchSubmit(e)} className="flex flex-1 min-w-0 gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#567254] shrink-0"
@@ -520,14 +526,14 @@ export function Companies() {
                   onChange={(e) => handleDraftInputChange(e.target.value)}
                   placeholder="Search companies, roles, skills, or locations..."
                   aria-label="Search companies, roles, skills, or locations"
-                  className={`h-10 w-full rounded-md border border-[#C9D0B6] bg-[#FAFBF5] pl-9 ${draftQuery ? 'pr-9' : 'pr-3'} text-[13px] text-[#292D29] placeholder:text-[#777D72] focus:border-[#344B38] focus:outline-none text-ellipsis`}
+                  className={`of-input h-10 w-full pl-9 ${draftQuery ? 'pr-9' : 'pr-3'} text-[13px] placeholder:text-[#74796F] text-ellipsis`}
                 />
                 {draftQuery && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
                     aria-label="Clear search query"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-[#777D72] hover:text-[#344B38] transition-colors cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#74796F] hover:text-[#354B3B] transition-colors cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
@@ -536,7 +542,7 @@ export function Companies() {
               <button
                 type="submit"
                 disabled={searchLoading}
-                className="btn-sage-primary inline-flex h-10 shrink-0 items-center justify-center px-4 text-xs sm:text-sm font-medium disabled:opacity-60"
+                className="btn-sage-primary inline-flex h-10 shrink-0 items-center justify-center px-4 text-xs sm:text-sm disabled:opacity-60"
               >
                 <span>{searchLoading ? 'Searching...' : 'Search'}</span>
               </button>
@@ -549,7 +555,7 @@ export function Companies() {
                 onChange={(e) => handleCountryChange(e.target.value)}
                 aria-label="Quick filter by country"
                 wrapperClassName="hidden sm:block sm:w-[132px]"
-                selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] text-xs font-medium !pl-2.5 !pr-8"
+                selectClassName="!h-10 !min-h-[40px] bg-[#FCFBF7] text-xs font-medium !pl-2.5 !pr-8"
                 chevronClassName="!right-2.5 h-3.5 w-3.5"
               >
                 <option value="All">All Countries</option>
@@ -565,7 +571,7 @@ export function Companies() {
                 onChange={(e) => updateUrlParams({ ...filters, workMode: e.target.value })}
                 aria-label="Quick filter by work mode"
                 wrapperClassName="hidden xl:block xl:w-[130px]"
-                selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] text-xs font-medium !pl-2.5 !pr-8"
+                selectClassName="!h-10 !min-h-[40px] bg-[#FCFBF7] text-xs font-medium !pl-2.5 !pr-8"
                 chevronClassName="!right-2.5 h-3.5 w-3.5"
               >
                 <option value="All">All Modes</option>
@@ -583,7 +589,7 @@ export function Companies() {
                   onChange={(e) => updateUrlParams(filters, e.target.value as CompanySortOption)}
                   aria-label="Sort companies"
                   wrapperClassName="w-full sm:w-[164px] min-w-0"
-                  selectClassName="!h-10 !min-h-[40px] bg-[#FAFBF5] font-medium text-xs !pl-9 !pr-9"
+                  selectClassName="!h-10 !min-h-[40px] bg-[#FCFBF7] font-medium text-xs !pl-9 !pr-9"
                   chevronClassName="!right-2.5 h-3.5 w-3.5"
                 >
                   <option value="featured">Featured</option>
@@ -597,18 +603,18 @@ export function Companies() {
                 onClick={() => setAdvancedFiltersOpen((prev) => !prev)}
                 aria-expanded={advancedFiltersOpen}
                 aria-controls="advanced-directory-filters"
-                className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
+                className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
                   filters.query.trim() ? 'col-span-2 sm:col-span-1 w-full sm:w-auto' : 'w-full sm:w-auto'
                 } ${
                   advancedFiltersOpen || activeChips.length > 0
-                    ? 'border-[#344B38] bg-[#EEF1DF] text-[#344B38]'
-                    : 'border-[#C9D0B6] bg-[#FAFBF5] text-[#344B38] hover:border-[#789575]'
+                    ? 'border-[#354B3B] bg-[#EEF0DF] text-[#354B3B]'
+                    : 'border-[#D4D9C4] bg-[#FCFBF7] text-[#354B3B] hover:border-[#789575]'
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[#567254]" aria-hidden="true" />
                 <span>Filters</span>
                 {activeChips.length > 0 && (
-                  <span className="rounded-full bg-[#344B38] px-1.5 py-0.5 text-[10px] font-semibold text-[#F7F7EF] leading-none">
+                  <span className="rounded-full bg-[#354B3B] px-1.5 py-0.5 text-[10px] font-semibold text-[#F8F8F0] leading-none">
                     {activeChips.length}
                   </span>
                 )}
@@ -633,7 +639,7 @@ export function Companies() {
                     key={item.label}
                     type="button"
                     onClick={() => handleSearchSubmit(undefined, item.query)}
-                    className="inline-flex min-h-[28px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#D4DAC2] bg-[#FAFBF5] px-2.5 py-0.5 text-[11.5px] font-medium text-[#344B38] hover:border-[#789575] hover:bg-[#EEF1DF] transition-colors cursor-pointer"
+                    className="of-chip min-h-[28px] shrink-0 whitespace-nowrap bg-[#FCFBF7] px-2.5 py-0.5 text-[11.5px] cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -652,7 +658,7 @@ export function Companies() {
                     key={item}
                     type="button"
                     onClick={() => handleSearchSubmit(undefined, item)}
-                    className="inline-flex min-h-[26px] max-w-full sm:max-w-[240px] truncate items-center rounded-full border border-[#D4DAC2] bg-[#EEF1DF] px-2.5 py-0.5 text-[11px] text-[#344B38] hover:border-[#789575] hover:bg-[#F7F7EF] transition-colors cursor-pointer"
+                    className="of-chip min-h-[26px] max-w-full sm:max-w-[240px] truncate px-2.5 py-0.5 text-[11px] cursor-pointer"
                     title={item}
                   >
                     {item}
@@ -661,7 +667,7 @@ export function Companies() {
                 <button
                   type="button"
                   onClick={handleClearHistory}
-                  className="text-[11px] font-medium text-[#585E53] hover:text-[#344B38] underline ml-1 cursor-pointer"
+                  className="text-[11px] font-medium text-[#585E53] hover:text-[#354B3B] underline ml-1 cursor-pointer"
                 >
                   Clear history
                 </button>
@@ -673,10 +679,9 @@ export function Companies() {
           {advancedFiltersOpen && (
             <div
               id="advanced-directory-filters"
-              className="border-t border-[#DDE2CB] pt-2.5"
+              className="border-t border-[#E4E7D4] pt-3"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5">
-                {/* 1. Career Category */}
                 <div className="min-w-0">
                   <label htmlFor="filter-cat-select" className="mb-1 block text-[11px] font-medium text-[#585E53]">
                     Career Category
@@ -685,7 +690,7 @@ export function Companies() {
                     id="filter-cat-select"
                     value={filters.category}
                     onChange={(e) => updateUrlParams({ ...filters, category: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-xs !pl-2.5 !pr-8"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FCFBF7] text-xs !pl-2.5 !pr-8"
                     chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Categories</option>
@@ -697,7 +702,6 @@ export function Companies() {
                   </SelectDropdown>
                 </div>
 
-                {/* 2. Company Sector */}
                 <div className="min-w-0">
                   <label htmlFor="filter-ind-select" className="mb-1 block text-[11px] font-medium text-[#585E53]">
                     Company Sector
@@ -706,7 +710,7 @@ export function Companies() {
                     id="filter-ind-select"
                     value={filters.industry}
                     onChange={(e) => updateUrlParams({ ...filters, industry: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-xs !pl-2.5 !pr-8"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FCFBF7] text-xs !pl-2.5 !pr-8"
                     chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Sectors</option>
@@ -718,7 +722,6 @@ export function Companies() {
                   </SelectDropdown>
                 </div>
 
-                {/* 3. Country */}
                 <div className="min-w-0">
                   <label htmlFor="filter-country-select" className="mb-1 block text-[11px] font-medium text-[#585E53]">
                     Country
@@ -727,7 +730,7 @@ export function Companies() {
                     id="filter-country-select"
                     value={filters.country ?? 'All'}
                     onChange={(e) => handleCountryChange(e.target.value)}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-xs !pl-2.5 !pr-8"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FCFBF7] text-xs !pl-2.5 !pr-8"
                     chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Countries</option>
@@ -739,7 +742,6 @@ export function Companies() {
                   </SelectDropdown>
                 </div>
 
-                {/* 4. State */}
                 <div className="min-w-0">
                   <label htmlFor="filter-state-select" className="mb-1 block text-[11px] font-medium text-[#585E53]">
                     State / Region
@@ -749,7 +751,7 @@ export function Companies() {
                     value={filters.state ?? 'All'}
                     disabled={availableStates.length === 0}
                     onChange={(e) => handleStateChange(e.target.value)}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-xs !pl-2.5 !pr-8"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FCFBF7] text-xs !pl-2.5 !pr-8"
                     chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">
@@ -767,7 +769,6 @@ export function Companies() {
                   </SelectDropdown>
                 </div>
 
-                {/* 5. Work Mode */}
                 <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                   <label htmlFor="filter-wm-select" className="mb-1 block text-[11px] font-medium text-[#585E53]">
                     Work Mode
@@ -776,7 +777,7 @@ export function Companies() {
                     id="filter-wm-select"
                     value={filters.workMode}
                     onChange={(e) => updateUrlParams({ ...filters, workMode: e.target.value })}
-                    selectClassName="!h-9 !min-h-[36px] bg-[#FAFBF5] text-xs !pl-2.5 !pr-8"
+                    selectClassName="!h-9 !min-h-[36px] bg-[#FCFBF7] text-xs !pl-2.5 !pr-8"
                     chevronClassName="!right-2.5 h-3.5 w-3.5"
                   >
                     <option value="All">All Work Modes</option>
@@ -790,11 +791,11 @@ export function Companies() {
               </div>
 
               {activeChips.length > 0 && (
-                <div className="mt-2 flex justify-end">
+                <div className="mt-2.5 flex justify-end">
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#344B38] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#354B3B] hover:underline cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>Reset all filters</span>
@@ -813,7 +814,7 @@ export function Companies() {
         {filters.query.trim() ? (
           <div className="space-y-4">
             {/* Unified Search Header & Extracted Intent Summary */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C9D0B6] bg-[#F7F7EF] px-3.5 py-2.5">
+            <div className="of-surface flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <p className="text-xs text-[#585E53]">
                   {searchLoading ? (
@@ -821,7 +822,7 @@ export function Companies() {
                   ) : searchResult ? (
                     <>
                       Showing{' '}
-                      <strong className="font-semibold text-[#344B38]">
+                      <strong className="font-semibold text-[#354B3B]">
                         {Math.min(unifiedVisibleCount, searchResult.results.length)}
                       </strong>
                       {searchResult.results.length > unifiedVisibleCount && (
@@ -831,7 +832,7 @@ export function Companies() {
                       {searchResult.totalMatchingOpportunities > 0 && (
                         <span>
                           {' · '}
-                          <strong className="font-semibold text-[#344B38]">
+                          <strong className="font-semibold text-[#354B3B]">
                             {searchResult.totalMatchingOpportunities}
                           </strong>{' '}
                           verified active{' '}
@@ -866,7 +867,7 @@ export function Companies() {
                       .map((chip) => (
                         <span
                           key={chip}
-                          className="rounded-full border border-[#DCE1C4] bg-[#EEF1DF] px-2 py-0.5 text-[11px] font-medium text-[#344B38]"
+                          className="rounded-full border border-[#D4D9C4] bg-[#EEF0DF] px-2.5 py-0.5 text-[11px] font-medium text-[#354B3B]"
                         >
                           {chip}
                         </span>
@@ -878,15 +879,15 @@ export function Companies() {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="text-xs font-medium text-[#344B38] underline hover:text-[#567254] cursor-pointer shrink-0"
+                className="btn-tertiary text-xs shrink-0"
               >
                 Reset search
               </button>
             </div>
 
             {searchError ? (
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-5 text-center space-y-3">
-                <p className="text-sm font-medium text-[#344B38]">{searchError}</p>
+              <div className="of-surface p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-[#354B3B]">{searchError}</p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
@@ -894,34 +895,34 @@ export function Companies() {
                       lastSearchKeyRef.current = '';
                       void runUnifiedSearch(filters.query, filters);
                     }}
-                    className="btn-sage-primary px-4 py-2 text-xs font-medium"
+                    className="btn-sage-primary px-4 py-2 text-xs"
                   >
                     Retry Search
                   </button>
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="btn-sage-secondary px-4 py-2 text-xs font-medium"
+                    className="btn-sage-secondary px-4 py-2 text-xs"
                   >
                     Browse Full Directory
                   </button>
                 </div>
               </div>
             ) : searchLoading && !searchResult ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-52 animate-pulse rounded-md border border-[#DCE1C4] bg-[#F7F7EF] p-4"
+                    className="h-52 animate-pulse motion-reduce:animate-none rounded-xl border border-[#D4D9C4] bg-[#F8F8F0] p-4"
                   />
                 ))}
               </div>
             ) : searchResult && searchResult.conflictNotices.length > 0 ? (
-              <div className="rounded-md border border-[#C9A65C] bg-[#FAF6E8] p-4 space-y-2">
-                <h3 className="font-display text-sm font-bold text-[#5C4310]">
+              <div className="rounded-xl border border-[#D8BE84] bg-[#FBF4E1] p-4 space-y-2">
+                <h3 className="font-display text-sm font-bold text-[#725210]">
                   Conflicting search preferences detected
                 </h3>
-                <ul className="list-disc pl-5 text-xs text-[#5C4310] space-y-1">
+                <ul className="list-disc pl-5 text-xs text-[#725210] space-y-1">
                   {searchResult.conflictNotices.map((msg) => (
                     <li key={msg}>{msg}</li>
                   ))}
@@ -931,35 +932,35 @@ export function Companies() {
                 </p>
               </div>
             ) : searchResult && searchResult.results.length === 0 ? (
-              <div className="rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-6 text-center space-y-3">
-                <p className="font-display text-base font-bold text-[#344B38]">
+              <div className="rounded-xl border border-dashed border-[#A9B99B] bg-[#F8F8F0] p-8 text-center space-y-3">
+                <p className="font-display text-base font-bold text-[#354B3B]">
                   No matching companies or verified openings found
                 </p>
-                <p className="mx-auto max-w-md text-xs text-[#585E53]">
+                <p className="mx-auto max-w-md text-xs sm:text-sm text-[#585E53]">
                   Try broadening your keywords, adjusting filters, or browsing the complete directory below.
                 </p>
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="btn-sage-primary inline-flex min-h-[38px] items-center justify-center px-4 py-2 text-xs font-medium"
+                  className="btn-sage-primary inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs sm:text-sm"
                 >
                   Clear Search &amp; Filters
                 </button>
               </div>
             ) : searchResult ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {searchResult.results.slice(0, unifiedVisibleCount).map((item) => (
                     <UnifiedCompanyResultCard key={item.company.id} item={item} />
                   ))}
                 </div>
 
                 {searchResult.results.length > unifiedVisibleCount && (
-                  <div className="mt-6 flex justify-center border-t border-[#C9D0B6] pt-5">
+                  <div className="mt-6 flex justify-center border-t border-[#D4D9C4] pt-5">
                     <button
                       type="button"
                       onClick={() => setUnifiedVisibleCount((prev) => prev + 12)}
-                      className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
+                      className="btn-sage-primary inline-flex min-h-[44px] items-center justify-center px-6 py-2 text-xs sm:text-sm"
                     >
                       Load {Math.min(12, searchResult.results.length - unifiedVisibleCount)} More Companies
                     </button>
@@ -971,11 +972,11 @@ export function Companies() {
         ) : (
         <>
         {/* Slim Status, Active Filter Chips & View Switcher */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <p className="text-xs text-[#585E53]">
               Showing{' '}
-              <strong className="font-semibold text-[#344B38]">
+              <strong className="font-semibold text-[#354B3B]">
                 {Math.min(visibleCount, filteredAndSorted.length)}
               </strong>
               {filteredAndSorted.length > visibleCount && (
@@ -991,19 +992,19 @@ export function Companies() {
                     key={chip.key}
                     type="button"
                     onClick={() => handleRemoveChip(chip.key)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#C9D0B6] bg-[#F7F7EF] px-2.5 py-0.5 text-[11px] text-[#585E53] hover:border-[#789575] hover:text-[#344B38] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D4D9C4] bg-[#F8F8F0] px-2.5 py-0.5 text-[11px] text-[#585E53] hover:border-[#789575] hover:text-[#354B3B] transition-colors cursor-pointer"
                   >
                     <span>
-                      {chip.label}: <strong className="text-[#344B38]">{chip.value}</strong>
+                      {chip.label}: <strong className="text-[#354B3B]">{chip.value}</strong>
                     </span>
-                    <X className="h-3 w-3 shrink-0 text-[#777D72]" />
+                    <X className="h-3 w-3 shrink-0 text-[#74796F]" />
                   </button>
                 ))}
 
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="ml-1 text-[11px] font-medium text-[#344B38] underline hover:text-[#567254] cursor-pointer"
+                  className="btn-tertiary ml-1 text-[11px]"
                 >
                   Clear all
                 </button>
@@ -1012,14 +1013,14 @@ export function Companies() {
           </div>
 
           {/* View Mode Toggle: Cards vs Table */}
-          <div className="inline-flex rounded-md border border-[#C9D0B6] bg-[#F7F7EF] p-0.5 shrink-0">
+          <div className="inline-flex rounded-lg border border-[#D4D9C4] bg-[#F8F8F0] p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`inline-flex min-h-[30px] items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[30px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'cards'
-                  ? 'bg-[#344B38] text-[#F7F7EF]'
-                  : 'text-[#585E53] hover:text-[#344B38]'
+                  ? 'bg-[#354B3B] text-[#F8F8F0]'
+                  : 'text-[#585E53] hover:text-[#354B3B]'
               }`}
               title="Cards View"
             >
@@ -1029,10 +1030,10 @@ export function Companies() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex min-h-[30px] items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[30px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'table'
-                  ? 'bg-[#344B38] text-[#F7F7EF]'
-                  : 'text-[#585E53] hover:text-[#344B38]'
+                  ? 'bg-[#354B3B] text-[#F8F8F0]'
+                  : 'text-[#585E53] hover:text-[#354B3B]'
               }`}
               title="Table View"
             >
@@ -1044,8 +1045,8 @@ export function Companies() {
 
         {/* Content: Empty State, Cards Grid or Table */}
         {filteredAndSorted.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#A9B99B] bg-[#F7F7EF] px-6 py-16 text-center">
-            <h3 className="font-display text-lg font-bold text-[#344B38]">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#A9B99B] bg-[#F8F8F0] px-6 py-16 text-center">
+            <h3 className="font-display text-lg font-bold text-[#354B3B]">
               No Companies Match Your Search
             </h3>
             <p className="mt-2 max-w-md text-xs sm:text-sm text-[#585E53] leading-relaxed">
@@ -1054,34 +1055,32 @@ export function Companies() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="btn-sage-primary mt-6 inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
+              className="btn-sage-primary mt-6 inline-flex min-h-[40px] items-center justify-center px-5 py-2 text-xs sm:text-sm"
             >
               Reset Filters
             </button>
           </div>
         ) : viewMode === 'table' ? (
-          /* Clean 4-COLUMN OFFICIAL DIRECTORY TABLE */
-          <div className="overflow-x-auto rounded-md border border-[#C9D0B6] bg-[#F7F7EF]">
-            <table className="w-full text-left text-xs sm:text-[13px] text-[#292D29] border-collapse">
+          <div className="of-surface overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-[13px] text-[#30372F] border-collapse">
               <thead>
-                <tr className="border-b border-[#C9D0B6] bg-[#EEF1DF] text-[#585E53] text-xs">
+                <tr className="border-b border-[#D4D9C4] bg-[#EEF0DF] text-[#585E53] text-xs">
                   <th scope="col" className="py-3 px-4 font-semibold">Company</th>
                   <th scope="col" className="py-3 px-4 font-semibold">Industry</th>
                   <th scope="col" className="py-3 px-4 font-semibold">Focus</th>
                   <th scope="col" className="py-3 px-4 font-semibold text-right">Official Portal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DDE2CB]">
+              <tbody className="divide-y divide-[#E4E7D4]">
                 {filteredAndSorted.slice(0, visibleCount).map((company) => (
-                  <tr key={company.id} className="hover:bg-[#EEF1DF]/60 transition-colors">
-                    {/* 1. COMPANY NAME */}
+                  <tr key={company.id} className="hover:bg-[#EEF0DF]/65 transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <CompanyBadge company={company.name} logoUrl={company.logoUrl} size="sm" />
                         <div>
                           <Link
                             to={getCompanyPath(company)}
-                            className="font-display font-bold text-sm text-[#344B38] hover:underline block"
+                            className="font-display font-bold text-sm text-[#354B3B] hover:underline underline-offset-4 block"
                           >
                             {company.name}
                           </Link>
@@ -1092,29 +1091,26 @@ export function Companies() {
                       </div>
                     </td>
 
-                    {/* 2. CATEGORY */}
                     <td className="py-3 px-4 whitespace-nowrap text-xs font-medium text-[#567254]">
                       {company.industry}
                     </td>
 
-                    {/* 3. FAMOUS FOR */}
                     <td className="py-3 px-4 min-w-[200px] max-w-xs sm:max-w-md">
                       <p className="text-xs text-[#585E53] leading-relaxed line-clamp-2">
                         {company.famousFor || company.description}
                       </p>
                     </td>
 
-                    {/* 4. OFFICIAL CAREER PAGE */}
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <a
                         href={company.careersUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${company.name} official career page (opens in new tab)`}
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#344B38] underline decoration-[#A9B99B] underline-offset-4 hover:decoration-[#344B38]"
+                        className="btn-tertiary inline-flex items-center gap-1.5 text-xs sm:text-[13px]"
                       >
                         <span>Careers</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
                       </a>
                     </td>
                   </tr>
@@ -1123,8 +1119,7 @@ export function Companies() {
             </table>
           </div>
         ) : (
-          /* COMPANY-FIRST DIRECTORY GRID */
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {filteredAndSorted.slice(0, visibleCount).map((company) => (
               <CompanyCard
                 key={company.id}
@@ -1135,20 +1130,19 @@ export function Companies() {
           </div>
         )}
 
-        {/* Pagination / Load More Controls for large dataset */}
         {filteredAndSorted.length > visibleCount && (
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#C9D0B6] pt-6">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#D4D9C4] pt-6">
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
-              className="btn-sage-primary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm font-medium"
+              className="btn-sage-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-6 py-2 text-xs sm:text-sm"
             >
               Load {Math.min(PAGE_BATCH_SIZE, filteredAndSorted.length - visibleCount)} More
             </button>
             <button
               type="button"
               onClick={() => setVisibleCount(filteredAndSorted.length)}
-              className="btn-sage-secondary inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm font-medium"
+              className="btn-sage-secondary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-5 py-2 text-xs sm:text-sm"
             >
               Show All ({filteredAndSorted.length})
             </button>
@@ -1157,6 +1151,6 @@ export function Companies() {
         </>
         )}
       </div>
-    </div>
+    </PageContainer>
   );
 }
