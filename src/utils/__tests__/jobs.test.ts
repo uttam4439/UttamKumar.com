@@ -27,20 +27,29 @@ describe('Job Search & Filter Business Logic', () => {
   });
 
   it('filters individually and in combination', () => {
-    const internships = filterJobs(ALL_JOBS, {
-      ...DEFAULT_FILTER_STATE,
-      jobType: 'Internship',
-      includeExpired: false,
-    });
+    const refDate = new Date('2026-11-12T12:00:00Z');
+    const internships = filterJobs(
+      ALL_JOBS,
+      {
+        ...DEFAULT_FILTER_STATE,
+        jobType: 'Internship',
+        includeExpired: false,
+      },
+      refDate,
+    );
     expect(internships.length).toBeGreaterThan(0);
     expect(internships.every((j) => j.jobType === 'Internship')).toBe(true);
 
-    const combined = filterJobs(ALL_JOBS, {
-      ...DEFAULT_FILTER_STATE,
-      workMode: 'Remote',
-      category: 'Software Development',
-      includeExpired: false,
-    });
+    const combined = filterJobs(
+      ALL_JOBS,
+      {
+        ...DEFAULT_FILTER_STATE,
+        workMode: 'Remote',
+        category: 'Software Development',
+        includeExpired: false,
+      },
+      refDate,
+    );
     expect(combined.length).toBeGreaterThan(0);
     expect(
       combined.every((j) => j.workMode === 'Remote' && j.category === 'Software Development')

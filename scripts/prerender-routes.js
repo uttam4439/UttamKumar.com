@@ -185,7 +185,12 @@ function buildCompaniesIndexBodyHtml(allCompanies, categories) {
 
   return renderShellHtml({
     bodyContent: `<h1>Verified Company Career Directory (${allCompanies.length} Official Portals)</h1>
-    <p>Explore official company career pages, hiring disciplines, work modes, and verified job openings.</p>
+    <p>Explore verified company career portals, hiring disciplines, work modes, and direct employer recruitment links with zero middleman fees.</p>
+    <section aria-labelledby="dir-verification">
+      <h2 id="dir-verification">How Company Portal Verification Works</h2>
+      <p>Each entry links directly to the employer&rsquo;s official career website or authorized Applicant Tracking System (such as Workday, Greenhouse, Lever, or Ashby) and carries a last-verified date stamp.</p>
+      <p>Permanent employer career pages stay listed year-round for ongoing discovery. For time-sensitive hiring announcements with explicit closing dates, browse <a href="/active-opportunities">Active Opportunities</a> or submit a correction via <a href="/contact">Contact &amp; Report Link</a>.</p>
+    </section>
     <section aria-labelledby="dir-cats">
       <h2 id="dir-cats">Filter by Domain Hub</h2>
       <ul>${catItems}</ul>
@@ -278,13 +283,13 @@ function buildCategoryLandingBodyHtml(category, matchingCompanies, matchingOpps)
 function buildCompanyBodyHtml(company, allCategoryDefs, matchingOpps) {
   const hubs = filterRelevantCategoryHubs(company, allCategoryDefs, 5);
   const overview = extractConciseCompanyOverview(company);
+  const lastVerifiedLine = company.lastVerified ? ` · Last Checked: ${escapeHtml(company.lastVerified)}` : '';
   const openingsBlock =
     matchingOpps.length > 0
       ? `<section aria-labelledby="co-openings">
       <h2 id="co-openings">Verified Active Opportunities (${matchingOpps.length})</h2>
       <ul>
         ${matchingOpps
-          .slice(0, 12)
           .map(
             (opp) =>
               `<li><a href="${escapeAttr(resolveOpportunitySlugPath(opp))}">${escapeHtml(opp.title)}</a>${opp.locationRaw ? ` — ${escapeHtml(opp.locationRaw)}` : ''}</li>`,
@@ -292,7 +297,10 @@ function buildCompanyBodyHtml(company, allCategoryDefs, matchingOpps) {
           .join('\n')}
       </ul>
     </section>`
-      : '<p>No verified active individual job openings indexed right now. Visit the official career portal directly below.</p>';
+      : `<section aria-labelledby="co-openings">
+      <h2 id="co-openings">Official Application Access</h2>
+      <p>No time-bound individual openings are indexed separately for ${escapeHtml(company.name)} right now. Check live openings directly on the verified corporate portal above, explore <a href="/active-opportunities">Active Opportunities</a>, or screen a recruitment URL in <a href="/career-guard">CareerGuard (Beta)</a>.</p>
+    </section>`;
 
   return renderShellHtml({
     bodyContent: `<nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/companies">Companies</a> &gt; ${escapeHtml(company.name)}</nav>
@@ -302,6 +310,7 @@ function buildCompanyBodyHtml(company, allCategoryDefs, matchingOpps) {
       ${company.industry ? `<dt>Industry</dt><dd>${escapeHtml(company.industry)}</dd>` : ''}
       ${company.locations?.length ? `<dt>Locations</dt><dd>${escapeHtml(company.locations.join(', '))}</dd>` : ''}
       ${company.workModes?.length ? `<dt>Work Modes</dt><dd>${escapeHtml(company.workModes.join(', '))}</dd>` : ''}
+      <dt>Portal Status</dt><dd>Verified official destination${lastVerifiedLine}</dd>
       <dt>Official Careers Portal</dt><dd><a href="${escapeAttr(company.careersUrl)}" rel="noopener noreferrer">${escapeHtml(company.careersUrl)}</a></dd>
     </dl>
     ${openingsBlock}
@@ -311,7 +320,8 @@ function buildCompanyBodyHtml(company, allCategoryDefs, matchingOpps) {
             .map((h) => `<li><a href="/categories/${escapeAttr(h.slug)}">${escapeHtml(h.name)}</a></li>`)
             .join('\n')}</ul></section>`
         : ''
-    }`,
+    }
+    <p>Transparency note: Opportunity Finder is an independent directory linking candidates straight to ${escapeHtml(company.name)}&rsquo;s official career portal with zero placement fees. <a href="/contact">Report an outdated URL or correction</a>.</p>`,
   });
 }
 
@@ -358,10 +368,68 @@ function buildOpportunityBodyHtml(opp, company, primaryHub) {
 function buildActiveOpportunitiesIndexBodyHtml() {
   return renderShellHtml({
     bodyContent: `<h1>Active Opportunities</h1>
-    <p>Explore internships and jobs with verified application sources. Opportunities automatically expire after their closing date in Asia/Kolkata IST.</p>
+    <p>Explore time-bound internships, fellowships, and verified hiring announcements with source links and direct employer application URLs.</p>
+    <section aria-labelledby="ao-policy">
+      <h2 id="ao-policy">Source Verification &amp; Expiry Standards</h2>
+      <ul>
+        <li><strong>Manual Source Verification:</strong> Every listing undergoes manual verification referencing the original public announcement alongside the official application destination.</li>
+        <li><strong>Deadlines &amp; IST Expiry:</strong> Closing dates follow Asia/Kolkata (IST) calendar dates and expire automatically after their closing window without altering permanent directory records.</li>
+        <li><strong>Portals vs Openings:</strong> Active Opportunities track specific dated drives, while permanent employer recruitment hubs live in the <a href="/companies">Company Directory</a>.</li>
+      </ul>
+    </section>
     <ul>
-      <li><a href="/contact">Submit an Active Opportunity</a> for manual source review.</li>
+      <li><a href="/contact">Submit an Active Opportunity</a> or report an expired posting.</li>
       <li><a href="/companies">Browse Company Directory</a> for permanent employer career portals.</li>
+      <li><a href="/career-guard">Verify Any Opportunity Link in CareerGuard (Beta)</a>.</li>
+    </ul>`,
+  });
+}
+
+function buildAboutBodyHtml(description) {
+  return renderShellHtml({
+    bodyContent: `<h1>About Opportunity Finder</h1>
+    <p>${escapeHtml(description)}</p>
+    <section aria-labelledby="about-founder">
+      <h2 id="about-founder">Founder, Mission &amp; Independence</h2>
+      <p>Opportunity Finder was built by Uttam Kumar as an independent, non-commercial career discovery platform operating under a Zero-Fee Charter. We never charge candidates, broker resumes, or fabricate hiring availability.</p>
+    </section>
+    <section aria-labelledby="about-ops">
+      <h2 id="about-ops">How Verification Works</h2>
+      <p>Our directory verifies direct corporate career portals and authorized Applicant Tracking Systems, records transparent last-checked dates, and separates ongoing company portals from time-bound Active Opportunities.</p>
+    </section>
+    <section aria-labelledby="about-corrections">
+      <h2 id="about-corrections">Contact &amp; Corrections Process</h2>
+      <p>Employers, contributors, and job seekers can submit new career portals, flag expired announcements, or request factual link updates directly through the review queue.</p>
+      <ul>
+        <li><a href="/contact">Submit Corrections or Report Broken Links</a></li>
+        <li><a href="/companies">Browse Verified Company Directory</a></li>
+        <li><a href="/active-opportunities">Explore Active Opportunities</a></li>
+        <li><a href="/career-guard">Try CareerGuard (Beta)</a></li>
+      </ul>
+    </section>`,
+  });
+}
+
+function buildCareerGuardBodyHtml(description) {
+  return renderShellHtml({
+    bodyContent: `<h1>CareerGuard (Beta) — Guided Job Scam &amp; Link Check</h1>
+    <p>${escapeHtml(description)}</p>
+    <section aria-labelledby="cg-methodology">
+      <h2 id="cg-methodology">Assessment Methodology</h2>
+      <p>CareerGuard combines structured recruitment context questions (payment demands, recruiter email domains, OTP or document requests, evaluation flow) with automated URL, DNS, TLS, redirect, and official company domain matching checks.</p>
+    </section>
+    <section aria-labelledby="cg-limits">
+      <h2 id="cg-limits">Limitations, False Positives &amp; False Negatives</h2>
+      <ul>
+        <li><strong>Technical Limits:</strong> Firewalls, Cloudflare, CAPTCHA challenges, HTTP 403 bot protection, or client-rendered ATS portals can block automated page reads without implying fraud.</li>
+        <li><strong>False Positives:</strong> Authentic employers using legitimate third-party ATS subdomains or strict WAF rules may register as restricted or inconclusive.</li>
+        <li><strong>False Negatives:</strong> Fraudulent listings hosted on clean third-party forms or legitimate social networks may pass URL checks while still asking for prohibited fees or sensitive data.</li>
+        <li><strong>Not Guaranteed Fraud Detection:</strong> CareerGuard (Beta) delivers structured risk signals to assist candidate judgment, never a guarantee of safety or legitimacy.</li>
+      </ul>
+    </section>
+    <ul>
+      <li><a href="/companies">Compare Against Verified Company Career Portals</a></li>
+      <li><a href="/contact">Report a Suspicious or Broken Link</a></li>
     </ul>`,
   });
 }
@@ -476,7 +544,6 @@ function buildLegacyRedirectHtml(company, targetPath) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${safeName} Careers — Moved Permanently | Opportunity Finder</title>
-    <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="${safeTargetUrl}" />
     <meta http-equiv="refresh" content="0;url=${safeTargetUrl}" />
     <script>window.location.replace(${JSON.stringify(targetUrl)});</script>
@@ -526,8 +593,8 @@ const routeEntries = [
     seo: buildStaticPageSeoData({
       path: '/active-opportunities',
       name: 'Active Opportunities',
-      title: 'Active Opportunities — Curated Internships & Official Openings | Opportunity Finder',
-      description: 'Browse manually verified internships and job openings with source announcement links, transparent dates, and direct official application links.',
+      title: 'Active Opportunities — Verified Internships & Deadlines | Opportunity Finder',
+      description: 'Browse manually verified internships and job openings with source announcement links, transparent IST deadlines, and direct official application links.',
     }),
     bodyHtml: buildActiveOpportunitiesIndexBodyHtml(),
   },
@@ -542,15 +609,7 @@ const routeEntries = [
       title: seoRoutes.about.title,
       description: seoRoutes.about.description,
     }),
-    bodyHtml: buildStaticBodyHtml(
-      'About Opportunity Finder',
-      seoRoutes.about.description,
-      [
-        { href: '/companies', label: 'Company Directory' },
-        ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ href: '/jobs', label: 'Verified Active Jobs' }] : [{ href: '/categories', label: 'Career Categories' }]),
-        { href: '/career-guard', label: 'CareerGuard (Beta)' },
-      ],
-    ),
+    bodyHtml: buildAboutBodyHtml(seoRoutes.about.description),
   },
   {
     seo: buildStaticPageSeoData({
@@ -564,6 +623,7 @@ const routeEntries = [
       seoRoutes.contact.description,
       [
         { href: '/companies', label: 'Browse Verified Companies' },
+        { href: '/active-opportunities', label: 'Browse Active Opportunities' },
         { href: '/career-guard', label: 'Screen Suspicious Job Link in CareerGuard (Beta)' },
       ],
     ),
@@ -575,14 +635,7 @@ const routeEntries = [
       title: seoRoutes.careerGuard.title,
       description: seoRoutes.careerGuard.description,
     }),
-    bodyHtml: buildStaticBodyHtml(
-      'CareerGuard (Beta) — Check Before You Trust',
-      seoRoutes.careerGuard.description,
-      [
-        ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE ? [{ href: '/jobs', label: 'Browse Verified Opportunities' }] : [{ href: '/categories', label: 'Browse Career Categories' }]),
-        { href: '/companies', label: 'Explore Verified Company Portals' },
-      ],
-    ),
+    bodyHtml: buildCareerGuardBodyHtml(seoRoutes.careerGuard.description),
   },
   ...(FEATURE_FLAGS.PUBLIC_JOBS_PAGE
     ? [
