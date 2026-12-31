@@ -32,3 +32,6 @@ npm-debug.log*
 
 # Coverage
 coverage
+
+# macOS Finder / iCloud conflict duplicate copies
+* [2-9].*
