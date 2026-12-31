@@ -309,4 +309,35 @@ describe('Technical SEO & Search Console Audit', () => {
     expect(prerenderScript).toContain("ssrPage: 'home'");
     expect(prerenderScript).not.toContain('class="of-ssr-hero"');
   });
+
+  it('eliminates boilerplate repetition, duplicate About H1, category count drift, and legacy redirect noindex conflicts', () => {
+    const zendesk = ALL_COMPANIES.find((c) => c.slug === 'zendesk')!;
+    const zendeskSeo = buildCompanySeoData(zendesk, ALL_CATEGORY_DEFINITIONS);
+    expect(zendeskSeo.description).not.toContain('Cloud software platforms, product engineering and scalable digital solutions');
+    expect(zendeskSeo.description.toLowerCase()).toContain('workday');
+    expect(zendeskSeo.title.length).toBeLessThanOrEqual(62);
+
+    const behance = ALL_COMPANIES.find((c) => c.slug === 'behance')!;
+    const behanceSeo = buildCompanySeoData(behance, ALL_CATEGORY_DEFINITIONS);
+    expect(behanceSeo.description.toLowerCase()).toContain('workday');
+
+    const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
+    const publishedCount = getPublishedCategoryPages(ALL_COMPANIES).length;
+    expect(indexHtml).toContain(`${publishedCount} career categories`);
+
+    const aboutTsx = fs.readFileSync(path.join(rootDir, 'src/pages/About.tsx'), 'utf-8');
+    expect(aboutTsx).toContain('title="About Opportunity Finder"');
+    expect(aboutTsx).not.toContain('title="I FIND OPPORTUNITIES. YOU JUST APPLY."');
+
+    const prerenderScript = fs.readFileSync(
+      path.join(rootDir, 'scripts/prerender-routes.js'),
+      'utf-8',
+    );
+    const legacySection = prerenderScript.slice(
+      prerenderScript.indexOf('function buildLegacyRedirectHtml'),
+      prerenderScript.indexOf('// 1. Update dist/index.html'),
+    );
+    expect(legacySection).toContain('<meta http-equiv="refresh"');
+    expect(legacySection).not.toContain('content="noindex');
+  });
 });

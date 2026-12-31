@@ -155,6 +155,54 @@ export function extractConciseCompanyOverview(
   return `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1)}.`;
 }
 
+const BULK_BOILERPLATE_PREFIXES = [
+  'builds modern enterprise software products, developer platforms and cloud-native applications',
+  'operates financial services, digital payments, and institutional technology infrastructure',
+  'delivers global technology consulting, software engineering and enterprise digital transformation solutions',
+  'engineers advanced hardware, life sciences, industrial, and enterprise technology products globally',
+  'builds artificial intelligence products, machine learning workflows and modern cloud software',
+  'develops cloud cybersecurity platforms, identity defense tools and resilient enterprise infrastructure',
+  'powers scalable data intelligence, real-time analytics and cloud engineering platforms',
+];
+
+const BULK_BOILERPLATE_FAMOUS_FOR = new Set([
+  'cloud software platforms, product engineering and scalable digital solutions',
+  'global financial services, fintech engineering and enterprise capital platforms',
+  'enterprise consulting, digital engineering and cloud transformation services',
+  'industrial engineering, r&d systems and global enterprise operations',
+  'applied ai systems, intelligent automation and scalable software engineering',
+  'enterprise cybersecurity, cloud threat protection and zero-trust software',
+  'data engineering platforms, enterprise analytics and cloud infrastructure',
+]);
+
+/**
+ * Detects whether a company description or famousFor carries one of the bulk generic templates
+ * so SEO metadata generation avoids repeating boilerplate text across hundreds of pages.
+ */
+export function isBulkTemplatedSummary(
+  company: Pick<Company, 'name' | 'description' | 'famousFor'>,
+): boolean {
+  const desc = (company.description || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const famous = (company.famousFor || '').toLowerCase().replace(/[.!\s]+$/g, '').trim();
+  if (famous && BULK_BOILERPLATE_FAMOUS_FOR.has(famous)) {
+    return true;
+  }
+  return BULK_BOILERPLATE_PREFIXES.some((prefix) => desc.includes(prefix));
+}
+
+function getAtsPortalLabel(hostname: string): string {
+  const host = hostname.toLowerCase();
+  if (host.includes('myworkdayjobs.com') || host.includes('workday.com')) return 'official Workday portal';
+  if (host.includes('greenhouse.io')) return 'official Greenhouse portal';
+  if (host.includes('lever.co')) return 'official Lever portal';
+  if (host.includes('ashbyhq.com')) return 'official Ashby portal';
+  if (host.includes('smartrecruiters.com')) return 'official SmartRecruiters portal';
+  if (host.includes('icims.com')) return 'official iCIMS portal';
+  if (host.includes('successfactors')) return 'official SAP SuccessFactors portal';
+  if (host.includes('oraclecloud.com')) return 'official Oracle Careers portal';
+  return '';
+}
+
 /**
  * Filters category hub links for a company profile down to genuinely relevant discipline/domain hubs,
  * omitting generic work-mode or overly broad duplicates.
@@ -217,14 +265,14 @@ export function buildCompanySeoData<
     /\bintern(ship|s)?\b/i.test(`${company.description} ${company.famousFor}`);
 
   let title: string;
-  if (mentionsInternships && company.name.length <= 24) {
-    title = `${company.name} Careers – Jobs, Internships & Official Portal | ${SITE_NAME}`;
-  } else if (company.name.length <= 22) {
-    title = `${company.name} Careers – Jobs & Official Career Page | ${SITE_NAME}`;
-  } else if (company.name.length <= 36) {
-    title = `${company.name} Careers & Official Career Page | ${SITE_NAME}`;
-  } else {
+  if (mentionsInternships && company.name.length <= 18) {
+    title = `${company.name} Careers & Internships | ${SITE_NAME}`;
+  } else if (company.name.length <= 24) {
+    title = `${company.name} Careers & Official Portal | ${SITE_NAME}`;
+  } else if (company.name.length <= 38) {
     title = `${company.name} Careers | ${SITE_NAME}`;
+  } else {
+    title = `${company.name} | ${SITE_NAME}`;
   }
 
   const topLocations = (company.locations || []).slice(0, 2).join(', ');
@@ -234,27 +282,42 @@ export function buildCompanySeoData<
       ? `${company.workModes.slice(0, 2).join('/')} roles`
       : 'official roles';
 
+  const atsLabel = portal.hostname ? getAtsPortalLabel(portal.hostname) : '';
+  const lead = portal.hostname
+    ? atsLabel
+      ? `Explore ${company.name} careers via its ${atsLabel} (${portal.hostname}).`
+      : `Explore ${company.name} careers and apply directly via ${portal.hostname}.`
+    : `Explore ${company.name} careers and official recruitment information on ${SITE_NAME}.`;
+
+  let composedDesc = lead;
+  const usesGenericTemplate = isBulkTemplatedSummary(company);
   const coreFocus = (company.famousFor || company.description || '')
     .replace(/[.!\s]+$/g, '')
     .trim();
 
-  const lead = portal.hostname
-    ? `Explore ${company.name} careers and apply directly via ${portal.hostname}.`
-    : `Explore ${company.name} careers and official recruitment information on ${SITE_NAME}.`;
-
-  let composedDesc = lead;
-  const normalizedFocus =
-    coreFocus && coreFocus.length >= 12
-      ? `${coreFocus.charAt(0).toUpperCase()}${coreFocus.slice(1)}`
-      : '';
-
-  // Append complete, untruncated clauses that fit comfortably inside SERP snippet limit
-  if (normalizedFocus && composedDesc.length + 1 + normalizedFocus.length + 1 <= 158) {
-    composedDesc = `${composedDesc} ${normalizedFocus}.`;
+  if (!usesGenericTemplate && coreFocus.length >= 12) {
+    const normalizedFocus = `${coreFocus.charAt(0).toUpperCase()}${coreFocus.slice(1)}`;
+    if (composedDesc.length + 1 + normalizedFocus.length + 1 <= 158) {
+      composedDesc = `${composedDesc} ${normalizedFocus}.`;
+    }
   } else {
-    const fallbackSentence = `Listed under ${company.industry}.`;
-    if (composedDesc.length + 1 + fallbackSentence.length <= 158) {
-      composedDesc = `${composedDesc} ${fallbackSentence}`;
+    const specificCategories = (company.categories || [])
+      .filter((cat) => cat !== 'Software Development')
+      .slice(0, 2);
+    const tracks =
+      specificCategories.length > 0
+        ? specificCategories.join(' & ')
+        : company.categories[0] || company.industry;
+    const verifiedNote = company.lastVerified
+      ? ` Tracks ${tracks} (${company.industry}; verified ${company.lastVerified}).`
+      : ` Tracks ${tracks} under ${company.industry}.`;
+    if (composedDesc.length + verifiedNote.length <= 158) {
+      composedDesc = `${composedDesc}${verifiedNote}`;
+    } else {
+      const compactTracks = ` Tracks ${tracks}.`;
+      if (composedDesc.length + compactTracks.length <= 158) {
+        composedDesc = `${composedDesc}${compactTracks}`;
+      }
     }
   }
 

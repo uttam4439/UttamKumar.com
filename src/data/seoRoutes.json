@@ -1,37 +1,37 @@
 {
   "home": {
     "path": "/",
-    "title": "Opportunity Finder — Verified Company Career Portals | I Find, You Apply",
-    "description": "I find opportunities, you just apply. Explore 743+ verified company career pages across 16 career categories and apply directly on official websites with zero fees."
+    "title": "Opportunity Finder — Official Company Career Portals",
+    "description": "I find opportunities, you just apply. Explore 743+ verified company career pages across 17 career categories and apply directly on official websites with zero fees."
   },
   "companies": {
     "path": "/companies",
-    "title": "Verified Company Directory (743+ Employers) | Opportunity Finder",
-    "description": "Search 743 verified technology companies, startups, and global employers. Filter by category, country, state, or remote work mode and apply on official career pages."
+    "title": "Verified Company Directory (743+ Portals) | Opportunity Finder",
+    "description": "Search 743 verified companies, startups, and global employers. Filter by category, country, state, or remote mode and apply directly on official career pages."
   },
   "categories": {
     "path": "/categories",
-    "title": "Career Categories Directory — Tech, Design & Internships | Opportunity Finder",
-    "description": "Browse 16 curated career hubs including Software Development, Startups, Mobile Apps, Animation, UI/UX Design, Finance, Internships & Remote companies."
+    "title": "Career Categories Directory (17 Hubs) | Opportunity Finder",
+    "description": "Browse 17 curated career hubs including Software Development, Startups, Mobile Apps, Animation, UI/UX Design, Finance, Internships & Remote companies."
   },
   "jobs": {
     "path": "/jobs",
-    "title": "Verified Active Jobs & Internships Directory | Opportunity Finder",
+    "title": "Verified Active Jobs & Internships | Opportunity Finder",
     "description": "Browse verified active developer jobs, engineering internships, remote openings, and fresher career opportunities linked straight to official company career portals."
   },
   "about": {
     "path": "/about",
-    "title": "About Opportunity Finder — Open Career Discovery & Zero-Fee Charter",
-    "description": "Learn how Opportunity Finder operates as an independent discovery directory linking candidates straight to official company career pages without middleman fees or resume harvesting."
+    "title": "About Opportunity Finder — Mission, Charter & Verification",
+    "description": "Learn how founder Uttam Kumar built Opportunity Finder as an independent zero-fee career directory connecting candidates straight to official employer portals."
   },
   "contact": {
     "path": "/contact",
-    "title": "Submit an Official Career Page & Contact | Opportunity Finder",
-    "description": "Submit an official company career portal for verification, report broken or outdated employer links, or share feedback with Opportunity Finder."
+    "title": "Contact, Submissions & Corrections | Opportunity Finder",
+    "description": "Submit an official company career portal or active opening for manual review, report outdated links, or request directory corrections with Opportunity Finder."
   },
   "careerGuard": {
     "path": "/career-guard",
-    "title": "CareerGuard (Beta) — Job Scam & Official URL Check | Opportunity Finder",
-    "description": "Check suspicious job offers, internships, upfront fee demands, and recruitment links with CareerGuard (Beta) by Opportunity Finder. Privacy-first assessment and domain check."
+    "title": "CareerGuard (Beta) — Job Scam & URL Check | Opportunity Finder",
+    "description": "Evaluate suspicious job offers, fee requests, and recruitment URLs with CareerGuard (Beta). Transparent signal methodology, limitations, and privacy-first checks."
   }
 }

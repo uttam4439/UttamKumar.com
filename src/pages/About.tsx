@@ -72,11 +72,11 @@ export function About() {
     <PageContainer className="py-8 sm:py-10 text-[#30372F]">
       {/* Editorial Header */}
       <SectionHeader
-        eyebrow="Institutional Mission & Governance"
+        eyebrow="Institutional Mission · I Find Opportunities. You Just Apply."
         eyebrowIcon={ShieldCheck}
-        title="I FIND OPPORTUNITIES. YOU JUST APPLY."
+        title="About Opportunity Finder"
         headingLevel="h1"
-        description="Opportunity Finder is an independent, non-commercial employment discovery index designed to connect aspiring talent directly with verified corporate recruitment infrastructure. Operating under an unconditional Zero-Fee Charter, the platform eliminates recruitment intermediaries, protects candidate privacy, and provides authenticated direct routes to official career pages."
+        description="Opportunity Finder is an independent, non-commercial employment discovery index built to connect aspiring talent directly with verified corporate recruitment infrastructure. Operating under an unconditional Zero-Fee Charter, the platform eliminates recruitment intermediaries, protects candidate privacy, and provides authenticated direct routes to official career pages."
       />
 
       {/* Operational Architecture */}
@@ -288,6 +288,45 @@ export function About() {
           >
             <span className="truncate min-w-0">Browse Company Directory</span>
           </Link>
+        </div>
+      </section>
+
+      {/* Contact & Corrections Process */}
+      <section aria-labelledby="corrections-heading" className="of-surface-soft mt-8 p-5 sm:p-7">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <h2 id="corrections-heading" className="font-display text-lg font-bold text-[#354B3B]">
+              Contact &amp; Corrections Process
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed text-[#585E53] max-w-[68ch]">
+              Notice a moved corporate career page, expired opportunity, or inaccurate company summary? Every report submitted through our review queue enters manual inspection before live directory records or Active Opportunities are updated.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-[#354B3B]">
+              <Link to="/active-opportunities" className="btn-tertiary">
+                Browse Active Opportunities
+              </Link>
+              <Link to="/career-guard" className="btn-tertiary">
+                Open CareerGuard (Beta)
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <Link
+              to="/contact"
+              state={{ type: 'report' }}
+              className="btn-sage-secondary inline-flex min-h-[42px] items-center justify-center px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
+            >
+              Report a Correction
+            </Link>
+            <Link
+              to="/contact"
+              state={{ type: 'submit' }}
+              className="btn-sage-primary inline-flex min-h-[42px] items-center justify-center px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
+            >
+              Submit Career Portal
+            </Link>
+          </div>
         </div>
       </section>
     </PageContainer>

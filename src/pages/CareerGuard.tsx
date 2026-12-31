@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -428,6 +428,47 @@ export function CareerGuard() {
                 </div>
               </div>
             </div>
+
+            {/* Assessment Methodology, Limitations & Accuracy */}
+            <section
+              aria-labelledby="cg-methodology-heading"
+              className="mt-4 of-surface p-5 sm:p-6 text-left"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[#E4E7D4] pb-3">
+                <h2 id="cg-methodology-heading" className="font-display text-sm sm:text-base font-bold text-[#354B3B]">
+                  Assessment Methodology, Limitations &amp; Signal Accuracy
+                </h2>
+                <Link to="/companies" className="btn-tertiary text-xs shrink-0">
+                  Browse Official Company Portals
+                </Link>
+              </div>
+
+              <dl className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-[#585E53]">
+                <div>
+                  <dt className="font-semibold text-[#354B3B]">How Signals Are Combined</dt>
+                  <dd className="mt-1">
+                    Guided checks screen recruitment behavior (upfront deposits, personal UPI requests, premature OTP/document requests, free email domains) alongside automated DNS, TLS, redirect, and official domain matching checks.
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="font-semibold text-[#354B3B]">Technical &amp; Firewall Limitations</dt>
+                  <dd className="mt-1">
+                    Many genuine employer portals use Cloudflare bot protection, CAPTCHAs, HTTP 403 restrictions, or JavaScript rendering that can block automated inspection without indicating fraud.
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="font-semibold text-[#354B3B]">False Positives &amp; False Negatives</dt>
+                  <dd className="mt-1">
+                    Unfamiliar third-party ATS subdomains can trigger caution signals (false positive), while scams hosted on reputable form or social sites can pass technical URL checks (false negative). Always verify directly on official employer websites or{' '}
+                    <Link to="/contact" state={{ type: 'report' }} className="font-semibold text-[#354B3B] underline underline-offset-4">
+                      report suspicious links
+                    </Link>.
+                  </dd>
+                </div>
+              </dl>
+            </section>
           </div>
         </div>
       )}

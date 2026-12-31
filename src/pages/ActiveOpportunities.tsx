@@ -37,9 +37,9 @@ export function ActiveOpportunities() {
     buildStaticPageSeoData({
       path: '/active-opportunities',
       name: 'Active Opportunities',
-      title: 'Active Opportunities — Curated Internships & Official Openings | Opportunity Finder',
+      title: 'Active Opportunities — Verified Internships & Deadlines | Opportunity Finder',
       description:
-        'Explore internships and jobs with verified application sources, clear closing dates, and direct official links.',
+        'Explore internships and jobs with verified announcement sources, clear Asia/Kolkata IST deadlines, and direct employer application links.',
       robots: hasQueryParams ? 'noindex, follow' : 'index, follow',
     }),
   );
@@ -340,6 +340,57 @@ export function ActiveOpportunities() {
           </>
         )}
       </div>
+
+      {/* Editorial Source Verification & Lifecycle Guide */}
+      <section
+        aria-labelledby="active-opp-standards-heading"
+        className="of-surface-soft mt-10 p-5 sm:p-6 text-[#30372F]"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[#D4D9C4] pb-3">
+          <h2 id="active-opp-standards-heading" className="font-display text-base sm:text-lg font-bold text-[#354B3B]">
+            Source Verification &amp; Expiry Standards
+          </h2>
+          <Link to="/companies" className="btn-tertiary text-xs shrink-0">
+            Browse Permanent Company Directory
+          </Link>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-[13px]">
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              Manual Source Verification
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              Every active listing is reviewed before publication and links both the original public announcement and the official application destination, without fabricating undisclosed stipends or start dates.
+            </dd>
+          </div>
+
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              Closing Dates &amp; Automatic Expiry
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              Application deadlines follow calendar closing dates in Asia/Kolkata (IST). Once a closing date passes, the opening automatically retires from public listings.
+            </dd>
+          </div>
+
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              Openings vs Career Portals
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              Active Opportunities highlight specific dated announcements. To check year-round hiring across 743 employers, visit the{' '}
+              <Link to="/companies" className="font-semibold text-[#354B3B] underline underline-offset-4">
+                Company Directory
+              </Link>{' '}
+              or validate a URL via{' '}
+              <Link to="/career-guard" className="font-semibold text-[#354B3B] underline underline-offset-4">
+                CareerGuard (Beta)
+              </Link>.
+            </dd>
+          </div>
+        </dl>
+      </section>
     </PageContainer>
   );
 }

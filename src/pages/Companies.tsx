@@ -1151,6 +1151,60 @@ export function Companies() {
         </>
         )}
       </div>
+
+      {/* Directory Verification & Transparency Guide */}
+      <section
+        aria-labelledby="directory-verification-heading"
+        className="of-surface-soft mt-10 p-5 sm:p-6 text-[#30372F]"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[#D4D9C4] pb-3">
+          <h2 id="directory-verification-heading" className="font-display text-base sm:text-lg font-bold text-[#354B3B]">
+            About Directory Verification &amp; Official Career Portals
+          </h2>
+          <Link to="/about" className="btn-tertiary text-xs shrink-0">
+            Read Zero-Fee Charter
+          </Link>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-[13px]">
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              How Portals Are Verified
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              Every listing links straight to the employer&rsquo;s official domain or authorized Applicant Tracking System (such as Workday, Greenhouse, Lever, or Ashby) rather than fee-charging brokers.
+            </dd>
+          </div>
+
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              Career Portals vs Active Openings
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              This directory preserves permanent company hiring hubs year-round. For specific time-bound drives with verified closing dates, inspect{' '}
+              <Link to="/active-opportunities" className="font-semibold text-[#354B3B] underline underline-offset-4">
+                Active Opportunities
+              </Link>.
+            </dd>
+          </div>
+
+          <div className="of-surface p-4">
+            <dt className="font-display font-bold text-[#354B3B]">
+              Last-Checked Dates &amp; Updates
+            </dt>
+            <dd className="mt-1.5 text-[#585E53] leading-relaxed">
+              Each company profile shows when its portal destination was last reviewed. Spot a moved link? Use{' '}
+              <Link to="/contact" state={{ type: 'report' }} className="font-semibold text-[#354B3B] underline underline-offset-4">
+                Report an Issue
+              </Link>{' '}
+              or check recruitment URLs in{' '}
+              <Link to="/career-guard" className="font-semibold text-[#354B3B] underline underline-offset-4">
+                CareerGuard (Beta)
+              </Link>.
+            </dd>
+          </div>
+        </dl>
+      </section>
     </PageContainer>
   );
 }
